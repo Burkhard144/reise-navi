@@ -1,1 +1,43 @@
-# reise-navi
+# Reise Navi
+
+Navigation für **Wohnmobil, PKW, Fahrrad und zu Fuß** auf OpenStreetMap-Basis – kostenlos, ohne Werbung, ohne Anmeldung, ohne Tracking.
+Im Wohnmobil-Modus berücksichtigt die Route Höhe, Breite, Länge und Gewicht des eigenen Fahrzeugs.
+
+## Herunterladen
+- **Android:** neueste APK unter [Releases](https://github.com/Burkhard144/reise-navi/releases/latest) herunterladen und installieren
+  (beim ersten Mal „Unbekannte Apps installieren“ erlauben). Neue Versionen werden einfach darüber installiert.
+- **iPhone und Browser:** [reise-navi-web.vercel.app](https://reise-navi-web.vercel.app/) in Safari öffnen → „Teilen“ → „Zum Home-Bildschirm“.
+
+## Funktionen
+Routen mit Fahrzeugmaßen, Sprachansagen, Tempolimits, Blitzer (Deutschland per Schalter), Verkehrsmeldungen der deutschen Autobahnen,
+Stellplätze und Tankstellen entlang der Route, Wetter, Internetradio, GPX-Touren, mehrere Fahrzeuge, Favoriten, Sicherung.
+Karten: OpenFreeMap, OpenStreetMap, OpenTopoMap, Satellit (Sentinel-2) – mit eigenem kostenlosen Key zusätzlich Spritpreise (Tankerkönig) und MapTiler-Karten.
+
+## Datenschutz
+Kein eigener Server, keine Cookies, keine Werbung. Alle Daten bleiben auf dem Gerät.
+Kartenprogramm (MapLibre GL JS) und Schrift (Overpass) werden beim Bauen in die App gepackt (`tools/vendor.mjs`).
+Welche Dienste welche Anfragen bekommen, steht in der App unter Einstellungen → „Datenschutz & Rechtliches“.
+
+## Selbst bauen
+- **Android:** GitHub Actions baut bei jeder Änderung an `main` automatisch (`.github/workflows/apk.yml`).
+  Der Signierschlüssel liegt **nicht** im Repository, sondern in den GitHub-Secrets `KEYSTORE_BASE64` und `KEYSTORE_PASSWORD`.
+  Wer das Projekt kopiert (Fork), braucht einen eigenen Schlüssel und sollte eine eigene App-Kennung (`applicationId`) verwenden.
+- **Web-Version:** `npm install` und dann `node tools/build-web.mjs` → Ordner `web-dist` (für Vercel steht alles in `vercel.json`).
+
+## Hinweis für Forks: Dienste Dritter
+Die App nutzt freie Dienste, die jeweils eigene Bedingungen haben – wer eine eigene Version verbreitet, muss diese selbst einhalten, u. a.:
+[FOSSGIS-Server](https://fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen) (Routing, Overpass; max. 1 Anfrage/s),
+[OSM-Kacheln](https://operations.osmfoundation.org/policies/tiles/), [Nominatim](https://operations.osmfoundation.org/policies/nominatim/),
+[Photon](https://photon.komoot.io), [Open-Meteo](https://open-meteo.com) und das Satellitenbild
+[EOxCloudless](https://cloudless.eox.at) (nur **nicht-kommerziell**, CC BY-NC-SA 4.0).
+Die App setzt dafür eine eigene Kennung (User-Agent „ReiseNavi“) – bitte in einem Fork durch eine eigene ersetzen.
+
+## Lizenz
+Reise Navi ist freie Software: Sie darf unter den Bedingungen der **GNU General Public License Version 3** (GPL-3.0) genutzt,
+verändert und weitergegeben werden. Wer eine veränderte Version weitergibt, muss deren Quellcode ebenfalls unter der GPL-3.0 offenlegen.
+Den vollständigen Lizenztext enthält die Datei [LICENSE](LICENSE). Die Software wird ohne jede Gewähr bereitgestellt.
+
+Enthaltene Bibliotheken behalten ihre eigenen Lizenzen: MapLibre GL JS (BSD-3-Clause), Schrift Overpass (SIL Open Font License 1.1).
+Kartendaten © OpenStreetMap-Mitwirkende (ODbL).
+
+Kontakt: reise-navi@mail.de

@@ -1,0 +1,12 @@
+{
+  "framework": null,
+  "installCommand": "npm install --no-audit --no-fund",
+  "buildCommand": "node tools/build-web.mjs",
+  "outputDirectory": "web-dist",
+  "headers": [
+    {
+      "source": "/(index.html|config.js|manifest.json)?",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+out/
+web-dist/
+node_modules/
+app/src/main/assets/www/vendor/
+app/keystore/
+*.jks
+*.keystore

@@ -1,0 +1,13 @@
+{
+  "name": "reise-navi",
+  "private": true,
+  "description": "Reise Navi – Bibliotheken, die beim Bauen in die App gepackt werden",
+  "scripts": {
+    "build:web": "node tools/build-web.mjs",
+    "vendor:app": "node tools/vendor.mjs app/src/main/assets/www"
+  },
+  "devDependencies": {
+    "maplibre-gl": "4.7.1",
+    "@fontsource/overpass": "^5.0.0"
+  }
+}
