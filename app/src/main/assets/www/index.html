@@ -1043,6 +1043,9 @@ body.navmode #radarInfo{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
     <label class="toggle"><span>Schmale Straßen meiden<small>Nebenstraßen und Single-Track-Roads stark abwerten</small></span><input id="setNarrow" type="checkbox"></label>
     <label class="toggle"><span>Fähren meiden</span><input id="setFerry" type="checkbox"></label>
     <label class="toggle"><span>Maut meiden</span><input id="setToll" type="checkbox"></label>
+    <label class="field">Routing-Server (Valhalla)<input id="setVhost" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://valhalla1.openstreetmap.de"><small>Leer lassen = Server des FOSSGIS e.V. Nur ändern, wenn dieser Server nicht mehr erreichbar ist oder du einen anderen bzw. eigenen Valhalla-Server nutzen möchtest. Adresse mit https://, ohne /route.</small></label>
+    <div class="row" style="flex-wrap:nowrap;gap:8px"><button id="btnVhostTest" class="btn2" type="button">Server testen</button><button id="btnVhostDef" class="btn2" type="button">Standard</button></div>
+    <div class="keystat" id="vhostStat"></div>
     </div></details>
     <details class="grp" name="set"><summary>Ansagen &amp; Töne</summary><div class="gb">
     <label class="toggle"><span>Sprachansagen<small id="voiceSub">Deutsch, über die Android-Sprachausgabe</small></span><input id="setVoice" type="checkbox"></label>
@@ -1128,8 +1131,11 @@ body.navmode #radarInfo{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
 <script>
 (() => {
 'use strict';
-const VBASE = 'https://valhalla1.openstreetmap.de';
-const VALHALLA = VBASE + '/route';
+// Routing-Server: Standard ist der Valhalla-Server des FOSSGIS e.V.; in den Einstellungen (Route) lässt sich ein anderer eintragen,
+// damit die Adresse nicht fest in der App steckt (Empfehlung in den FOSSGIS-Nutzungsbedingungen)
+const VBASE_DEF = 'https://valhalla1.openstreetmap.de';
+function vHostNorm(v){ return String(v||'').trim().replace(/\s+/g,'').replace(/\/+$/,'').replace(/\/(route|status)$/,''); }
+function vBase(){ const u=vHostNorm(S.vHost); return /^https:\/\/[^\/]+\.[^\/]+/.test(u) ? u : VBASE_DEF; }
 const PHOTON = 'https://photon.komoot.io';
 const OVERPASS_URLS = ['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.openstreetmap.fr/api/interpreter'];
 const STYLES = { light:'https://tiles.openfreemap.org/styles/liberty', dark:'https://tiles.openfreemap.org/styles/dark' };
@@ -1667,7 +1673,7 @@ function parseGpx(text){
 }
 function gpxNearest(ll, from){ let best=-1, bd=1e12; for (let i=from||0;i<GPX.pts.length;i++){ const d=hav(ll,GPX.pts[i]); if (d<bd){ bd=d; best=i; } } return {i:best, d:bd}; }
 async function vPost(path, body){
-  const r=await withLimit(vFetch(VBASE+path,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)}),45000);
+  const r=await withLimit(vFetch(vBase()+path,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)}),45000);
   const j=await r.json(); if (!r.ok || j.error || !j.trip) throw new Error(j.error||('Fehler '+r.status)); return j.trip;
 }
 async function gpxPlan(isReroute){
@@ -1725,10 +1731,10 @@ async function planRoute(isReroute){
   const my=++routeReq;
   if (!isReroute){ $('#sheet').hidden=false; $('#poiPanel').hidden=true; $('#destName').textContent=dest.name; $('#routeMeta').textContent='Route wird berechnet …'; $('#btnStart').disabled=true; $('#warnBox').innerHTML=''; $('#altRow').hidden=true; }
   try{
-    let r=await vFetch(VALHALLA+'?json='+encodeURIComponent(JSON.stringify(body)));
+    let r=await vFetch(vBase()+'/route?json='+encodeURIComponent(JSON.stringify(body)));
     let j=await r.json();
     if ((!r.ok || j.error || !j.trip) && body.exclude_polygons){ // gesperrte Stellen machen das Ziel unerreichbar: ohne Sperre noch einmal
-      delete body.exclude_polygons; nav.excl=[]; r=await vFetch(VALHALLA+'?json='+encodeURIComponent(JSON.stringify(body))); j=await r.json(); }
+      delete body.exclude_polygons; nav.excl=[]; r=await vFetch(vBase()+'/route?json='+encodeURIComponent(JSON.stringify(body))); j=await r.json(); }
     if (my!==routeReq) return;
     if (!r.ok || j.error || !j.trip){ throw new Error(j.error || ('Fehler '+r.status)); }
     routes=[j.trip, ...((j.alternates||[]).map(a=>a.trip).filter(Boolean))].map(buildRoute);
@@ -1738,7 +1744,8 @@ async function planRoute(isReroute){
   }catch(e){
     if (my!==routeReq) return;
     const offline=!navigator.onLine || e instanceof TypeError;
-    const msg = offline ? 'Kein Netz – Route kann gerade nicht berechnet werden.'
+    const msg = !navigator.onLine ? 'Kein Netz – Route kann gerade nicht berechnet werden.'
+      : e instanceof TypeError ? 'Routing-Server nicht erreichbar. Netz prüfen – oder unter Einstellungen → Route einen anderen Server eintragen.'
       : /No path|No suitable edges/i.test(e.message) ? 'Keine passende Route gefunden. Für dieses Fahrzeug ist das Ziel eventuell nicht erreichbar.'
       : 'Routing-Server meldet: '+e.message;
     if (isReroute){ const ni=$('#navInfo'); ni.textContent = offline ? 'Abseits der Route – offline, keine Neuberechnung' : msg; ni.hidden=false; }
@@ -1913,7 +1920,7 @@ async function traceLeg(shape, mode){
   const {costing,opts}=costingFor();
   const body={encoded_polyline:shape, shape_match:mode, costing, costing_options:opts, units:'kilometers',
     filters:{attributes:['edge.speed_limit','edge.names','edge.begin_shape_index','edge.end_shape_index','shape'],action:'include'}};
-  const r=await vFetch(VBASE+'/trace_attributes',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)});
+  const r=await vFetch(vBase()+'/trace_attributes',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)});
   const j=await r.json();
   if (!r.ok || j.error || !j.edges) throw new Error(j.error||('Fehler '+r.status));
   return j;
@@ -4205,7 +4212,7 @@ async function openSettings(){
   for (const id in T) $('#'+id).checked=S[T[id]];
   $('#setBreak').value=String(S.breakMin==null?120:S.breakMin); $('#setEve').value=String(S.eveH==null?17:S.eveH);
   renderToneRows();
-  renderLookOpts(); $('#setSfsPkg').value=S.sfsPkg||''; $('#settings').hidden=false;
+  renderLookOpts(); $('#setSfsPkg').value=S.sfsPkg||''; $('#setVhost').value=S.vHost||''; $('#vhostStat').textContent=''; $('#settings').hidden=false;
   const info=$('#storeInfo');
   { let v=''; try{ v=window.AndroidBridge&&AndroidBridge.version?AndroidBridge.version():''; }catch(e){} $('#appVer').textContent = v ? APPNAME+' Version '+v : ''; }
   try{ const e=await navigator.storage.estimate(); info.textContent=`Belegt: ${Math.round((e.usage||0)/1048576)} MB für Karten und App.`; }catch(e){ info.textContent=''; }
@@ -4226,11 +4233,23 @@ $('#backupFile').addEventListener('change',async e=>{
   }catch(err){ toast('Sicherung nicht lesbar: '+err.message,4000); }
 });
 $('#btnClearCache').addEventListener('click',async()=>{ try{ await caches.delete('navi-tiles'); toast('Gespeicherte Karten gelöscht.'); openSettings(); }catch(e){ toast('Nichts zu löschen.'); } });
+$('#btnVhostDef').addEventListener('click',()=>{ $('#setVhost').value=''; $('#vhostStat').textContent='Standard: Server des FOSSGIS e.V. (wird mit „Speichern“ übernommen)'; });
+$('#btnVhostTest').addEventListener('click',async()=>{
+  const st=$('#vhostStat'), v=vHostNorm($('#setVhost').value)||VBASE_DEF;
+  if (!/^https:\/\/[^\/]+\.[^\/]+/.test(v)){ st.textContent='Die Adresse muss mit https:// beginnen.'; return; }
+  st.textContent='Prüfe '+v+' …';
+  try{ const r=await withLimit(vFetch(v+'/status'),10000); const j=await r.json().catch(()=>({}));
+    st.textContent = r.ok ? '✓ Server erreichbar'+(j.version?' (Valhalla '+j.version+')':'')+(v===VBASE_DEF?' – Standard-Server':'')+'. Mit „Speichern“ übernehmen.' : '✗ Server antwortet mit Fehler '+r.status;
+  }catch(e){ st.textContent='✗ Server nicht erreichbar ('+(e.message||'keine Verbindung')+')'; }
+});
 $('#btnSettingsDone').addEventListener('click',()=>{
   formToVeh(); S.vehicles=editList; S.veh=editVeh; syncVeh(); S.vehSetDone=true; $('#vehFirst').hidden=true;
   const m=parseFloat(String($('#setMargin').value).replace(',','.')); if (!isNaN(m)&&m>=0) S.margin=m;
   S.carFuel=$('#setCarFuel').value; saveKeys();
   { let v=$('#setSfsPkg').value.trim(); const m=v.match(/id=([\w.]+)/); if (m) v=m[1]; S.sfsPkg=/^[\w.]+$/.test(v)?v:''; }
+  { const v=vHostNorm($('#setVhost').value); const ok=!v || /^https:\/\/[^\/]+\.[^\/]+/.test(v);
+    if (!ok) setTimeout(()=>toast('Routing-Server: Adresse muss mit https:// beginnen – es bleibt beim Standard-Server.',4500),900);
+    S.vHost = ok && v!==VBASE_DEF ? v : ''; }
   for (const id in T) S[T[id]]=$('#'+id).checked;
   S.breakMin=+$('#setBreak').value; S.eveH=+$('#setEve').value;
   save(); setMuteIcon(); updTruckLabel(); drawCams(); applyMapMode(); updCompass(); refreshWeather(true); radioLayout(); $('#settings').hidden=true;
@@ -5098,7 +5117,7 @@ if (NOKEYS){
    <li>Für die Funktionen ruft dein Gerät die folgenden Dienste direkt auf. Dabei sehen diese technisch deine IP-Adresse und die jeweilige Anfrage:</li></ul>
   <ul>
    <li>Karten: OpenFreeMap, je nach Auswahl OpenTopoMap oder das Satellitenbild von EOX IT Services (Österreich)</li>
-   <li>Route und Tempolimits: Valhalla-Server des FOSSGIS e.V.</li>
+   <li>Route und Tempolimits: Valhalla-Server des FOSSGIS e.V. (oder der Server, den du unter Einstellungen → Route einträgst)</li>
    <li>Orts- und Adresssuche: Photon (komoot)</li>
    <li>Stellplätze, Tankstellen, Blitzer: Overpass-Server in der EU (u. a. FOSSGIS e.V.)</li>
    <li>Verkehrsmeldungen: Autobahn GmbH des Bundes</li>

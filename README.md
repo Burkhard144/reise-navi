@@ -32,6 +32,7 @@ Die App nutzt freie Dienste, die jeweils eigene Bedingungen haben – wer eine e
 Bewusst **nicht** enthalten, weil deren Bedingungen eine öffentlich verteilte App nicht abdecken: OSM-Standardkacheln,
 Nominatim und das Regenradar von RainViewer (im Code mit `RADAR_ON = false` abgeschaltet).
 Die App setzt eine eigene Kennung (User-Agent „ReiseNavi“) – bitte in einem Fork durch eine eigene ersetzen.
+Der Routing-Server ist nicht fest vorgegeben: In der App lässt er sich unter Einstellungen → Route ändern (Standard: Valhalla des FOSSGIS e.V.).
 
 ## Lizenz
 Reise Navi ist freie Software: Sie darf unter den Bedingungen der **GNU General Public License Version 3** (GPL-3.0) genutzt,
