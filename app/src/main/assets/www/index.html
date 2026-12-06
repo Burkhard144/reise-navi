@@ -635,6 +635,17 @@ body.navmode #wxPop{top:auto;left:auto;right:max(12px,env(safe-area-inset-right,
 .wxalert b{font-size:14px}
 .wxalert .d{display:none;margin-top:4px;color:var(--ink-soft)}
 .wxalert.open .d{display:block}
+.sunrow{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:var(--rim);font-size:13px;line-height:1.3}
+.sunrow b{font-size:14px}
+.sunrow .ic{font-size:22px;flex:none}
+.sunrow.dark{background:color-mix(in srgb,#3b4a8a 22%,var(--rim))}
+.triphints{display:flex;flex-direction:column;gap:6px;padding:8px 12px;border-radius:14px;background:var(--rim);font-size:13px;line-height:1.35}
+.triphints .hd{font-size:14px;font-weight:800}
+.triphints .it{padding-left:2px}
+.triphints .it b{font-weight:800}
+#tripCard{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 180px);z-index:12;width:min(420px,calc(100vw - 24px));padding:14px;border-radius:20px;display:flex;flex-direction:column;gap:10px;font-size:16px;font-weight:700}
+#tripCard .tcb{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
+#tripCard .tcb button{height:50px;font-size:16px}
 .wxroute{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:14px;background:var(--rim)}
 .wxroute .hd{font-size:13px;font-weight:800}
 .wxroute .hd span{font-weight:600;color:var(--ink-soft)}
@@ -833,6 +844,7 @@ body.navmode #radarInfo{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
 <button id="wxChip" class="glass" hidden aria-label="Wetter"></button>
 <div id="wxPop" class="glass" hidden></div>
 <div id="radarInfo" class="glass" hidden></div>
+<div id="tripCard" class="glass" hidden><div id="tripCardTxt"></div><div class="tcb"><button id="tripCardGo" class="btn-go">Zeigen</button><button id="tripCardNo" class="btn2">Nein</button></div></div>
 <div id="camBox" class="glass" hidden><div class="cami"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="14" height="10" rx="2"/><circle cx="10" cy="12" r="3"/><path d="M17 10l4-2v8l-4-2"/></svg></div><div class="camt"><span class="cl">Blitzer</span><b id="camDist">–</b><div class="cbar"><i id="camBar"></i></div></div><div id="camLim"></div></div>
 <a id="mapyLogo" href="https://mapy.com/" target="_blank" rel="noopener" hidden><img data-src="https://api.mapy.com/img/api/logo.svg" alt="Mapy.com"></a>
 <div id="fabs">
@@ -859,6 +871,8 @@ body.navmode #radarInfo{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
     <div id="wxDays" class="wxdays" hidden></div>
     <div id="wxAlerts" class="wxalerts" hidden></div>
     <div id="wxRoute" class="wxroute" hidden></div>
+    <div id="sunRow" class="sunrow" hidden></div>
+    <div id="tripHints" class="triphints" hidden></div>
     <div id="altRow" class="row" hidden></div>
     <div id="viaList" class="row" style="flex-direction:column" hidden></div>
     <div id="vehLine" class="row"></div>
@@ -994,7 +1008,7 @@ body.navmode #radarInfo{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
       <div id="parkInfo" class="coordbox"></div>
       <label class="field">Notiz (z. B. Ebene, Platznummer)<input id="parkNote" type="text" autocomplete="off"></label>
       <div class="acts2"><button id="btnParkHere" class="btn-go">Hier geparkt</button><button id="btnParkGo" class="btn2">Zu Fuß hinführen</button><button id="btnParkShow" class="btn2">Auf der Karte</button><button id="btnParkDel" class="btn2">Löschen</button></div>
-      <label class="toggle"><span>Automatisch merken<small>Kommst du mit dem PKW am Ziel an, merkt sich die App die Position</small></span><input id="parkAuto" type="checkbox"></label>
+      <label class="toggle"><span>Automatisch merken<small>Kommst du mit PKW oder Wohnmobil am Ziel an, merkt sich die App die Position</small></span><input id="parkAuto" type="checkbox"></label>
     </div>
     <div id="mv-coord" class="mview" hidden>
       <div id="coordHere" class="coordbox"></div>
@@ -1044,6 +1058,9 @@ body.navmode #radarInfo{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
     <details class="grp" name="set"><summary>Karte &amp; Darstellung</summary><div class="gb">
     <label class="toggle"><span>Entfernungen in Meilen<small>Für Großbritannien, sonst Kilometer</small></span><input id="setMiles" type="checkbox"></label>
     <label class="toggle"><span>Dunkle Karte<small>Gilt für die Ansicht „Standard“</small></span><input id="setDark" type="checkbox"></label>
+    <label class="toggle"><span>Nachts automatisch dunkle Karte<small>Ab Sonnenuntergang dunkle Standard-Karte, morgens wieder deine Kartenansicht</small></span><input id="setAutoDark" type="checkbox"></label>
+    <label class="field">Pausen-Erinnerung<select id="setBreak"><option value="0">aus</option><option value="90">nach 1,5 Stunden</option><option value="120">nach 2 Stunden</option><option value="150">nach 2,5 Stunden</option><option value="180">nach 3 Stunden</option></select></label>
+    <label class="field">Abend-Vorschlag: Stellplätze an der Strecke<select id="setEve"><option value="0">aus</option><option value="16">ab 16 Uhr</option><option value="17">ab 17 Uhr</option><option value="18">ab 18 Uhr</option><option value="19">ab 19 Uhr</option></select></label>
     <label class="toggle"><span>Norden immer oben<small>Sonst dreht sich die Karte in Fahrtrichtung</small></span><input id="setNorthUp" type="checkbox"></label>
     <label class="toggle"><span>Wetter anzeigen</span><input id="setWeather" type="checkbox"></label>
     <label class="toggle"><span>Radio-Symbol auf der Karte<small>Aus: Das Radio gibt es dann nur noch über das Menü. Läuft das Radio, bleibt das Symbol zum Bedienen sichtbar.</small></span><input id="setRadioBtn" type="checkbox"></label>
@@ -1271,6 +1288,7 @@ map.on('styledata', ()=>{ try{ if (map.isStyleLoaded() && !map.getSource('route'
 function modeOk(id){ const st=MAPSTYLES.find(x=>x.id===id); return st && (!st.need || S[st.need]); }
 function curMode(){ const m=S.mapMode||'map'; return modeOk(m) ? m : 'map'; }
 function styleUrl(){
+  if (S.autoDark && isNight()) return STYLES.dark;
   const m=curMode(), k=encodeURIComponent(S.mtKey||'');
   const mt=id=>`https://api.maptiler.com/maps/${id}/style.json?key=${k}`;
   if (m==='sat') return mt('satellite');
@@ -1290,14 +1308,14 @@ function styleUrl(){
   }
   if (RASTER[m]) return rasterStyle(m);
   if (m==='esat') return SAT_STYLE ? JSON.parse(JSON.stringify(SAT_STYLE)) : STYLES.light;
-  return S.dark?STYLES.dark:STYLES.light;
+  return darkEff()?STYLES.dark:STYLES.light;
 }
-let curStyle=curMode()+(S.dark?'d':'');
+let curStyle=curMode()+(darkEff()?'d':'')+(S.autoDark&&isNight()?'n':'');
 // gespeicherte Satellitenkarte nach dem Start nachladen
 if (curMode()==='esat') setTimeout(applyMapMode,0);
 function applyMapMode(){
-  if (curMode()==='esat' && !SAT_STYLE) satStyle().then(()=>{ curStyle=''; applyMapMode(); }).catch(()=>toast('Satellitenkarte gerade nicht erreichbar',3000));
-  const key=curMode()+(S.dark?'d':''); if (key!==curStyle){ curStyle=key; map.setStyle(styleUrl(),{diff:false}); }
+  if (curMode()==='esat' && !SAT_STYLE && !(S.autoDark && isNight())) satStyle().then(()=>{ curStyle=''; applyMapMode(); }).catch(()=>toast('Satellitenkarte gerade nicht erreichbar',3000));
+  const key=curMode()+(darkEff()?'d':'')+(S.autoDark&&isNight()?'n':''); if (key!==curStyle){ curStyle=key; map.setStyle(styleUrl(),{diff:false}); }
   $('#mapyLogo').hidden = !curMode().startsWith('mapy');
   // Mapy-Logo erst laden, wenn eine Mapy-Karte gewählt ist (sonst keine Verbindung zu Mapy)
   if (!$('#mapyLogo').hidden){ const im=$('#mapyLogo img'); if (!im.src) im.src=im.dataset.src; } }
@@ -1793,7 +1811,7 @@ function selectRoute(i, isReroute){
   checkRestrictions().then(saveActive);
   fetchLimits(R);
   R.traffic=[]; R.trafficT=0; renderTraffic(); drawTraffic();
-  fetchCams(R).then(renderTraffic); refreshTraffic(R); { const r=R; fetchLanes(r).finally(()=>fetchNoPass(r)).finally(()=>fetchSigns(r)); } if (!isReroute) wxForDest();
+  fetchCams(R).then(renderTraffic); refreshTraffic(R); { const r=R; fetchLanes(r).finally(()=>fetchNoPass(r)).finally(()=>fetchSigns(r)); } if (!isReroute){ wxForDest(); sunForRoute(R); tripHintsForRoute(R); }
   JV.seg=null; drawManArrow(null);
   if (nav.on && isReroute) navStep();
 }
@@ -4068,7 +4086,7 @@ function startNav(){
   if (!R) return;
   setTimeout(()=>{ try{ if (WXA.list.length) wxAlertsSpeak(); }catch(_){} }, 6000);
   if (!pos){ toast('Warte auf GPS-Signal …'); }
-  nav.on=true; nav.offCount=0; nav.spoken={}; nav.excl=[];
+  nav.on=true; nav.offCount=0; nav.spoken={}; nav.excl=[]; nav.eveDone=false; TRIP.drive=0; TRIP.lastBreakMsg=0;
   if (sel!==0 || routes.length>1){ routes=[R]; sel=0; }
   drawRoute();
   $('#planUI').hidden=true; $('#sheet').hidden=true; $('#fabs').hidden=true; $('#poiPanel').hidden=true;
@@ -4086,19 +4104,19 @@ function stopNav(arrived){
   nav.on=false; if (nav.wake){ nav.wake.release().catch(()=>{}); nav.wake=null; }
   ['#navTop','#navBottom','#navWarn','#navInfo','#speedo','#signCol','#btnRecenter','#poiPanel','#limToast','#rtPanel'].forEach(s=>$(s).hidden=true); LT.shown=undefined; LT.cand=undefined;
   $('#speedo').classList.remove('over'); JV.seg=null; drawManArrow(null); $('#lanes').hidden=true;
-  $('#fabs').hidden=false; document.body.classList.remove('navmode'); RADIO.open=false; $('#radioBig').hidden=true; radioLayout(); hideCam(); $('#wxPop').hidden=true;
+  $('#fabs').hidden=false; $('#tripCard').hidden=true; document.body.classList.remove('navmode'); RADIO.open=false; $('#radioBig').hidden=true; radioLayout(); hideCam(); $('#wxPop').hidden=true;
   cancelAnimationFrame(NA.raf); NA.raf=0; nav.userZoom=null;
   try{ map.touchZoomRotate.enableRotation(); map.touchPitch.enable(); }catch(e){}
   if (pos) meMarker.setLngLat([pos.lon,pos.lat]);
   map.easeTo({pitch:0,bearing:0,padding:{top:0,bottom:0,left:0,right:0},duration:600});
-  if (arrived && S.profile==='car' && S.parkAuto && pos) parkHere(true);
+  if (arrived && (S.profile==='car'||S.profile==='truck') && S.parkAuto && pos) parkHere(true);
   if (arrived){ clearRoute(); } else { $('#sheet').hidden=false; }
 }
 function clearRoute(){
   GPX=null; dest=null; R=null; routes=[]; vias=[]; warnings=[]; pois=[]; routeReq++; warnReq++;
   drawRoute(); drawWarnings(); drawPois(); drawVias(); drawTraffic(); drawCams(); if (destMarker) destMarker.remove();
   $('#sheet').hidden=true; q.value=''; $('#qClear').hidden=true; 
-  try{ wxClear(); }catch(_){}
+  try{ wxClear(); $('#sunRow').hidden=true; $('#tripHints').hidden=true; }catch(_){}
   LS.del('navActive');
 }
 // Zentrier-Pfeil bleibt während der Navigation immer sichtbar; blau leuchtend, wenn die Karte nicht folgt
@@ -4124,7 +4142,7 @@ window.addEventListener('online',()=>{ if (nav.on && !$('#navInfo').hidden){ nav
 
 // ---------- Einstellungen ----------
 const F={setName:'name',setHeight:'height',setWidth:'width',setLength:'length',setWeight:'weight',setAxle:'axle',setVmax:'vmax',setFuel:'fuel'};
-const T={setRadioBtn:'radioBtn',setAppFloat:'appFloat',setTones:'tones',setNorthUp:'northUp',setWeather:'weather',setCamsDE:'camsDE',setNarrow:'narrow',setFerry:'ferry',setToll:'toll',setMiles:'miles',setVoice:'voice',setDark:'dark'};
+const T={setRadioBtn:'radioBtn',setAppFloat:'appFloat',setTones:'tones',setNorthUp:'northUp',setWeather:'weather',setCamsDE:'camsDE',setNarrow:'narrow',setFerry:'ferry',setToll:'toll',setMiles:'miles',setVoice:'voice',setDark:'dark',setAutoDark:'autoDark'};
 let editVeh=null, editList=null;
 function formToVeh(){
   const v=editList.find(x=>x.id===editVeh); if(!v) return;
@@ -4223,6 +4241,7 @@ async function openSettings(){
   editList=S.vehicles.map(v=>Object.assign({},v)); editVeh=S.veh;
   vehToForm(); $('#setMargin').value=S.margin; $('#setCarFuel').value=S.carFuel; keysUnlocked=false; keyDel={}; renderKeys();
   for (const id in T) $('#'+id).checked=S[T[id]];
+  $('#setBreak').value=String(S.breakMin==null?120:S.breakMin); $('#setEve').value=String(S.eveH==null?17:S.eveH);
   renderToneRows();
   renderLookOpts(); $('#setSfsPkg').value=S.sfsPkg||''; $('#settings').hidden=false;
   const info=$('#storeInfo');
@@ -4251,6 +4270,7 @@ $('#btnSettingsDone').addEventListener('click',()=>{
   S.carFuel=$('#setCarFuel').value; saveKeys();
   { let v=$('#setSfsPkg').value.trim(); const m=v.match(/id=([\w.]+)/); if (m) v=m[1]; S.sfsPkg=/^[\w.]+$/.test(v)?v:''; }
   for (const id in T) S[T[id]]=$('#'+id).checked;
+  S.breakMin=+$('#setBreak').value; S.eveH=+$('#setEve').value;
   save(); setMuteIcon(); updTruckLabel(); drawCams(); applyMapMode(); updCompass(); refreshWeather(true); radioLayout(); $('#settings').hidden=true;
   if (dest && !nav.on) planRoute(); toast('Gespeichert');
 });
@@ -4342,7 +4362,7 @@ function drawPark(){
 async function parkHere(auto){
   const p0 = auto && dest && pos && hav([pos.lon,pos.lat],[dest.lon,dest.lat])<300 ? {lat:pos.lat,lon:pos.lon} : pos ? {lat:pos.lat,lon:pos.lon} : null;
   if (!p0){ toast('Noch keine GPS-Position.'); return; }
-  S.park={lat:p0.lat, lon:p0.lon, t:Date.now(), note:auto?'':$('#parkNote').value.trim(), addr:''}; save(); drawPark();
+  S.park={lat:p0.lat, lon:p0.lon, t:Date.now(), veh:S.profile, note:auto?'':$('#parkNote').value.trim(), addr:''}; save(); drawPark();
   toast(auto?'Parkposition automatisch gemerkt':'Parkposition gemerkt');
   if (!$('#mv-park').hidden) renderPark();
   const a=await revGeo(p0.lat,p0.lon); if (S.park && a){ S.park.addr=a; save(); if (!$('#mv-park').hidden) renderPark(); }
@@ -4359,7 +4379,7 @@ function renderPark(){
 $('#btnParkHere').addEventListener('click',()=>parkHere(false));
 $('#parkNote').addEventListener('change',()=>{ if (S.park){ S.park.note=$('#parkNote').value.trim(); save(); } });
 $('#parkAuto').addEventListener('change',()=>{ S.parkAuto=$('#parkAuto').checked; save(); });
-$('#btnParkGo').addEventListener('click',()=>{ if (!S.park) return; setProfile('foot',true); goTo({name:'Geparktes Auto', sub:S.park.note||S.park.addr||'', lat:S.park.lat, lon:S.park.lon}); });
+$('#btnParkGo').addEventListener('click',()=>{ if (!S.park) return; setProfile('foot',true); goTo({name:S.park.veh==='truck'?'Geparktes Wohnmobil':'Geparktes Auto', sub:S.park.note||S.park.addr||'', lat:S.park.lat, lon:S.park.lon}); });
 $('#btnParkShow').addEventListener('click',()=>{ if (!S.park) return; closeMenu(); map.flyTo({center:[S.park.lon,S.park.lat],zoom:17}); });
 $('#btnParkDel').addEventListener('click',()=>{ S.park=null; save(); drawPark(); renderPark(); toast('Parkposition gelöscht'); });
 
@@ -4727,6 +4747,128 @@ async function wxForDest(){
   }catch(e){}
 }
 setInterval(()=>refreshWeather(false), 5*60000);
+
+// ---------- Sonnenauf- und -untergang (nach SunCalc) ----------
+function sunTimes(ms, lat, lng){
+  const rad=Math.PI/180, dayMs=864e5, J1970=2440588, J2000=2451545;
+  const d=ms/dayMs-0.5+J1970-J2000, lw=rad*-lng, phi=rad*lat;
+  const n=Math.round(d-0.0009-lw/(2*Math.PI)), ds=0.0009+lw/(2*Math.PI)+n;
+  const M=rad*(357.5291+0.98560028*ds), C=rad*(1.9148*Math.sin(M)+0.02*Math.sin(2*M)+0.0003*Math.sin(3*M));
+  const L=M+C+rad*102.9372+Math.PI, dec=Math.asin(Math.sin(rad*23.4397)*Math.sin(L));
+  const Jnoon=J2000+ds+0.0053*Math.sin(M)-0.0069*Math.sin(2*L);
+  const cosw=(Math.sin(rad*-0.833)-Math.sin(phi)*Math.sin(dec))/(Math.cos(phi)*Math.cos(dec)); if (cosw<-1||cosw>1) return null;
+  const a=0.0009+(Math.acos(cosw)+lw)/(2*Math.PI)+n, Jset=J2000+a+0.0053*Math.sin(M)-0.0069*Math.sin(2*L), Jrise=Jnoon-(Jset-Jnoon);
+  const fromJ=j=>(j+0.5-J1970)*dayMs; return {rise:fromJ(Jrise), set:fromJ(Jset)};
+}
+const hm=ms=>new Date(ms).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+// Ankunft vor Dunkelheit?
+function sunForRoute(route){
+  const box=$('#sunRow'); box.hidden=true; if (!route || !dest) return;
+  const eta=Date.now()+route.time*1000, st=sunTimes(eta,dest.lat,dest.lon); if (!st) return;
+  const dark = eta>st.set || eta<st.rise;
+  if (dark){
+    const latest=st.set-route.time*1000, tip = latest>Date.now() ? `Für Ankunft im Hellen spätestens um <b>${hm(latest)}</b> losfahren.` : (eta>st.set && eta-st.set<12*3600e3 ? 'Heute wird es im Hellen nicht mehr.' : '');
+    box.innerHTML=`<span class="ic">🌙</span><div><b>Ankunft im Dunkeln</b> · Sonnenuntergang am Ziel ${hm(st.set)}<br>${tip}</div>`; box.classList.add('dark');
+  } else { box.innerHTML=`<span class="ic">☀️</span><div><b>Ankunft bei Tageslicht</b> · Sonnenuntergang am Ziel ${hm(st.set)}</div>`; box.classList.remove('dark'); }
+  box.hidden=false;
+}
+// ---------- Nachts automatisch dunkle Karte ----------
+function isNight(){
+  let p=null; try{ if (pos) p=[pos.lat,pos.lon]; }catch(_){} try{ if (!p){ const c=map.getCenter(); p=[c.lat,c.lng]; } }catch(_){}
+  if (!p){ const v=(LS.get('navView',null)||{c:[10.4,51.2]}).c; p=[v[1],v[0]]; }
+  const now=Date.now(), st=sunTimes(now,p[0],p[1]);
+  return st ? (now<st.rise || now>st.set) : false;
+}
+function darkEff(){ return S.autoDark ? isNight() : !!S.dark; }
+setInterval(()=>{ if (S.autoDark) applyMapMode(); }, 60000);
+
+// ---------- Maut, Vignetten, Tunnel und Fähren auf der Route ----------
+const TOLL={
+  AT:'<b>Österreich:</b> Autobahn-Vignette (digital oder zum Kleben) bis 3,5 t; über 3,5 t GO-Box. Extra Streckenmaut z. B. Brenner, Tauern, Arlberg, Karawanken.',
+  CH:'<b>Schweiz:</b> Autobahn-Vignette (E-Vignette) bis 3,5 t; über 3,5 t pauschale Schwerverkehrsabgabe (PSVA) statt Vignette.',
+  CZ:'<b>Tschechien:</b> E-Vignette für Autobahnen (bis 3,5 t).', SK:'<b>Slowakei:</b> E-Vignette (bis 3,5 t).',
+  SI:'<b>Slowenien:</b> E-Vignette (bis 3,5 t); Karawankentunnel extra.', HU:'<b>Ungarn:</b> E-Vignette (Kategorie D1 bis 3,5 t).',
+  RO:'<b>Rumänien:</b> E-Vignette (Rovinieta).', BG:'<b>Bulgarien:</b> E-Vignette.',
+  FR:'<b>Frankreich:</b> Maut an Mautstellen (Péage). Wohnmobile werden nach Höhe eingestuft: 2–3 m Klasse 2, ab 3 m Klasse 3 (deutlich teurer). In vielen Städten Crit’Air-Umweltplakette nötig.',
+  IT:'<b>Italien:</b> Maut an Mautstellen (Autostrada); Klasse nach Achsen und Höhe an der Vorderachse. Innenstädte oft mit Fahrverbot (ZTL).',
+  ES:'<b>Spanien:</b> einzelne Autobahnen mautpflichtig (Autopista de peaje).', PT:'<b>Portugal:</b> Maut, teils nur elektronisch (Kennzeichenerfassung) – vorher registrieren oder Via-Verde-Gerät.',
+  HR:'<b>Kroatien:</b> Maut auf den Autobahnen.', PL:'<b>Polen:</b> Maut auf einigen Autobahnabschnitten (A1, A2, A4), teils über die e-TOLL-App.',
+  GR:'<b>Griechenland:</b> Maut an Mautstellen.', DK:'<b>Dänemark:</b> Brückenmaut Storebælt und Øresund.',
+  SE:'<b>Schweden:</b> Øresundbrücke mit Maut; City-Maut Stockholm und Göteborg (automatisch per Kennzeichen).',
+  NO:'<b>Norwegen:</b> automatische Maut per Kennzeichen (AutoPASS) – vorher Konto anlegen, sonst Rechnung per Post.',
+  GB:'<b>Großbritannien:</b> Dartford Crossing online bezahlen (Dart Charge); London: ULEZ und Congestion Charge.'
+};
+const CNAME={DE:'Deutschland',AT:'Österreich',CH:'Schweiz',FR:'Frankreich',IT:'Italien',NL:'Niederlande',BE:'Belgien',LU:'Luxemburg',DK:'Dänemark',PL:'Polen',CZ:'Tschechien',SK:'Slowakei',SI:'Slowenien',HR:'Kroatien',HU:'Ungarn',ES:'Spanien',PT:'Portugal',GB:'Großbritannien',IE:'Irland',SE:'Schweden',NO:'Norwegen',RO:'Rumänien',BG:'Bulgarien',GR:'Griechenland',LI:'Liechtenstein'};
+async function tripHintsForRoute(route){
+  const box=$('#tripHints'); box.hidden=true; if (!route || S.profile==='foot' || S.profile==='bike') return;
+  const hints=[];
+  // Fähren (Valhalla: Manöver 28 = auf die Fähre)
+  const ferries=route.man.filter(m=>m.type===28);
+  ferries.forEach(m=>{ const nm=(m.street_names&&m.street_names[0])||''; hints.push(`⛴ <b>Fähre${nm?' ('+esc(nm)+')':''}:</b> Gasflaschen während der Überfahrt zudrehen, Kühlschrank auf 12 V oder aus; Abfahrtszeiten und Reservierung prüfen.`); });
+  // Eurotunnel (Folkestone / Coquelles)
+  const near=(la,lo,r)=>route.coords.some((c,i)=>i%5===0 && hav(c,[lo,la])<r);
+  if (near(51.095,1.13,3000) || near(50.928,1.806,3000)) hints.push('🚆 <b>Eurotunnel (LeShuttle):</b> Gasflaschen nur in begrenzter Menge und zugedreht; Fahrzeuge mit Gasantrieb sind nicht erlaubt. Aktuelle Regeln vor der Fahrt bei LeShuttle prüfen.');
+  // lange Tunnel (Name enthält Tunnel)
+  const tun=new Set(); route.man.forEach(m=>[...(m.street_names||[]),...(m.begin_street_names||[])].forEach(n=>{ if (/tunnel|tunel|traforo|galleria|tunnelen/i.test(n)) tun.add(n); }));
+  [...tun].slice(0,4).forEach(n=>hints.push(`🚇 <b>${esc(n)}:</b> Gasanlage abschalten und Flaschen zudrehen, Licht an, Abstand halten.`));
+  // Länder entlang der Route
+  const cc=[]; const step=Math.max(30000, route.total/25);
+  for (let a=0; a<=route.total; a+=step){
+    const p=pointAtR(route,a);
+    try{ const j=await (await fetch(`${PHOTON}/reverse?lon=${p[0].toFixed(4)}&lat=${p[1].toFixed(4)}&limit=1`)).json(); if (route!==R) return;
+      const c=(j.features&&j.features[0]&&j.features[0].properties.countrycode||'').toUpperCase(); if (c && cc[cc.length-1]!==c) cc.push(c); }catch(e){}
+  }
+  if (dest){ try{ const j=await (await fetch(`${PHOTON}/reverse?lon=${dest.lon}&lat=${dest.lat}&limit=1`)).json(); const c=(j.features&&j.features[0]&&j.features[0].properties.countrycode||'').toUpperCase(); if (c && cc[cc.length-1]!==c) cc.push(c); }catch(e){} }
+  if (route!==R) return;
+  const uniq=[...new Set(cc)], toll=uniq.filter(c=>TOLL[c]);
+  if (uniq.length>1 || toll.length || hints.length){
+    box.innerHTML=(uniq.length>1?`<div class="hd">Länder: ${uniq.map(c=>CNAME[c]||c).join(' → ')}</div>`:'<div class="hd">Hinweise zur Strecke</div>')
+      +toll.map(c=>`<div class="it">💶 ${TOLL[c]}</div>`).join('')+hints.map(h=>`<div class="it">${h}</div>`).join('')
+      +(toll.length?'<div class="fine">Allgemeine Regeln (Stand 2026) – bitte vor der Reise prüfen.</div>':'');
+    box.hidden=false;
+  }
+}
+
+// ---------- Pausen-Erinnerung und Abend-Vorschlag (unterwegs) ----------
+const TRIP={drive:0, still:0, lastT:0, lastBreakMsg:0, card:null};
+function tripCard(txt, onGo, goLabel){ $('#tripCardTxt').textContent=txt; $('#tripCardGo').textContent=goLabel||'Zeigen'; TRIP.card=onGo; $('#tripCard').hidden=false; clearTimeout(TRIP.cardT); TRIP.cardT=setTimeout(()=>$('#tripCard').hidden=true, 45000); }
+$('#tripCardGo').addEventListener('click',()=>{ $('#tripCard').hidden=true; if (TRIP.card) TRIP.card(); });
+$('#tripCardNo').addEventListener('click',()=>{ $('#tripCard').hidden=true; });
+async function nextRestStop(){
+  if (!R) return null;
+  const pts=samplePts(R.along, R.along+30000, 300); if (pts.length<2) return null;
+  try{
+    const j=await overpass(`[out:json][timeout:25];nwr(around:250,${polyStr(pts)})["highway"~"^(rest_area|services)$"];out center tags;`,'quick');
+    let best=null;
+    (j.elements||[]).forEach(el=>{ const la=el.lat||(el.center&&el.center.lat), lo=el.lon||(el.center&&el.center.lon); if (!la) return;
+      const sn=snapTo(la,lo,true); if (sn.d>300 || sn.along<R.along+300) return;
+      if (!best || sn.along<best.along) best={along:sn.along, name:(el.tags&&el.tags.name)||(el.tags&&el.tags.highway==='services'?'Raststätte':'Rastplatz'), lat:la, lon:lo}; });
+    return best;
+  }catch(e){ return null; }
+}
+setInterval(async()=>{
+  const now=Date.now(), dt=TRIP.lastT? (now-TRIP.lastT)/1000 : 0; TRIP.lastT=now;
+  if (!nav.on || !pos){ TRIP.drive=0; TRIP.still=0; return; }
+  const v=pos.speed||0;
+  if (v>2.8){ TRIP.drive+=dt; TRIP.still=0; } else { TRIP.still+=dt; if (TRIP.still>=600) TRIP.drive=0; }   // ab 10 Minuten Halt gilt als Pause
+  // Pause
+  const bm=+(S.breakMin==null?120:S.breakMin);
+  if (bm>0 && TRIP.drive>=bm*60 && now-TRIP.lastBreakMsg>30*60000 && R.total-R.along>8000){
+    TRIP.lastBreakMsg=now;
+    const h=Math.round(TRIP.drive/360)/10, rs=await nextRestStop();
+    const t=`Du fährst seit ${String(h).replace('.',',')} Stunden. Zeit für eine Pause.`;
+    if (rs){ const d=rs.along-R.along; say(t+' '+rs.name+' in '+spokenDist(d)+'.','info');
+      tripCard(`${t} ${rs.name} in ${fmtDist(d)}.`, ()=>{ addVia({name:rs.name, lat:rs.lat, lon:rs.lon}); }, 'Als Zwischenstopp'); }
+    else { say(t,'info'); }
+  }
+  // Abend
+  const eh=+(S.eveH==null?17:S.eveH);
+  if (eh>0 && !nav.eveDone && new Date().getHours()>=eh && R.total-R.along>15000){
+    nav.eveDone=true;
+    say('Es wird Abend. Soll ich Stellplätze an der Strecke zeigen?','info');
+    tripCard('Es wird Abend – Stellplätze, Entsorgung und Wasser an der restlichen Strecke zeigen?', ()=>{ poiCat='camp'; openPoi(); }, 'Stellplätze zeigen');
+  }
+}, 30000);
 
 // ---------- Wetter am Ziel: die nächsten Tage ----------
 $('#wxDest').addEventListener('click',async()=>{
