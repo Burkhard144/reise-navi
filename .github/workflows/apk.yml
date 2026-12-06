@@ -3,6 +3,8 @@ name: Reise Navi bauen
 on:
   push:
     branches: [ main ]
+    # Änderungen nur an der Serverdatei brauchen keine neue App-Version
+    paths-ignore: [ "server.json" ]
   workflow_dispatch:
 
 permissions:

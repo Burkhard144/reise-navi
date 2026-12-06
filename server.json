@@ -1,0 +1,13 @@
+{
+  "hinweis": "Serveradressen für Reise Navi. Alle Apps lesen diese Datei beim Start (höchstens alle 6 Stunden, nach einem Serverausfall sofort). Nur Adressen mit https:// eintragen. Fehlt ein Eintrag oder ist er ungültig, nimmt die App ihren eingebauten Standard.",
+  "valhalla": "https://valhalla1.openstreetmap.de",
+  "valhalla_betreiber": "FOSSGIS e.V.",
+  "photon": "https://photon.komoot.io",
+  "photon_betreiber": "komoot",
+  "overpass": [
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter",
+    "https://overpass.openstreetmap.fr/api/interpreter"
+  ]
+}

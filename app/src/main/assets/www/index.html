@@ -1043,9 +1043,6 @@ body.navmode #radarInfo{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
     <label class="toggle"><span>Schmale Straßen meiden<small>Nebenstraßen und Single-Track-Roads stark abwerten</small></span><input id="setNarrow" type="checkbox"></label>
     <label class="toggle"><span>Fähren meiden</span><input id="setFerry" type="checkbox"></label>
     <label class="toggle"><span>Maut meiden</span><input id="setToll" type="checkbox"></label>
-    <label class="field">Routing-Server (Valhalla)<input id="setVhost" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://valhalla1.openstreetmap.de"><small>Leer lassen = Server des FOSSGIS e.V. Nur ändern, wenn dieser Server nicht mehr erreichbar ist oder du einen anderen bzw. eigenen Valhalla-Server nutzen möchtest. Adresse mit https://, ohne /route.</small></label>
-    <div class="row" style="flex-wrap:nowrap;gap:8px"><button id="btnVhostTest" class="btn2" type="button">Server testen</button><button id="btnVhostDef" class="btn2" type="button">Standard</button></div>
-    <div class="keystat" id="vhostStat"></div>
     </div></details>
     <details class="grp" name="set"><summary>Ansagen &amp; Töne</summary><div class="gb">
     <label class="toggle"><span>Sprachansagen<small id="voiceSub">Deutsch, über die Android-Sprachausgabe</small></span><input id="setVoice" type="checkbox"></label>
@@ -1131,13 +1128,42 @@ body.navmode #radarInfo{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
 <script>
 (() => {
 'use strict';
-// Routing-Server: Standard ist der Valhalla-Server des FOSSGIS e.V.; in den Einstellungen (Route) lässt sich ein anderer eintragen,
-// damit die Adresse nicht fest in der App steckt (Empfehlung in den FOSSGIS-Nutzungsbedingungen)
-const VBASE_DEF = 'https://valhalla1.openstreetmap.de';
-function vHostNorm(v){ return String(v||'').trim().replace(/\s+/g,'').replace(/\/+$/,'').replace(/\/(route|status)$/,''); }
-function vBase(){ const u=vHostNorm(S.vHost); return /^https:\/\/[^\/]+\.[^\/]+/.test(u) ? u : VBASE_DEF; }
-const PHOTON = 'https://photon.komoot.io';
-const OVERPASS_URLS = ['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.openstreetmap.fr/api/interpreter'];
+// Serveradressen: Die Standardwerte stehen hier. Die aktuellen Adressen kommen aus einer zentralen Datei (server.json im GitHub-Projekt,
+// Adresse in config.js). So lässt sich ein Server austauschen, ohne dass jemand ein Update installieren oder etwas eintragen muss
+// (Empfehlung der FOSSGIS-Nutzungsbedingungen: Server-Adressen nicht fest in die App einbauen).
+const SRV_DEF = { valhalla:'https://valhalla1.openstreetmap.de', photon:'https://photon.komoot.io',
+  overpass:['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.openstreetmap.fr/api/interpreter'] };
+const SRV = { valhalla:SRV_DEF.valhalla, photon:SRV_DEF.photon, overpass:SRV_DEF.overpass.slice() }, SRV_NAME = {};
+const httpsOk = u => typeof u==='string' && u.length<300 && /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(:\d{2,5})?(\/[^\s"'<>]*)?$/i.test(u.trim());
+function srvApply(c){
+  if (!c || typeof c!=='object') return false;
+  const v = httpsOk(c.valhalla) ? c.valhalla.trim().replace(/\/+$/,'').replace(/\/(route|status)$/,'') : null;
+  const p = httpsOk(c.photon) ? c.photon.trim().replace(/\/+$/,'').replace(/\/api$/,'') : null;
+  const o = Array.isArray(c.overpass) ? c.overpass.filter(httpsOk).map(u=>u.trim()).slice(0,6) : [];
+  if (v) SRV.valhalla=v; if (p) SRV.photon=p; if (o.length) SRV.overpass=o;
+  ['valhalla','photon'].forEach(k=>{ const n=c[k+'_betreiber']; SRV_NAME[k] = typeof n==='string' ? n.trim().slice(0,80) : ''; });
+  return !!(v||p||o.length);
+}
+try{ srvApply(JSON.parse(localStorage.getItem('navServer')||'null')); }catch(_){}
+let srvTry=0;
+// normal höchstens alle 6 Stunden; nach einem Serverausfall (force) sofort, aber höchstens alle 5 Minuten
+async function srvLoad(force){
+  const url=String(window.NAVI_SERVERCONF||'').trim(); if (!/^https:\/\//.test(url)) return false;
+  let last=0; try{ last=+localStorage.getItem('navServerT')||0; }catch(_){}
+  if (!force && Date.now()-last < 6*3600e3) return false;
+  if (Date.now()-srvTry < 5*60e3) return false;
+  srvTry=Date.now();
+  const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),8000);
+  try{
+    const r=await fetch(url,{cache:'no-store',signal:ctl.signal}); if (!r.ok) return false;
+    const c=await r.json(), before=JSON.stringify([SRV,SRV_NAME]);
+    if (!srvApply(c)) return false;
+    try{ localStorage.setItem('navServer',JSON.stringify(c)); localStorage.setItem('navServerT',String(Date.now())); }catch(_){}
+    const changed = JSON.stringify([SRV,SRV_NAME])!==before;
+    if (changed && typeof renderLegal==='function') renderLegal();
+    return changed;
+  }catch(_){ return false; } finally{ clearTimeout(tm); }
+}
 const STYLES = { light:'https://tiles.openfreemap.org/styles/liberty', dark:'https://tiles.openfreemap.org/styles/dark' };
 
 const $ = s => document.querySelector(s);
@@ -1164,6 +1190,7 @@ const LOC_HELP = IOS
 const DEF = { name:'Mein Wohnmobil', height:3.10, width:2.30, length:8.0, weight:3.5, axle:2.0, margin:0.15,
   narrow:true, camsDE:true, appFloat:true, ferry:false, toll:false, miles:false, voice:true, dark:false, profile:'truck' };
 const S = Object.assign({}, DEF, LS.get('navSettings', {}));
+delete S.vHost;   // Version 1.1.6 hatte ein Eingabefeld dafür
 if (!S.camsV2){ S.camsDE=true; S.camsV2=1; }
 // Fahrzeuge: das aktive Fahrzeug wird in S.height usw. gespiegelt
 const VKEYS=['name','height','width','length','weight','axle','vmax','fuel'];
@@ -1521,7 +1548,7 @@ async function search(){
   const cc=parseCoords(text);
   if (cc){ hits=[{name:'Koordinate', sub:fmtLL(cc.lat,cc.lon), lat:cc.lat, lon:cc.lon}]; res.innerHTML=`<li class="lbl">Koordinate erkannt</li><li data-i="0"><span class="r1">${esc(fmtLL(cc.lat,cc.lon))}</span><span class="r2">${esc(fmtDM(cc.lat,cc.lon))} · als Ziel übernehmen</span></li>`; res.hidden=false; return; } if (qCtrl) qCtrl.abort(); qCtrl=new AbortController();
   const c = pos ? [pos.lat,pos.lon] : [map.getCenter().lat,map.getCenter().lng];
-  const url=`${PHOTON}/api/?q=${encodeURIComponent(text)}&limit=7&lang=de&lat=${c[0].toFixed(4)}&lon=${c[1].toFixed(4)}`;
+  const url=`${SRV.photon}/api/?q=${encodeURIComponent(text)}&limit=7&lang=de&lat=${c[0].toFixed(4)}&lon=${c[1].toFixed(4)}`;
   try{
     const r=await fetch(url,{signal:qCtrl.signal}); const j=await r.json();
     hits=(j.features||[]).map(f=>{ const p=f.properties;
@@ -1549,7 +1576,7 @@ async function pointDest(ll){
   if (navigator.vibrate) navigator.vibrate(30);
   const h={name:'Markierter Punkt', sub:`${ll.lat.toFixed(5)}, ${ll.lng.toFixed(5)}`, lat:ll.lat, lon:ll.lng};
   vias=[]; setDest(h);
-  try{ const r=await fetch(`${PHOTON}/reverse?lon=${ll.lng}&lat=${ll.lat}&lang=de`); const j=await r.json(); const p=j.features&&j.features[0]&&j.features[0].properties;
+  try{ const r=await fetch(`${SRV.photon}/reverse?lon=${ll.lng}&lat=${ll.lat}&lang=de`); const j=await r.json(); const p=j.features&&j.features[0]&&j.features[0].properties;
     if (p && dest===h){ h.name=p.name||[p.street,p.housenumber].filter(Boolean).join(' ')||p.city||h.name; h.sub=[p.postcode,p.city].filter(Boolean).join(' ')||h.sub; $('#destName').textContent=h.name; q.value=h.name; saveActive(); } }catch(e){}
 }
 
@@ -1595,7 +1622,7 @@ function updatePick(){
   pickPlace=h; $('#pickName').textContent='Suche Adresse …'; $('#pickSub').textContent=h.sub;
   clearTimeout(pickTimer);
   pickTimer=setTimeout(async()=>{
-    try{ const r=await fetch(`${PHOTON}/reverse?lon=${h.lon}&lat=${h.lat}&lang=de`); const j=await r.json(); const p=j.features&&j.features[0]&&j.features[0].properties;
+    try{ const r=await fetch(`${SRV.photon}/reverse?lon=${h.lon}&lat=${h.lat}&lang=de`); const j=await r.json(); const p=j.features&&j.features[0]&&j.features[0].properties;
       if (p && pickPlace===h){ h.name=p.name||[p.street,p.housenumber].filter(Boolean).join(' ')||p.city||h.name; h.sub=[[p.street,p.housenumber].filter(Boolean).join(' '),[p.postcode,p.city].filter(Boolean).join(' ')].filter(x=>x&&x!==h.name).join(', ')||h.sub; }
     }catch(e){}
     if (pickPlace===h){ $('#pickName').textContent=h.name; $('#pickSub').textContent=h.sub; }
@@ -1673,7 +1700,7 @@ function parseGpx(text){
 }
 function gpxNearest(ll, from){ let best=-1, bd=1e12; for (let i=from||0;i<GPX.pts.length;i++){ const d=hav(ll,GPX.pts[i]); if (d<bd){ bd=d; best=i; } } return {i:best, d:bd}; }
 async function vPost(path, body){
-  const r=await withLimit(vFetch(vBase()+path,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)}),45000);
+  const r=await withLimit(vFetch(path,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)}),45000);
   const j=await r.json(); if (!r.ok || j.error || !j.trip) throw new Error(j.error||('Fehler '+r.status)); return j.trip;
 }
 async function gpxPlan(isReroute){
@@ -1731,10 +1758,10 @@ async function planRoute(isReroute){
   const my=++routeReq;
   if (!isReroute){ $('#sheet').hidden=false; $('#poiPanel').hidden=true; $('#destName').textContent=dest.name; $('#routeMeta').textContent='Route wird berechnet …'; $('#btnStart').disabled=true; $('#warnBox').innerHTML=''; $('#altRow').hidden=true; }
   try{
-    let r=await vFetch(vBase()+'/route?json='+encodeURIComponent(JSON.stringify(body)));
+    let r=await vFetch('/route?json='+encodeURIComponent(JSON.stringify(body)));
     let j=await r.json();
     if ((!r.ok || j.error || !j.trip) && body.exclude_polygons){ // gesperrte Stellen machen das Ziel unerreichbar: ohne Sperre noch einmal
-      delete body.exclude_polygons; nav.excl=[]; r=await vFetch(vBase()+'/route?json='+encodeURIComponent(JSON.stringify(body))); j=await r.json(); }
+      delete body.exclude_polygons; nav.excl=[]; r=await vFetch('/route?json='+encodeURIComponent(JSON.stringify(body))); j=await r.json(); }
     if (my!==routeReq) return;
     if (!r.ok || j.error || !j.trip){ throw new Error(j.error || ('Fehler '+r.status)); }
     routes=[j.trip, ...((j.alternates||[]).map(a=>a.trip).filter(Boolean))].map(buildRoute);
@@ -1745,7 +1772,7 @@ async function planRoute(isReroute){
     if (my!==routeReq) return;
     const offline=!navigator.onLine || e instanceof TypeError;
     const msg = !navigator.onLine ? 'Kein Netz – Route kann gerade nicht berechnet werden.'
-      : e instanceof TypeError ? 'Routing-Server nicht erreichbar. Netz prüfen – oder unter Einstellungen → Route einen anderen Server eintragen.'
+      : e instanceof TypeError ? 'Routing-Server gerade nicht erreichbar. Bitte gleich noch einmal versuchen.'
       : /No path|No suitable edges/i.test(e.message) ? 'Keine passende Route gefunden. Für dieses Fahrzeug ist das Ziel eventuell nicht erreichbar.'
       : 'Routing-Server meldet: '+e.message;
     if (isReroute){ const ni=$('#navInfo'); ni.textContent = offline ? 'Abseits der Route – offline, keine Neuberechnung' : msg; ni.hidden=false; }
@@ -1920,7 +1947,7 @@ async function traceLeg(shape, mode){
   const {costing,opts}=costingFor();
   const body={encoded_polyline:shape, shape_match:mode, costing, costing_options:opts, units:'kilometers',
     filters:{attributes:['edge.speed_limit','edge.names','edge.begin_shape_index','edge.end_shape_index','shape'],action:'include'}};
-  const r=await vFetch(vBase()+'/trace_attributes',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)});
+  const r=await vFetch('/trace_attributes',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)});
   const j=await r.json();
   if (!r.ok || j.error || !j.edges) throw new Error(j.error||('Fehler '+r.status));
   return j;
@@ -2126,7 +2153,7 @@ function snapToR(route, lat, lon){
 let country=null, countryT=0;
 async function updateCountry(){
   if (!pos) return; countryT=Date.now();
-  try{ const r=await fetch(`${PHOTON}/reverse?lon=${pos.lon}&lat=${pos.lat}&limit=1`); const j=await r.json();
+  try{ const r=await fetch(`${SRV.photon}/reverse?lon=${pos.lon}&lat=${pos.lat}&limit=1`); const j=await r.json();
     const cc=j.features&&j.features[0]&&j.features[0].properties.countrycode;
     if (cc){ const changed=cc.toUpperCase()!==country; country=cc.toUpperCase(); if (changed){ drawCams(); if (R) renderTraffic(); } } }catch(e){}
 }
@@ -2384,7 +2411,14 @@ const GATES={};
 function gate(name, gap){ const g=GATES[name]||(GATES[name]={last:0, chain:Promise.resolve()});
   const p=g.chain.then(async()=>{ const w=g.last+gap-Date.now(); if (w>0) await sleep(w); g.last=Date.now(); });
   g.chain=p.catch(()=>{}); return p; }
-async function vFetch(url, opts){ await gate('valhalla',1100); return fetch(url, opts); }
+async function vFetch(path, opts){
+  await gate('valhalla',1100);
+  let r;
+  try{ r=await fetch(SRV.valhalla+path, opts); }
+  catch(e){ if (navigator.onLine && await srvLoad(true)){ await gate('valhalla',1100); return fetch(SRV.valhalla+path, opts); } throw e; }
+  if ((r.status>=500 || r.status===404) && await srvLoad(true)){ await gate('valhalla',1100); return fetch(SRV.valhalla+path, opts); }
+  return r;
+}
 function withLimit(pr, ms){ return Promise.race([pr, new Promise((_,rej)=>setTimeout(()=>rej(new Error('Zeitüberschreitung')),ms))]); }
 function overpass(ql, fast){ if (fast) return withLimit(overpassTry(ql, fast==='quick'), fast==='quick'?30000:110000); const run=()=>withLimit(overpassTry(ql),110000); const p=opChain.then(run,run); opChain=p.catch(()=>{}); return p; }
 async function overpassOne(url, ql, ms, ctrl){
@@ -2399,20 +2433,20 @@ async function overpassOne(url, ql, ms, ctrl){
   finally{ clearTimeout(to); }
 }
 async function overpassRace(ql){
-  const n=OVERPASS_URLS.length, pick=[0,1,2,3].map(i=>(opIdx+i)%n), ctrls=pick.map(()=>new AbortController());
+  const n=SRV.overpass.length, pick=[...Array(Math.min(4,n)).keys()].map(i=>(opIdx+i)%n), ctrls=pick.map(()=>new AbortController());
   try{
-    const j=await Promise.any(pick.map((k,i)=>overpassOne(OVERPASS_URLS[k],ql,15000,ctrls[i]).then(j=>{ opIdx=k; return j; })));
+    const j=await Promise.any(pick.map((k,i)=>overpassOne(SRV.overpass[k],ql,15000,ctrls[i]).then(j=>{ opIdx=k; return j; })));
     ctrls.forEach(c=>{ try{ c.abort(); }catch(_){} });
     return j;
   }catch(e){ const er=(e.errors&&e.errors.map(x=>x.message))||[]; throw new Error(er.includes('Zeitüberschreitung')?'Zeitüberschreitung':(er[0]||'keine Verbindung')); }
 }
 async function overpassTry(ql, quick){
   if (quick) return overpassRace(ql);
-  const n=OVERPASS_URLS.length; let last='';
+  const n=SRV.overpass.length; let last='';
   for (let attempt=0; attempt<(quick?2:n); attempt++){
     const k=(opIdx+attempt)%n, ctrl=new AbortController(), to=setTimeout(()=>ctrl.abort(),quick?12000:25000);
     try{
-      const r=await fetch(OVERPASS_URLS[k],{method:'POST',signal:ctrl.signal,headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(ql)});
+      const r=await fetch(SRV.overpass[k],{method:'POST',signal:ctrl.signal,headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(ql)});
       if (r.ok){ const j=await r.json(); clearTimeout(to);
         if (j.remark && /runtime error|timed out|out of memory|Query run out/i.test(j.remark) && !(j.elements&&j.elements.length)){ last='Server überlastet'; continue; }
         opIdx=k; return j; }
@@ -2584,7 +2618,7 @@ const KIND_RANK={city:0,town:1,municipality:2,village:3,administrative:4,suburb:
 async function photonPlaces(t){
   // gleiche Abfrage wie die normale Zielsuche (die funktioniert), Städte und Orte nach vorn
   const c=pos?[pos.lat,pos.lon]:[map.getCenter().lat,map.getCenter().lng];
-  const r=await fetch(`${PHOTON}/api/?q=${encodeURIComponent(t)}&limit=10&lang=de&lat=${c[0].toFixed(4)}&lon=${c[1].toFixed(4)}`);
+  const r=await fetch(`${SRV.photon}/api/?q=${encodeURIComponent(t)}&limit=10&lang=de&lat=${c[0].toFixed(4)}&lon=${c[1].toFixed(4)}`);
   if (!r.ok) throw new Error('Photon '+r.status);
   const j=await r.json();
   return (j.features||[]).map((f,i)=>{ const p=f.properties; const kv=p.osm_value||p.type;
@@ -2662,7 +2696,7 @@ async function runLimited(jobs, n){
 }
 async function photonNear(lat,lon,tag,radiusKm,limit){
   const ctrl=new AbortController(), to=setTimeout(()=>ctrl.abort(),8000);
-  try{ const r=await fetch(`${PHOTON}/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&osm_tag=${encodeURIComponent(tag)}&radius=${radiusKm}&limit=${limit}&lang=de`,{signal:ctrl.signal});
+  try{ const r=await fetch(`${SRV.photon}/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&osm_tag=${encodeURIComponent(tag)}&radius=${radiusKm}&limit=${limit}&lang=de`,{signal:ctrl.signal});
     if (!r.ok) throw new Error('Photon '+r.status); return (await r.json()).features||[]; }
   finally{ clearTimeout(to); }
 }
@@ -3138,7 +3172,7 @@ async function toggleInfo(it, p){
     `<div class="wbtns"><button class="btn2" data-show>Auf der Karte</button><a class="btn2" href="${geoLink(p.ll[1],p.ll[0],p.name)}">${APPSVG}In App öffnen</a>${web?`<a class="btn2" href="${esc(web)}" target="_blank" rel="noopener">Website</a>`:''}${phone?`<a class="btn2" href="tel:${esc(phone.split(';')[0].replace(/[^+\d]/g,''))}">${esc(phone.split(';')[0])}</a>`:''}</div>`;
   it.querySelector('.pt').appendChild(d);
   if (!rows.some(r=>r[0]==='Adresse')){
-    try{ const r=await fetch(`${PHOTON}/reverse?lon=${p.ll[0]}&lat=${p.ll[1]}&lang=de`); const j=await r.json(); const a=j.features&&j.features[0]&&j.features[0].properties;
+    try{ const r=await fetch(`${SRV.photon}/reverse?lon=${p.ll[0]}&lat=${p.ll[1]}&lang=de`); const j=await r.json(); const a=j.features&&j.features[0]&&j.features[0].properties;
       if (a && d.isConnected){ const txt=[[a.street,a.housenumber].filter(Boolean).join(' '),[a.postcode,a.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
         if (txt){ let box=d.querySelector('.info'); box.insertAdjacentHTML('afterbegin',`<div><span>Adresse</span><em>${esc(txt)}</em></div>`); const f=d.querySelector('.fine'); if (f) f.remove(); } } }catch(e){}
   }
@@ -3189,7 +3223,7 @@ async function placeText(t){
   const ask=async url=>{ const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),4000);
     try{ const r=await fetch(url,{signal:ctl.signal}); return await r.json(); } finally{ clearTimeout(tm); } };
   try{ // Gemeinde (Stadt/Dorf) über Photon – keine Straßen, Flur- oder Ortsteilnamen
-    const j=await ask(`${PHOTON}/reverse?lon=${t.lon}&lat=${t.lat}&lang=de&limit=1`), p=j.features&&j.features[0]&&j.features[0].properties;
+    const j=await ask(`${SRV.photon}/reverse?lon=${t.lon}&lat=${t.lat}&lang=de&limit=1`), p=j.features&&j.features[0]&&j.features[0].properties;
     if (p){ town=p.city||(['city','town','village','municipality'].includes(p.osm_value)?p.name:'')||''; zip=p.postcode||''; country=p.country||''; }
   }catch(e){}
   if (!town) return `${t.lat.toFixed(5)}, ${t.lon.toFixed(5)}`;
@@ -4212,7 +4246,7 @@ async function openSettings(){
   for (const id in T) $('#'+id).checked=S[T[id]];
   $('#setBreak').value=String(S.breakMin==null?120:S.breakMin); $('#setEve').value=String(S.eveH==null?17:S.eveH);
   renderToneRows();
-  renderLookOpts(); $('#setSfsPkg').value=S.sfsPkg||''; $('#setVhost').value=S.vHost||''; $('#vhostStat').textContent=''; $('#settings').hidden=false;
+  renderLookOpts(); $('#setSfsPkg').value=S.sfsPkg||''; $('#settings').hidden=false;
   const info=$('#storeInfo');
   { let v=''; try{ v=window.AndroidBridge&&AndroidBridge.version?AndroidBridge.version():''; }catch(e){} $('#appVer').textContent = v ? APPNAME+' Version '+v : ''; }
   try{ const e=await navigator.storage.estimate(); info.textContent=`Belegt: ${Math.round((e.usage||0)/1048576)} MB für Karten und App.`; }catch(e){ info.textContent=''; }
@@ -4233,23 +4267,11 @@ $('#backupFile').addEventListener('change',async e=>{
   }catch(err){ toast('Sicherung nicht lesbar: '+err.message,4000); }
 });
 $('#btnClearCache').addEventListener('click',async()=>{ try{ await caches.delete('navi-tiles'); toast('Gespeicherte Karten gelöscht.'); openSettings(); }catch(e){ toast('Nichts zu löschen.'); } });
-$('#btnVhostDef').addEventListener('click',()=>{ $('#setVhost').value=''; $('#vhostStat').textContent='Standard: Server des FOSSGIS e.V. (wird mit „Speichern“ übernommen)'; });
-$('#btnVhostTest').addEventListener('click',async()=>{
-  const st=$('#vhostStat'), v=vHostNorm($('#setVhost').value)||VBASE_DEF;
-  if (!/^https:\/\/[^\/]+\.[^\/]+/.test(v)){ st.textContent='Die Adresse muss mit https:// beginnen.'; return; }
-  st.textContent='Prüfe '+v+' …';
-  try{ const r=await withLimit(vFetch(v+'/status'),10000); const j=await r.json().catch(()=>({}));
-    st.textContent = r.ok ? '✓ Server erreichbar'+(j.version?' (Valhalla '+j.version+')':'')+(v===VBASE_DEF?' – Standard-Server':'')+'. Mit „Speichern“ übernehmen.' : '✗ Server antwortet mit Fehler '+r.status;
-  }catch(e){ st.textContent='✗ Server nicht erreichbar ('+(e.message||'keine Verbindung')+')'; }
-});
 $('#btnSettingsDone').addEventListener('click',()=>{
   formToVeh(); S.vehicles=editList; S.veh=editVeh; syncVeh(); S.vehSetDone=true; $('#vehFirst').hidden=true;
   const m=parseFloat(String($('#setMargin').value).replace(',','.')); if (!isNaN(m)&&m>=0) S.margin=m;
   S.carFuel=$('#setCarFuel').value; saveKeys();
   { let v=$('#setSfsPkg').value.trim(); const m=v.match(/id=([\w.]+)/); if (m) v=m[1]; S.sfsPkg=/^[\w.]+$/.test(v)?v:''; }
-  { const v=vHostNorm($('#setVhost').value); const ok=!v || /^https:\/\/[^\/]+\.[^\/]+/.test(v);
-    if (!ok) setTimeout(()=>toast('Routing-Server: Adresse muss mit https:// beginnen – es bleibt beim Standard-Server.',4500),900);
-    S.vHost = ok && v!==VBASE_DEF ? v : ''; }
   for (const id in T) S[T[id]]=$('#'+id).checked;
   S.breakMin=+$('#setBreak').value; S.eveH=+$('#setEve').value;
   save(); setMuteIcon(); updTruckLabel(); drawCams(); applyMapMode(); updCompass(); refreshWeather(true); radioLayout(); $('#settings').hidden=true;
@@ -4290,7 +4312,7 @@ function goTo(h){
   autoStart=true; setDest(h);
 }
 function revGeo(lat,lon){
-  return fetch(`${PHOTON}/reverse?lon=${lon}&lat=${lat}&lang=de`).then(r=>r.json()).then(j=>{ const a=j.features&&j.features[0]&&j.features[0].properties; if (!a) return '';
+  return fetch(`${SRV.photon}/reverse?lon=${lon}&lat=${lat}&lang=de`).then(r=>r.json()).then(j=>{ const a=j.features&&j.features[0]&&j.features[0].properties; if (!a) return '';
     return [[a.street,a.housenumber].filter(Boolean).join(' ')||a.name,[a.postcode,a.city].filter(Boolean).join(' ')].filter(Boolean).join(', '); }).catch(()=>'');
 }
 
@@ -4374,7 +4396,7 @@ async function addrSearch(){
   const c=pos?[pos.lat,pos.lon]:[map.getCenter().lat,map.getCenter().lng];
   const box=$('#addrRes'); box.innerHTML='<div class="wsum">Suche …</div>';
   try{
-    const r=await fetch(`${PHOTON}/api/?q=${encodeURIComponent(q)}&limit=15&lang=de&lat=${c[0].toFixed(4)}&lon=${c[1].toFixed(4)}`);
+    const r=await fetch(`${SRV.photon}/api/?q=${encodeURIComponent(q)}&limit=15&lang=de&lat=${c[0].toFixed(4)}&lon=${c[1].toFixed(4)}`);
     if (!r.ok) throw new Error('Photon '+r.status);
     const j=await r.json(); const low=v=>String(v||'').toLowerCase().replace(/\s+/g,'');
     let f=(j.features||[]).filter(x=>!cc || String(x.properties.countrycode||'').toUpperCase()===cc);
@@ -4801,10 +4823,10 @@ async function tripHintsForRoute(route){
   const cc=[]; const step=Math.max(30000, route.total/25);
   for (let a=0; a<=route.total; a+=step){
     const p=pointAtR(route,a);
-    try{ const j=await (await fetch(`${PHOTON}/reverse?lon=${p[0].toFixed(4)}&lat=${p[1].toFixed(4)}&limit=1`)).json(); if (route!==R) return;
+    try{ const j=await (await fetch(`${SRV.photon}/reverse?lon=${p[0].toFixed(4)}&lat=${p[1].toFixed(4)}&limit=1`)).json(); if (route!==R) return;
       const c=(j.features&&j.features[0]&&j.features[0].properties.countrycode||'').toUpperCase(); if (c && cc[cc.length-1]!==c) cc.push(c); }catch(e){}
   }
-  if (dest){ try{ const j=await (await fetch(`${PHOTON}/reverse?lon=${dest.lon}&lat=${dest.lat}&limit=1`)).json(); const c=(j.features&&j.features[0]&&j.features[0].properties.countrycode||'').toUpperCase(); if (c && cc[cc.length-1]!==c) cc.push(c); }catch(e){} }
+  if (dest){ try{ const j=await (await fetch(`${SRV.photon}/reverse?lon=${dest.lon}&lat=${dest.lat}&limit=1`)).json(); const c=(j.features&&j.features[0]&&j.features[0].properties.countrycode||'').toUpperCase(); if (c && cc[cc.length-1]!==c) cc.push(c); }catch(e){} }
   if (route!==R) return;
   const uniq=[...new Set(cc)], toll=uniq.filter(c=>TOLL[c]);
   if (uniq.length>1 || toll.length || hints.length){
@@ -5078,6 +5100,7 @@ $('#setClose').addEventListener('click',()=>{ $('#settings').hidden=true; });
 ['#menu','#settings'].forEach(sel=>new MutationObserver(()=>floats.forEach(f=>f())).observe($(sel),{attributes:true,attributeFilter:['hidden']}));
 
 // ---------- Start ----------
+srvLoad(false);
 setProfile(S.profile, true); setMuteIcon(); updTruckLabel(); startGPS(); drawPark(); applyLook(); updCompass();
 setTimeout(()=>refreshWeather(true), 4000);
 // ---------- Ausgabe und Plattform ----------
@@ -5106,10 +5129,23 @@ if (!IS_APP){
     toast('Tipp: In Safari auf „Teilen“ tippen → „Zum Home-Bildschirm“. Dann startet '+APPNAME+' wie eine App im Vollbild.', 10000); LS.set('iosHomeHint', true); }, 5000);
 }
 // ---------- Reise Navi: Datenschutz & Rechtliches ----------
-if (NOKEYS){
+function srvHost(u){ try{ return new URL(u).hostname; }catch(_){ return String(u); } }
+function srvLabel(k){
+  const def = k==='overpass' ? SRV.overpass.join()===SRV_DEF.overpass.join() : SRV[k]===SRV_DEF[k];
+  const nm = SRV_NAME[k] ? ' ('+esc(SRV_NAME[k])+')' : '';
+  if (k==='valhalla') return def ? 'Valhalla-Server des FOSSGIS e.V.' : 'Valhalla-Server '+esc(srvHost(SRV.valhalla))+nm;
+  if (k==='photon') return def ? 'Photon (komoot)' : 'Photon-Server '+esc(srvHost(SRV.photon))+nm;
+  return def ? 'Overpass-Server in der EU (u. a. FOSSGIS e.V.)' : 'Overpass-Server '+SRV.overpass.map(u=>esc(srvHost(u))).join(', ');
+}
+function renderLegal(){
+  if (!NOKEYS) return;
   const L=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
-  const contact=(window.NAVI_CONTACT||'').trim();
+  const contact=(window.NAVI_CONTACT||'').trim(), owner=(window.NAVI_OWNER||'').trim(), hosting=(window.NAVI_HOSTING||'').trim(),
+        authority=(window.NAVI_AUTHORITY||'').trim(), srvConf=/^https:\/\//.test(String(window.NAVI_SERVERCONF||''));
   $('#legalBody').innerHTML=`
+  ${owner?`<h4>Herausgeber und Verantwortlicher</h4><ul>
+   <li>${esc(owner)}${contact?'<br>E-Mail: '+L('mailto:'+contact, esc(contact)):''}</li>
+   <li>${APPNAME} ist ein privates Projekt und wird unentgeltlich und ohne kommerzielle Absicht bereitgestellt.</li></ul>`:''}
   <h4>Datenschutz</h4><ul>
    <li>${APPNAME} hat keinen eigenen Server, kein Benutzerkonto, keine Werbung, kein Tracking und keine Cookies. Der Herausgeber erhält keine Daten von dir.</li>
    <li>Gespeichert wird nur auf deinem Gerät: Fahrzeuge, Einstellungen, eigene Zugangsschlüssel, Favoriten, Verlauf und Radiosender. Du löschst alles, indem du ${IS_APP?'die App-Daten löschst oder die App deinstallierst':'die Website-Daten im Browser löschst'}.</li>
@@ -5117,9 +5153,9 @@ if (NOKEYS){
    <li>Für die Funktionen ruft dein Gerät die folgenden Dienste direkt auf. Dabei sehen diese technisch deine IP-Adresse und die jeweilige Anfrage:</li></ul>
   <ul>
    <li>Karten: OpenFreeMap, je nach Auswahl OpenTopoMap oder das Satellitenbild von EOX IT Services (Österreich)</li>
-   <li>Route und Tempolimits: Valhalla-Server des FOSSGIS e.V. (oder der Server, den du unter Einstellungen → Route einträgst)</li>
-   <li>Orts- und Adresssuche: Photon (komoot)</li>
-   <li>Stellplätze, Tankstellen, Blitzer: Overpass-Server in der EU (u. a. FOSSGIS e.V.)</li>
+   <li>Route und Tempolimits: ${srvLabel('valhalla')}</li>
+   <li>Orts- und Adresssuche: ${srvLabel('photon')}</li>
+   <li>Stellplätze, Tankstellen, Blitzer: ${srvLabel('overpass')}</li>
    <li>Verkehrsmeldungen: Autobahn GmbH des Bundes</li>
    <li>Wetter (am Standort, entlang der Route, am Ziel): Open-Meteo</li>
    <li>Unwetterwarnungen in Deutschland: Bright Sky (Daten des Deutschen Wetterdienstes)</li>
@@ -5128,7 +5164,14 @@ if (NOKEYS){
    <li>Radio: Senderverzeichnis radio-browser.info, der Ton kommt direkt vom jeweiligen Sender</li>
    <li>Nur wenn du einen eigenen Key einträgst: Tankerkönig, MapTiler</li>
    <li>Nur wenn du es antippst: park4night, Search for Sites</li>
-   ${IS_APP?'':'<li>Diese Web-Version liegt bei einem Hosting-Anbieter, der beim Aufruf technisch die IP-Adresse verarbeitet.</li>'}
+   ${srvConf?`<li>Aktuelle Serveradressen: eine kleine Datei aus dem ${APPNAME}-Projekt bei GitHub (GitHub Inc., USA), abgerufen höchstens alle 6 Stunden</li>`:''}
+   ${IS_APP?'':`<li>Hosting dieser Web-Version: ${hosting?esc(hosting):'ein Hosting-Anbieter'}. Beim Aufruf werden technisch IP-Adresse, Zeitpunkt und abgerufene Datei verarbeitet, um die Seite auszuliefern. Der Herausgeber wertet diese Daten nicht aus.</li>`}
+  </ul>
+  <h4>Rechtsgrundlagen und deine Rechte</h4><ul>
+   <li>Die Anfragen an die Dienste sind nötig, damit die jeweilige Funktion arbeitet (berechtigtes Interesse, Art. 6 Abs. 1 lit. f DSGVO). Deinen Standort nutzt ${APPNAME} nur, wenn du ihn freigibst (Einwilligung, Art. 6 Abs. 1 lit. a DSGVO). Die Freigabe kannst du jederzeit in den Einstellungen ${IS_APP?'deines Handys':'deines Browsers'} zurücknehmen.</li>
+   <li>Einige Dienste haben ihren Sitz außerhalb der EU, zum Beispiel in den USA. Dorthin geht nur die jeweilige Anfrage mit deiner IP-Adresse.</li>
+   <li>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15–21 DSGVO). Der Herausgeber speichert keine Daten über dich, deshalb liegen bei ihm in der Regel keine vor. ${contact?'Fragen gern per E-Mail.':''}</li>
+   <li>Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren${authority?', zuständig für den Herausgeber ist: '+esc(authority):''}.</li>
   </ul>
   <h4>Hinweise zur Nutzung</h4><ul>
    <li>${APPNAME} ist eine kostenlose, private App ohne Gewähr.</li>
@@ -5140,8 +5183,8 @@ if (NOKEYS){
    <li>Karten „Standard“ und „Hell“: ${L('https://openfreemap.org','OpenFreeMap')}, © OpenMapTiles</li>
    <li>OpenTopoMap: ${L('https://opentopomap.org','OpenTopoMap')} (CC-BY-SA), Höhendaten SRTM</li>
    <li>Satellitenbild: ${L('https://cloudless.eox.at','EOxCloudless')} by EOX IT Services GmbH (Contains modified Copernicus Sentinel data ${EOX_YEAR}), frei für nicht-kommerzielle Nutzung (CC BY-NC-SA 4.0)</li>
-   <li>Routing: Valhalla (MIT-Lizenz) auf den Servern des ${L('https://fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen','FOSSGIS e.V.')}</li>
-   <li>Suche: ${L('https://photon.komoot.io','Photon')} (komoot)</li>
+   <li>Routing: Valhalla (MIT-Lizenz) ${SRV.valhalla===SRV_DEF.valhalla?`auf den Servern des ${L('https://fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen','FOSSGIS e.V.')}`:'auf dem '+srvLabel('valhalla')}</li>
+   <li>Suche: ${SRV.photon===SRV_DEF.photon?`${L('https://photon.komoot.io','Photon')} (komoot)`:srvLabel('photon')}</li>
    <li>Wetter: ${L('https://open-meteo.com','Open-Meteo.com')} (CC BY 4.0)</li>
    <li>Unwetterwarnungen: Deutscher Wetterdienst (${L('https://www.dwd.de/DE/service/rechtliche_hinweise/rechtliche_hinweise_node.html','Open Data')}), abgerufen über ${L('https://brightsky.dev','Bright Sky')}</li>
    ${RADAR_ON?`<li>Regenradar: ${L('https://www.rainviewer.com','Weather data by RainViewer')} (frei für private, nicht-kommerzielle Nutzung)</li>`:''}
@@ -5153,7 +5196,10 @@ if (NOKEYS){
    <li>Genannte Marken wie park4night, Search for Sites oder MapTiler gehören ihren Inhabern. ${APPNAME} ist mit ihnen nicht verbunden.</li>
    <li>${APPNAME} ist freie Software unter der ${L('https://www.gnu.org/licenses/gpl-3.0.html','GNU General Public License 3.0')}. Quellcode: ${L('https://github.com/Burkhard144/reise-navi','github.com/Burkhard144/reise-navi')}</li>
   </ul>
-  ${contact?`<h4>Kontakt</h4><ul><li>${L('mailto:'+contact, esc(contact))}</li></ul>`:''}`;
+  ${contact&&!owner?`<h4>Kontakt</h4><ul><li>${L('mailto:'+contact, esc(contact))}</li></ul>`:''}`;
+}
+if (NOKEYS){
+  renderLegal();
   $('#legalGrp').hidden=false;
   // Lizenztexte direkt hier anzeigen (liegen in der App)
   $('#legalBody').addEventListener('click',async e=>{ const a=e.target.closest('[data-lic]'); if (!a) return; e.preventDefault();

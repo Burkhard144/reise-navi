@@ -32,7 +32,9 @@ Die App nutzt freie Dienste, die jeweils eigene Bedingungen haben – wer eine e
 Bewusst **nicht** enthalten, weil deren Bedingungen eine öffentlich verteilte App nicht abdecken: OSM-Standardkacheln,
 Nominatim und das Regenradar von RainViewer (im Code mit `RADAR_ON = false` abgeschaltet).
 Die App setzt eine eigene Kennung (User-Agent „ReiseNavi“) – bitte in einem Fork durch eine eigene ersetzen.
-Der Routing-Server ist nicht fest vorgegeben: In der App lässt er sich unter Einstellungen → Route ändern (Standard: Valhalla des FOSSGIS e.V.).
+Die Serveradressen (Routing, Suche, Overpass) stehen zentral in [`server.json`](server.json). Die App liest diese Datei beim Start
+(höchstens alle 6 Stunden, nach einem Serverausfall sofort). Wird ein Server stillgelegt, genügt es, dort die neue Adresse einzutragen –
+ohne neue App-Version. Ein Fork trägt in `config.js` bei `NAVI_SERVERCONF` die Adresse seiner eigenen Datei ein.
 
 ## Lizenz
 Reise Navi ist freie Software: Sie darf unter den Bedingungen der **GNU General Public License Version 3** (GPL-3.0) genutzt,
@@ -42,4 +44,4 @@ Den vollständigen Lizenztext enthält die Datei [LICENSE](LICENSE). Die Softwar
 Enthaltene Bibliotheken behalten ihre eigenen Lizenzen: MapLibre GL JS (BSD-3-Clause), Schrift Overpass (SIL Open Font License 1.1).
 Kartendaten © OpenStreetMap-Mitwirkende (ODbL).
 
-Kontakt: reise-navi@mail.de
+Herausgeber: Burkhard Krämer, Am Bahnhof 7, 57392 Schmallenberg · Kontakt: reise-navi@mail.de
