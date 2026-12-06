@@ -92,8 +92,11 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         web.addJavascriptInterface(NaviBridge(), "AndroidBridge")
 
         web.webViewClient = object : WebViewClient() {
-            override fun shouldInterceptRequest(view: WebView, req: WebResourceRequest): WebResourceResponse? =
-                loader.shouldInterceptRequest(req.url)
+            override fun shouldInterceptRequest(view: WebView, req: WebResourceRequest): WebResourceResponse? {
+                // Regenradar-Bilder selbst laden: der Dienst sendet keine Freigabe (CORS), die die Karte verlangt
+                if (req.url.host == "tilecache.rainviewer.com" && req.method == "GET") return proxyImage(req.url.toString())
+                return loader.shouldInterceptRequest(req.url)
+            }
 
             override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
                 val u = req.url
@@ -199,6 +202,21 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     fun appVersion(): String = try {
         packageManager.getPackageInfo(packageName, 0).versionName ?: ""
     } catch (_: Exception) { "" }
+
+    /** Lädt ein Bild aus dem Netz und gibt es mit Freigabe für die Web-Seite zurück */
+    private fun proxyImage(url: String): WebResourceResponse? = try {
+        val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+        c.connectTimeout = 10000; c.readTimeout = 15000
+        c.setRequestProperty("User-Agent", "ReiseNavi/" + appVersion() + " (+mailto:reise-navi@mail.de)")
+        val code = c.responseCode
+        val body = (if (code in 200..299) c.inputStream else c.errorStream)?.use { it.readBytes() } ?: ByteArray(0)
+        val type = c.contentType?.substringBefore(';') ?: "image/png"
+        val reason = c.responseMessage?.takeIf { it.isNotBlank() } ?: (if (code in 200..299) "OK" else "Error")
+        c.disconnect()
+        WebResourceResponse(type, null, code, reason,
+            mapOf("Access-Control-Allow-Origin" to "*", "Cache-Control" to "public, max-age=600"),
+            java.io.ByteArrayInputStream(body))
+    } catch (e: Exception) { null }
 
     private fun toast(msg: String) = runOnUiThread { Toast.makeText(this, msg, Toast.LENGTH_SHORT).show() }
 

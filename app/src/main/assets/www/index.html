@@ -411,7 +411,10 @@ body.navmode #btnPoiNav{display:grid;position:absolute;right:max(12px,env(safe-a
 #btnStop{padding:0 30px}
 #navBottom .nb{flex:none}
 @media (max-width:400px){ .nb b{font-size:15px} #navBottom .nb span{font-size:9px;letter-spacing:.02em} #navBottom{gap:7px;padding:8px 8px 8px 12px} #navBottom .spacer{display:none} #btnStop{padding:0 20px;height:56px;font-size:19px;margin-left:auto} }
-#lanes{display:block;padding:0;border-radius:12px;background:rgba(0,20,50,.35);overflow:hidden}
+.optT button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 10px}
+.optT .tprev{width:46px;height:46px;display:block}
+.optT .tprev svg{width:100%;height:100%;display:block}
+#lanes{display:block;padding:0;border-radius:16px;background:rgba(0,20,50,.35);overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.28)}
 #lanes .lane{width:34px;height:48px;border-radius:7px;display:grid;place-items:center;border:2px solid rgba(255,255,255,.18)}
 #lanes .lane.on{background:rgba(255,255,255,.18);border-color:#fff}
 #lanes .lane svg{width:28px;height:42px}
@@ -619,8 +622,35 @@ body.navmode #wxPop{top:auto;left:auto;right:max(12px,env(safe-area-inset-right,
 .wxdest svg{width:30px;height:30px;flex:none}
 .wxdest b{font-size:15px}
 .wxdest.warn{background:color-mix(in srgb,var(--warn) 20%,transparent)}
+.wxdest{cursor:pointer}
+.wxdest .more{margin-left:auto;font-size:12px;font-weight:800;color:var(--accent);white-space:nowrap}
+.wxdays{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:8px;border-radius:14px;background:var(--rim);text-align:center;font-size:12px;font-variant-numeric:tabular-nums}
+.wxdays svg{width:30px;height:30px;display:block;margin:2px auto}
+.wxdays b{font-size:13px}
+.wxdays .r{color:var(--accent);font-weight:700}
+.wxdays .g{color:var(--warn);font-weight:700}
+.wxalerts{display:flex;flex-direction:column;gap:6px}
+.wxalert{padding:8px 12px;border-radius:14px;background:color-mix(in srgb,var(--warn) 20%,transparent);border-left:5px solid var(--warn);font-size:13px;cursor:pointer}
+.wxalert.sev{background:color-mix(in srgb,#d93025 22%,transparent);border-left-color:#d93025}
+.wxalert b{font-size:14px}
+.wxalert .d{display:none;margin-top:4px;color:var(--ink-soft)}
+.wxalert.open .d{display:block}
+.wxroute{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:14px;background:var(--rim)}
+.wxroute .hd{font-size:13px;font-weight:800}
+.wxroute .hd span{font-weight:600;color:var(--ink-soft)}
+.wxroute .row2{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.wxcell{flex:none;min-width:64px;padding:4px 6px;border-radius:10px;background:var(--solid);text-align:center;font-size:11px;line-height:1.25;font-variant-numeric:tabular-nums}
+.wxcell svg{width:26px;height:26px;display:block;margin:1px auto}
+.wxcell b{font-size:13px}
+.wxcell.bad{background:color-mix(in srgb,var(--warn) 25%,var(--solid))}
+.wxmk{display:flex;align-items:center;gap:2px;padding:1px 7px 1px 2px;border-radius:14px;font-size:12px;font-weight:800;color:var(--ink);background:color-mix(in srgb,var(--solid) 88%,transparent);border:1.5px solid rgba(255,255,255,.8);box-shadow:0 2px 6px rgba(0,0,0,.25);pointer-events:none}
+.wxmk svg{width:22px;height:22px}
+.wxmk.bad{border-color:var(--warn)}
+#radarInfo{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 12px);z-index:6;padding:4px 12px;border-radius:14px;font-size:12px;font-weight:800;pointer-events:none;white-space:nowrap}
+body.navmode #radarInfo{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 104px)}
+#stylePick .spt2{margin-top:6px}
 #camBox{position:absolute;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 260px);z-index:7;display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px;border-radius:18px;min-width:180px}
-#camBox .cami{width:44px;height:44px;border-radius:12px;background:#22272b;color:#ffd400;border:2px solid #ffd400;display:grid;place-items:center;flex:none}
+#camBox .cami{width:48px;height:48px;border-radius:50%;background:#e0261b;color:#fff;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);display:grid;place-items:center;flex:none}
 #camBox .camt{display:flex;flex-direction:column;gap:2px;min-width:86px}
 #camBox .cl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);font-weight:700}
 #camBox b{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
@@ -648,14 +678,18 @@ body.navmode #wxPop{top:auto;left:auto;right:max(12px,env(safe-area-inset-right,
 .maplibregl-popup-content{border-radius:14px;padding:12px 14px;font:14px/1.4 var(--font);color:#13212b;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .maplibregl-popup-content b{display:block;font-size:15px;margin-bottom:2px}
 .maplibregl-popup-close-button{font-size:20px;padding:2px 8px}
-.l3d{perspective:300px;perspective-origin:50% 30%;height:112px;display:flex;justify-content:center;align-items:flex-end;overflow:hidden}
-.l3d .road{display:flex;flex:none;height:300px;transform:rotateX(52deg);transform-origin:50% 100%;background:linear-gradient(#3a4148,#262b30);border-left:4px solid #fff;border-right:4px solid #fff;border-radius:6px 6px 0 0}
-.l3d .ln{position:relative;display:flex;justify-content:center;align-items:flex-end;padding-bottom:26px}
-.l3d .ln+.ln::before{content:"";position:absolute;left:-2px;top:0;bottom:0;width:4px;background:repeating-linear-gradient(to bottom,#fff 0 26px,transparent 26px 52px);animation:dash .55s linear infinite}
-.l3d .ln.on{background:linear-gradient(to bottom,rgba(47,191,107,.35),rgba(47,191,107,.75));box-shadow:inset 0 0 18px rgba(120,255,170,.5)}
-.l3d .ln svg{width:46px;height:96px}
-.l3d .ln.on svg{filter:drop-shadow(0 0 6px rgba(255,255,255,.8))}
-@keyframes dash{from{background-position:0 0}to{background-position:0 52px}}
+.l3d{perspective:260px;perspective-origin:50% 0%;height:178px;display:flex;justify-content:center;align-items:flex-end;overflow:hidden;position:relative}
+.l3d::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#8fb5dd 0,#c9dbe9 34%,#9aa58a 35%,#6f7d62 100%)}
+.l3d .road{position:relative;display:flex;flex:none;height:420px;transform:rotateX(60deg);transform-origin:50% 100%;background:linear-gradient(#4a525a,#2b3036);border-left:6px solid #f4f4f4;border-right:6px solid #f4f4f4;box-shadow:0 0 0 14px #7c8a6a}
+.l3d .ln{position:relative;display:flex;justify-content:center;align-items:flex-end;padding-bottom:30px}
+.l3d .ln+.ln::before{content:"";position:absolute;left:-3px;top:0;bottom:0;width:6px;background:repeating-linear-gradient(to bottom,#fff 0 34px,transparent 34px 68px);animation:dash2 .5s linear infinite}
+.l3d .ln.on{background:linear-gradient(to bottom,rgba(47,191,107,.15),rgba(47,191,107,.85));box-shadow:inset 0 0 26px rgba(140,255,180,.6)}
+.l3d .ln svg{width:62px;height:132px}
+.l3d .ln.on svg{filter:drop-shadow(0 0 8px #fff)}
+@keyframes dash2{from{background-position:0 0}to{background-position:0 68px}}
+.lanehint{display:flex;align-items:center;gap:10px;padding:7px 12px;background:rgba(47,191,107,.94);color:#fff;font-weight:900;font-size:17px}
+.lanehint svg{width:22px;height:22px;flex:none}
+@media (max-height:560px){ .l3d{height:120px} .l3d .ln svg{width:50px;height:106px} .lanehint{font-size:15px;padding:5px 10px} }
 @media (prefers-reduced-motion: reduce){.l3d .ln+.ln::before{animation:none}}
 .keystat{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;margin-top:-6px}
 .keystat .ok{color:var(--go);font-weight:700}
@@ -798,6 +832,7 @@ body.navmode #wxPop{top:auto;left:auto;right:max(12px,env(safe-area-inset-right,
 <button id="compass" class="glass" aria-label="Kompass: Norden"><svg viewBox="0 0 40 40"><g id="needle"><path d="M20 5l5 15h-10z" fill="#d63a22"/><path d="M20 35l-5-15h10z" fill="currentColor" opacity=".55"/><circle cx="20" cy="20" r="2.4" fill="var(--solid)"/></g><text x="20" y="4.6" text-anchor="middle" font-size="6" font-weight="800" fill="currentColor">N</text></svg></button>
 <button id="wxChip" class="glass" hidden aria-label="Wetter"></button>
 <div id="wxPop" class="glass" hidden></div>
+<div id="radarInfo" class="glass" hidden></div>
 <div id="camBox" class="glass" hidden><div class="cami"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="14" height="10" rx="2"/><circle cx="10" cy="12" r="3"/><path d="M17 10l4-2v8l-4-2"/></svg></div><div class="camt"><span class="cl">Blitzer</span><b id="camDist">–</b><div class="cbar"><i id="camBar"></i></div></div><div id="camLim"></div></div>
 <a id="mapyLogo" href="https://mapy.com/" target="_blank" rel="noopener" hidden><img data-src="https://api.mapy.com/img/api/logo.svg" alt="Mapy.com"></a>
 <div id="fabs">
@@ -821,6 +856,9 @@ body.navmode #wxPop{top:auto;left:auto;right:max(12px,env(safe-area-inset-right,
       <div><b id="sEta">–</b><span>Ankunft</span></div>
     </div>
     <div id="wxDest" class="wxdest" hidden></div>
+    <div id="wxDays" class="wxdays" hidden></div>
+    <div id="wxAlerts" class="wxalerts" hidden></div>
+    <div id="wxRoute" class="wxroute" hidden></div>
     <div id="altRow" class="row" hidden></div>
     <div id="viaList" class="row" style="flex-direction:column" hidden></div>
     <div id="vehLine" class="row"></div>
@@ -1015,8 +1053,9 @@ body.navmode #wxPop{top:auto;left:auto;right:max(12px,env(safe-area-inset-right,
     <div class="field">Farbe der Routenlinie<div class="optrow" id="optLineC"></div></div>
     <div class="field">Richtungspfeile auf der Route<div class="optrow" id="optArrowD"></div></div>
     <div class="field">Abbiegepfeil an Kreuzungen<div class="optrow" id="optArrowM"></div></div>
-    <div class="field">Größe des Standort-Pfeils<div class="optrow" id="optArrowS"></div></div>
-    <div class="field">Farbe des Standort-Pfeils<div class="optrow" id="optArrowC"></div></div>
+    <div class="field">Standort-Symbol<div class="optrow optT" id="optArrowT"></div></div>
+    <div class="field">Größe des Standort-Symbols<div class="optrow" id="optArrowS"></div></div>
+    <div class="field">Farbe des Standort-Symbols<div class="optrow" id="optArrowC"></div></div>
     </div></details>
     <details class="grp" name="set" id="keysGrp"><summary>Zugangsschlüssel (API-Keys)</summary><div class="gb">
     <label class="field">Tankerkönig API-Key<input id="setTkKey" type="text" autocomplete="off" data-lpignore="true" data-form-type="other" name="navi-setTkKey" spellcheck="false" placeholder="00000000-0000-0000-0000-000000000000"></label>
@@ -1224,7 +1263,7 @@ if (NOKEYS){
 // letzte Ansicht merken (für den nächsten Start)
 let viewT=0; map.on('moveend',()=>{ clearTimeout(viewT); viewT=setTimeout(()=>{ const c=map.getCenter(); LS.set('navView',{c:[+c.lng.toFixed(5),+c.lat.toFixed(5)], z:Math.min(15,+map.getZoom().toFixed(2))}); },800); });
 let mapReady=false;
-map.on('style.load', ()=>{ $('#mapyLogo').hidden = !curMode().startsWith('mapy'); addLayers(); if (!mapReady){ mapReady=true; restoreActive(); } });
+map.on('style.load', ()=>{ $('#mapyLogo').hidden = !curMode().startsWith('mapy'); addLayers(); try{ RADAR.added=0; radarApply(); }catch(_){} if (!mapReady){ mapReady=true; restoreActive(); } });
 // Sicherheitsnetz: fehlen Route & Co. nach einem Stilwechsel, wieder anlegen
 map.on('styledata', ()=>{ try{ if (map.isStyleLoaded() && !map.getSource('route')) addLayers(); }catch(e){} });
 
@@ -1275,10 +1314,11 @@ function renderStylePick(){
   $('#stylePick').innerHTML='<div class="spt">Kartenansicht</div>'+MAPSTYLES.filter(st=>!(NOKEYS && st.need && !S[st.need])).map(st=>{
     const ok=modeOk(st.id);
     return `<button data-ms="${st.id}" aria-pressed="${st.id===cur}" ${ok?'':'class="off"'}><b>${st.name}</b><span>${ok?st.sub:(st.need==='myKey'?'Mapy.com-Key fehlt':'MapTiler-Key fehlt')}</span></button>`;
-  }).join('');
+  }).join('')+(IS_APP?`<div class="spt spt2">Wetter</div><button data-radar aria-pressed="${!!S.radar}"><b>Regenradar</b><span>letzte 2 Stunden, als Film · RainViewer</span></button>`:'');
 }
 ['#btnLayer','#btnLayerNav'].forEach(id=>$(id).addEventListener('click',e=>{ e.stopPropagation(); const p=$('#stylePick'); if (p.hidden){ renderStylePick(); p.hidden=false; } else p.hidden=true; }));
 $('#stylePick').addEventListener('click',e=>{
+  if (e.target.closest('[data-radar]')){ S.radar=!S.radar; save(); radarApply(); renderStylePick(); return; }
   const b=e.target.closest('[data-ms]'); if (!b) return;
   if (!modeOk(b.dataset.ms)){ toast('Bitte zuerst den passenden Key in den Einstellungen eintragen.',4000); return; }
   S.mapMode=b.dataset.ms; save(); applyMapMode(); $('#stylePick').hidden=true;
@@ -1321,9 +1361,13 @@ function addLayers(){
     map.addLayer({id:'route-lims',type:'symbol',source:'route-lims',minzoom:11,layout:{'icon-image':['get','img'],'icon-anchor':'bottom','icon-offset':[0,-4],'icon-size':['interpolate',['linear'],['zoom'],11,.8,16,1.25],'icon-allow-overlap':true,'icon-rotation-alignment':'viewport','icon-pitch-alignment':'viewport'}});
   }
   if (!map.getSource('cam')){
+    map.addSource('route-signs',{type:'geojson',data:EMPTY});
+    map.addLayer({id:'route-signs',type:'symbol',source:'route-signs',minzoom:10.5,layout:{'icon-image':['get','ico'],'icon-anchor':'bottom','icon-offset':[0,-4],'icon-size':['interpolate',['linear'],['zoom'],11,.65,16,1],
+      'icon-allow-overlap':true,'icon-ignore-placement':true,'symbol-sort-key':['get','a'],'text-field':['get','t'],'text-font':['Noto Sans Bold'],'text-size':12,'text-anchor':'top','text-offset':[0,.2],'text-optional':true},
+      paint:{'text-color':'#13212b','text-halo-color':'#fff','text-halo-width':2}});
     map.addSource('cam',{type:'geojson',data:EMPTY});
-    if (!map.hasImage('cam-ico')) map.addImage('cam-ico', camIcon(), {pixelRatio:2});
-    map.addLayer({id:'cam-dot',type:'symbol',source:'cam',layout:{'icon-image':'cam-ico','icon-allow-overlap':true,'icon-ignore-placement':true,'icon-size':['interpolate',['linear'],['zoom'],10,.7,16,1.1]}});
+    if (map.hasImage('cam-ico')) map.removeImage('cam-ico'); map.addImage('cam-ico', camIcon(), {pixelRatio:2});
+    map.addLayer({id:'cam-dot',type:'symbol',source:'cam',layout:{'icon-image':'cam-ico','icon-allow-overlap':true,'icon-ignore-placement':true,'icon-size':['interpolate',['linear'],['zoom'],10,.75,16,1.2]}});
   }
   if (!map.getSource('manarrow')){
     map.addSource('manarrow',{type:'geojson',data:EMPTY});
@@ -1749,7 +1793,7 @@ function selectRoute(i, isReroute){
   checkRestrictions().then(saveActive);
   fetchLimits(R);
   R.traffic=[]; R.trafficT=0; renderTraffic(); drawTraffic();
-  fetchCams(R).then(renderTraffic); refreshTraffic(R); { const r=R; fetchLanes(r).finally(()=>fetchNoPass(r)); } if (!isReroute) wxForDest();
+  fetchCams(R).then(renderTraffic); refreshTraffic(R); { const r=R; fetchLanes(r).finally(()=>fetchNoPass(r)).finally(()=>fetchSigns(r)); } if (!isReroute) wxForDest();
   JV.seg=null; drawManArrow(null);
   if (nav.on && isReroute) navStep();
 }
@@ -1791,8 +1835,34 @@ function drawRouteSigns(){
   s2.setData({type:'FeatureCollection',features:f2});
 }
 // Bilder für Schilder werden bei Bedarf gezeichnet (unabhängig von den Schriften des Kartenstils)
+// ---------- Verkehrsschilder (Überholverbot, Gefahrzeichen, Gefälle, Stopp, Vorfahrt, Umweltzone) ----------
+const TRI=(inner)=>`<path d="M24 4.5 45 41.5H3Z" fill="#fff" stroke="#e0261b" stroke-width="4.5" stroke-linejoin="round"/>${inner}`;
+const SIG_SVG={
+  overtake:'<circle cx="24" cy="24" r="21" fill="#fff" stroke="#e0261b" stroke-width="5"/><path d="M11 29v-5l2-5h7l2 5v5zM26 29v-5l2-5h7l2 5v5z" fill="#111"/><path d="M11 29v-5l2-5h7l2 5v5z" fill="#e0261b"/><circle cx="14" cy="30" r="2" fill="#111"/><circle cx="19" cy="30" r="2" fill="#111"/><circle cx="29" cy="30" r="2" fill="#111"/><circle cx="34" cy="30" r="2" fill="#111"/>',
+  danger:TRI('<rect x="22" y="16" width="4" height="14" rx="2" fill="#111"/><circle cx="24" cy="35" r="2.6" fill="#111"/>'),
+  curve:TRI('<path d="M19 38V31c0-4 9-5 9-10v-4" fill="none" stroke="#111" stroke-width="3.4" stroke-linecap="round"/><path d="M23.5 19l4.5-5 4.5 5" fill="none" stroke="#111" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>'),
+  rocks:TRI('<path d="M13 38 23 18v20z" fill="#111"/><circle cx="29" cy="25" r="2.6" fill="#111"/><circle cx="33" cy="31" r="2.2" fill="#111"/><circle cx="28" cy="35" r="2.4" fill="#111"/>'),
+  deer:TRI('<path d="M15 36l3-6 6-1 5-4 2-6 2 1-1 4 3 1-4 2-1 4 2 5h-2l-2-4-5 1-2 4h-2l1-4-3 0-2 3z" fill="#111"/>'),
+  children:TRI('<circle cx="19" cy="18" r="2.6" fill="#111"/><path d="M19 22l-3 7 2 0-2 8M19 22l3 6-2 1 3 8M19 24l-4 3M19 24l4 2" stroke="#111" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="29" cy="22" r="2.2" fill="#111"/><path d="M29 25l-2 6 1 6M29 25l2 6-1 6M29 27l-3 2M29 27l3 2" stroke="#111" stroke-width="2.3" fill="none" stroke-linecap="round"/>'),
+  slippery:TRI('<path d="M16 26h16l-2-5h-12z" fill="#111"/><circle cx="19" cy="27" r="2" fill="#111"/><circle cx="29" cy="27" r="2" fill="#111"/><path d="M15 32c3 2 3 4 0 6M24 32c3 2 3 4 0 6M33 32c3 2 3 4 0 6" stroke="#111" stroke-width="2.2" fill="none" stroke-linecap="round"/>'),
+  wind:TRI('<path d="M15 21v17" stroke="#111" stroke-width="2.4"/><path d="M15 21l15 2v6l-15 2z" fill="#111"/><path d="M33 24h4M33 28h3" stroke="#111" stroke-width="2" stroke-linecap="round"/>'),
+  works:TRI('<circle cx="22" cy="17.5" r="2.4" fill="#111"/><path d="M21 21l-3 8 4 1-2 7M21 21l5 5 5-2" stroke="#111" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 38h8l-4-6z" fill="#111"/>'),
+  down:TRI('<path d="M10 37 36 37 10 24z" fill="#111"/><path d="M27 18l7 4" stroke="#111" stroke-width="2.4" stroke-linecap="round"/>'),
+  up:TRI('<path d="M38 37 12 37 38 24z" fill="#111"/><path d="M21 18l-7 4" stroke="#111" stroke-width="2.4" stroke-linecap="round"/>'),
+  stop:'<path d="M15 3h18l12 12v18L33 45H15L3 33V15z" fill="#e0261b" stroke="#fff" stroke-width="2.5"/><text x="24" y="29" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="12" fill="#fff">STOP</text>',
+  giveway:'<path d="M3 7h42L24 44z" fill="#fff" stroke="#e0261b" stroke-width="5" stroke-linejoin="round"/>',
+  lez:'<rect x="3" y="5" width="42" height="38" rx="3" fill="#fff" stroke="#111" stroke-width="2.4"/><circle cx="24" cy="19" r="10" fill="#fff" stroke="#e0261b" stroke-width="3.2"/><text x="24" y="21.6" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="5.4" fill="#111">Umwelt</text><text x="24" y="39" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="9.5" fill="#111">ZONE</text>'
+};
+const SIG_IMG={};
+Object.keys(SIG_SVG).forEach(k=>{
+  const im=new Image();
+  im.onload=()=>{ try{ const cv=document.createElement('canvas'); cv.width=cv.height=64; const g=cv.getContext('2d'); g.shadowColor='rgba(0,0,0,.35)'; g.shadowBlur=4; g.shadowOffsetY=1.5; g.drawImage(im,4,4,56,56);
+    SIG_IMG[k]=g.getImageData(0,0,64,64); const id='sig:'+k; if (map.hasImage(id)) map.updateImage(id,SIG_IMG[k]); }catch(e){} };
+  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="56" height="56">${SIG_SVG[k]}</svg>`);
+});
 map.on('styleimagemissing',e=>{
   const id=e.id||''; if (map.hasImage(id)) return;
+  if (id.startsWith('sig:')){ map.addImage(id, SIG_IMG[id.slice(4)] || new ImageData(64,64), {pixelRatio:2}); return; }
   if (id.startsWith('cat:')){ const k=id.slice(4); map.addImage(id, CAT_IMG[k] || new ImageData(48,48), {pixelRatio:2}); return; }
   const pr=2, cv=document.createElement('canvas'), g=cv.getContext('2d');
   if (id.startsWith('ref:')){
@@ -1926,6 +1996,76 @@ function updateLimit(kmh){
   const key='lim'+(l?Math.round(l.a0):'own')+'_'+lim;
   if (overCount===2 && !nav.spoken[key]){ nav.spoken[key]=1; say((isOwn?'Dein Höchsttempo ':'Tempolimit ')+signVal(lim)+(S.miles?' Meilen.':'.'),'over'); }
 }
+// Schilder entlang der Route aus OpenStreetMap
+const HAZ={curve:'curve',curves:'curve',dangerous_curve:'curve',falling_rocks:'rocks',rockfall:'rocks',animal_crossing:'deer',deer:'deer',children:'children',school_zone:'children',slippery:'slippery',side_winds:'wind',crosswind:'wind',road_works:'works'};
+const DE_SIGN={'101':'danger','102':'danger','103':'curve','105':'curve','108':'down','110':'up','114':'slippery','115':'rocks','117':'wind','123':'works','136':'children','142':'deer'};
+function signKind(t){
+  if (t.highway==='stop') return {k:'stop'}; if (t.highway==='give_way') return {k:'giveway'};
+  if (t.hazard) return {k:HAZ[t.hazard]||'danger'};
+  const ts=t.traffic_sign||''; const m=ts.match(/DE:(1\d\d)(?:\[(\d+)\])?/); if (m && DE_SIGN[m[1]]) return {k:DE_SIGN[m[1]], v:m[2]?+m[2]:null};
+  return null;
+}
+function pip(pt, segs){ let inside=false; const x=pt[0], y=pt[1];
+  for (const [a,b] of segs){ if ((a[1]>y)!==(b[1]>y) && x < (b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]) inside=!inside; } return inside; }
+async function fetchSigns(route){
+  route.signs=[];
+  if (S.profile==='bike' || S.profile==='foot') return;
+  const out=[];
+  // Überholverbote: Schild am Beginn jeder Verbotszone
+  (route.noPass||[]).forEach((z,i,arr)=>{ if (i && z.a0-arr[i-1].a1<80) return; out.push({a:z.a0, k:'overtake'}); });
+  const pts=[]; for (let a=0;a<=route.total;a+=150) pts.push(pointAtR(route,a));
+  for (let i=0;i<pts.length && i<2500;i+=500){
+    const ch=pts.slice(Math.max(0,i-1),i+500); if (ch.length<2) break;
+    const poly=ch.map(p=>p[1].toFixed(5)+' '+p[0].toFixed(5)).join(' ');
+    let j; try{ j=await overpass(`[out:json][timeout:40];(node(around:12,${poly})["hazard"];node(around:12,${poly})["traffic_sign"~"DE:1(01|02|03|05|08|10|14|15|17|23|36|42)"];node(around:7,${poly})["highway"~"^(stop|give_way)$"];way(around:12,${poly})["highway"]["incline"~"[0-9]"];);out tags geom;`); }catch(e){ break; }
+    if (route!==R) return;
+    (j.elements||[]).forEach(el=>{
+      const t=el.tags||{};
+      if (el.type==='node'){
+        const sk=signKind(t); if (!sk) return;
+        const sn=snapToR(route,el.lat,el.lon); if (!sn || sn.d>(sk.k==='stop'||sk.k==='giveway'?7:14)) return;
+        out.push({a:sn.along, k:sk.k, v:sk.v});
+      } else if (el.type==='way' && el.geometry){
+        const inc=parseFloat(String(t.incline).replace(',','.')); if (!isFinite(inc) || Math.abs(inc)<8) return;
+        const g=el.geometry.map(n=>snapToR(route,n.lat,n.lon)); if (!g[0]||!g[g.length-1]||g[0].d>15||g[g.length-1].d>15) return;
+        const same=g[g.length-1].along>g[0].along, v=same?inc:-inc;   // Richtung der Route beachten
+        out.push({a:Math.min(g[0].along,g[g.length-1].along), k:v<0?'down':'up', v:Math.round(Math.abs(v))});
+      }
+    });
+  }
+  // Umweltzonen: Einfahrt in die Zone entlang der Route
+  try{
+    const cp=[]; for (let a=0;a<=route.total && cp.length<600;a+=Math.max(500,route.total/600)) cp.push(pointAtR(route,a));
+    const j=await overpass(`[out:json][timeout:40];relation(around:40,${cp.map(p=>p[1].toFixed(4)+' '+p[0].toFixed(4)).join(' ')})["boundary"="low_emission_zone"];out tags geom;`);
+    if (route!==R) return;
+    (j.elements||[]).forEach(rel=>{
+      const segs=[]; (rel.members||[]).forEach(m=>{ if (m.type!=='way'||!m.geometry||m.role==='inner') return; for (let i=1;i<m.geometry.length;i++) segs.push([[m.geometry[i-1].lon,m.geometry[i-1].lat],[m.geometry[i].lon,m.geometry[i].lat]]); });
+      if (segs.length<3) return;
+      let prev=pip(pointAtR(route,0),segs);
+      for (let a=100;a<=route.total;a+=100){ const cur=pip(pointAtR(route,a),segs);
+        if (cur && !prev){ const nm=(rel.tags&&(rel.tags.name||'')).replace(/^Umweltzone\s*/i,''); out.push({a, k:'lez', name:nm}); }
+        prev=cur; }
+    });
+  }catch(e){}
+  // doppelte gleicher Art dicht hintereinander weglassen
+  out.sort((x,y)=>x.a-y.a);
+  const res=[]; out.forEach(s2=>{ if (res.some(r=>r.k===s2.k && Math.abs(r.a-s2.a)<150)) return; res.push(s2); });
+  route.signs=res; drawSigns();
+}
+function drawSigns(){
+  const src=map.getSource&&map.getSource('route-signs'); if (!src) return;
+  const list=(R&&R.signs)||[];
+  src.setData({type:'FeatureCollection',features:list.map(x=>({type:'Feature',properties:{ico:'sig:'+x.k, a:x.a, t:(x.k==='down'||x.k==='up')&&x.v?x.v+' %':(x.k==='lez'&&x.name?x.name:'')},geometry:{type:'Point',coordinates:pointAtR(R,x.a)}}))});
+}
+// Ansagen: Umweltzone voraus, starkes Gefälle
+function signsVoice(){
+  if (!R || !R.signs) return;
+  for (const x of R.signs){ const d=x.a-R.along; if (d<0) continue; if (d>1600) break;
+    const key='sg'+x.k+Math.round(x.a);
+    if (x.k==='lez' && d<1500 && !nav.spoken[key]){ nav.spoken[key]=1; say('Achtung, in '+spokenDist(d)+' beginnt die Umweltzone'+(x.name?' '+x.name:'')+'.','warn'); }
+    if (x.k==='down' && (x.v||0)>=10 && d<500 && !nav.spoken[key]){ nav.spoken[key]=1; say('Achtung, starkes Gefälle'+(x.v?', '+x.v+' Prozent':'')+'.','warn'); }
+  }
+}
 // Überholverbote (overtaking=no) entlang der Route aus OpenStreetMap
 async function fetchNoPass(route){
   route.noPass=[];
@@ -2000,6 +2140,7 @@ function drawCams(){
   const src=map.getSource&&map.getSource('cam'); if(!src) return;
   const list = (R && R.cams && camsActive()) ? R.cams : [];
   src.setData({type:'FeatureCollection',features:list.map(c=>({type:'Feature',properties:{},geometry:{type:'Point',coordinates:c.ll}}))});
+  try{ drawSigns(); }catch(_){}
 }
 
 // ---------- Verkehrsmeldungen (TomTom + Autobahn GmbH) ----------
@@ -2184,7 +2325,7 @@ function restoreActive(){
     if (S.profile==='truck') $('#vehLine').innerHTML=`<span class="chip">↕ ${nf2.format(S.height)} m · ${feet(S.height)}</span><span class="chip">${nf1.format(S.weight)} t</span>`;
     warnings=a.warnings||[]; drawWarnings(); renderWarnings();
     $('#btnStart').disabled=false; fitRoute(); fetchLimits(R);
-    R.traffic=[]; fetchCams(R).then(renderTraffic); refreshTraffic(R); { const r=R; fetchLanes(r).finally(()=>fetchNoPass(r)); }
+    R.traffic=[]; fetchCams(R).then(renderTraffic); refreshTraffic(R); { const r=R; fetchLanes(r).finally(()=>fetchNoPass(r)).finally(()=>fetchSigns(r)); }
   } else planRoute();
 }
 
@@ -3254,7 +3395,7 @@ function navStep(){
   if (sn.d<=th.off*1.5){ R.seg=sn.i; R.along=Math.max(R.along-30, sn.along); }
   // Zwischenstopps erreicht?
   R.viaRefs.forEach((v,k)=>{ if (R.legEnd[k]!=null && R.along>R.legEnd[k]-30 && vias.includes(v)){ vias.splice(vias.indexOf(v),1); drawVias(); saveActive(); } });
-  updateLimit(kmh);
+  updateLimit(kmh); try{ signsVoice(); }catch(_){}
   if (GPX && R.gpx){ const t=GPX.cum[R.gpx.idx]+Math.max(0,R.along-R.gpx.joinLen); while (GPX.prog<GPX.pts.length-1 && GPX.cum[GPX.prog+1]<=t) GPX.prog++; }
   const rem=Math.max(0,R.total-R.along);
   // Ziel erreicht
@@ -3267,8 +3408,8 @@ function navStep(){
   const sp0=pos.speed||0, pre=Math.max(th.pre, sp0*9), alertD=Math.max(th.alert, sp0*25);
   const dmE=dm - sp0*1.5;   // GPS- und Sprachverzögerung ausgleichen
   const key=mi+':'+m.begin_shape_index;
-  if (dmE<=pre && !nav.spoken[key+'p']){ nav.spoken[key+'p']=1; nav.spoken[key+'a']=1; say(m.verbal_pre_transition_instruction||m.instruction); }
-  else if (dmE<=alertD && dmE>pre*1.6 && !nav.spoken[key+'a']){ nav.spoken[key+'a']=1; say('In '+spokenDist(dm)+': '+(m.verbal_transition_alert_instruction||m.verbal_pre_transition_instruction||m.instruction)); }
+  if (dmE<=pre && !nav.spoken[key+'p']){ nav.spoken[key+'p']=1; nav.spoken[key+'a']=1; const lh=laneHintFor(mi); say((m.verbal_pre_transition_instruction||m.instruction)+(lh?' '+lh+'.':'')); }
+  else if (dmE<=alertD && dmE>pre*1.6 && !nav.spoken[key+'a']){ nav.spoken[key+'a']=1; const lh=laneHintFor(mi); say('In '+spokenDist(dm)+': '+(m.verbal_transition_alert_instruction||m.verbal_pre_transition_instruction||m.instruction)+(lh?' '+lh+'.':'')); }
   // Restzeit
   const remT=R.time*(rem/R.total);
   const tDelay=(R.traffic||[]).filter(t=>t.along+(t.len||0)>R.along).reduce((s2,t)=>s2+(t.delay||0),0);
@@ -3462,24 +3603,47 @@ function laneSvg(tokens, cls, laneValid, loose){
   parts.sort((x,y)=>(x.includes('#fff')?1:0)-(y.includes('#fff')?1:0));
   return `<svg viewBox="0 0 32 48" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${parts.join('')}</svg>`;
 }
-function updateLanes(mi, dm){
-  const box=$('#lanes'), info=R.lanes&&R.lanes.get(mi), m=R.man[mi];
-  const reach = isRamp(m&&m.type) || (m&&m.type===22) ? 2000 : 700;
-  if (!info || dm>reach){ box.hidden=true; return; }
+// welche Spuren sind richtig? (null = keine sinnvolle Angabe)
+function laneValid(info){
   let valid=info.lanes.map(tk=>tk.some(t=>tokenOk(t,info.cls))), loose=false;
   if (!valid.some(Boolean)){
-    if (info.cls==='through'){ box.hidden=true; return; }
+    if (info.cls==='through') return null;
     // „links/rechts halten“ ohne passenden Pfeil: alle Spuren ohne Pfeil zur Gegenseite sind richtig
     const other = info.cls==='right' ? /left/ : /right/;
     valid=info.lanes.map(tk=>!tk.some(t=>other.test(t) && !/merge/.test(t)));
     if (!valid.some(Boolean) || valid.every(Boolean)) valid=info.lanes.map((_,i)=> info.cls==='right' ? i===info.lanes.length-1 : i===0);
     loose=true;
   }
+  return {valid, loose};
+}
+// Klartext: „Rechte Spur benutzen“, „Die rechten zwei Spuren benutzen“, „Mittlere Spur halten“ …
+function laneText(info, lv){
+  if (!info || !lv) return '';
+  const v=lv.valid, n=v.length, idx=v.map((x,i)=>x?i:-1).filter(i=>i>=0), c=idx.length;
+  if (!c || c===n) return '';
+  const verb = info.cls==='through' ? 'halten' : 'benutzen';
+  const zahl=['','eine','zwei','drei','vier','fünf'][c]||String(c);
+  const cont = idx[c-1]-idx[0]===c-1;
+  if (cont && idx[c-1]===n-1) return c===1 ? `Rechte Spur ${verb}` : `Die rechten ${zahl} Spuren ${verb}`;
+  if (cont && idx[0]===0) return c===1 ? `Linke Spur ${verb}` : `Die linken ${zahl} Spuren ${verb}`;
+  if (c===1 && n===3 && idx[0]===1) return `Mittlere Spur ${verb}`;
+  if (c===1) return idx[0] < n/2 ? `Die ${['erste','zweite','dritte','vierte'][idx[0]]} Spur von links ${verb}` : `Die ${['erste','zweite','dritte','vierte'][n-1-idx[0]]} Spur von rechts ${verb}`;
+  if (cont && n-c>=2 && idx[0]>0 && idx[c-1]<n-1) return `Die mittleren Spuren ${verb}`;
+  return '';
+}
+function laneHintFor(mi){ const info=R&&R.lanes&&R.lanes.get(mi); if (!info) return ''; return laneText(info, laneValid(info)); }
+function updateLanes(mi, dm){
+  const box=$('#lanes'), info=R.lanes&&R.lanes.get(mi), m=R.man[mi];
+  const reach = isRamp(m&&m.type) || (m&&m.type===22) ? 2000 : 700;
+  if (!info || dm>reach){ box.hidden=true; return; }
+  const lv=laneValid(info); if (!lv){ box.hidden=true; return; }
+  const valid=lv.valid, loose=lv.loose, hint=laneText(info,lv);
   // 3D-Fahrbahn: Spuren in Perspektive, Zielspuren leuchten grün, Markierungen laufen mit
-  const n=info.lanes.length, w=Math.max(40, Math.min(66, Math.floor(300/n)));
+  const n=info.lanes.length, w=Math.max(54, Math.min(92, Math.floor(400/n)));
   const sig=info.lanes.map(t=>t.join(';')).join('|')+valid.join('')+loose;
   if (box.dataset.sig!==sig){ box.dataset.sig=sig;
-    box.innerHTML=`<div class="l3d"><div class="road">${info.lanes.map((tk,i)=>`<div class="ln${valid[i]?' on':''}" style="width:${w}px">${laneSvg(tk,info.cls,valid[i],loose)}</div>`).join('')}</div></div>`; }
+    box.innerHTML=`<div class="l3d"><div class="road">${info.lanes.map((tk,i)=>`<div class="ln${valid[i]?' on':''}" style="width:${w}px">${laneSvg(tk,info.cls,valid[i],loose)}</div>`).join('')}</div></div>`
+      +(hint?`<div class="lanehint"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V6M6 12l6-6 6 6"/></svg>${hint}</div>`:''); }
   box.hidden=false;
 }
 const isTurn = t => ![1,2,3,4,5,6,7,8,17,22,25].includes(t);
@@ -3902,6 +4066,7 @@ async function keepAwake(){ try{ if ('wakeLock' in navigator && !nav.wake){ nav.
 document.addEventListener('visibilitychange',()=>{ if (document.visibilityState==='visible' && nav.on) keepAwake(); });
 function startNav(){
   if (!R) return;
+  setTimeout(()=>{ try{ if (WXA.list.length) wxAlertsSpeak(); }catch(_){} }, 6000);
   if (!pos){ toast('Warte auf GPS-Signal …'); }
   nav.on=true; nav.offCount=0; nav.spoken={}; nav.excl=[];
   if (sel!==0 || routes.length>1){ routes=[R]; sel=0; }
@@ -3933,6 +4098,7 @@ function clearRoute(){
   GPX=null; dest=null; R=null; routes=[]; vias=[]; warnings=[]; pois=[]; routeReq++; warnReq++;
   drawRoute(); drawWarnings(); drawPois(); drawVias(); drawTraffic(); drawCams(); if (destMarker) destMarker.remove();
   $('#sheet').hidden=true; q.value=''; $('#qClear').hidden=true; 
+  try{ wxClear(); }catch(_){}
   LS.del('navActive');
 }
 // Zentrier-Pfeil bleibt während der Navigation immer sichtbar; blau leuchtend, wenn die Karte nicht folgt
@@ -4372,6 +4538,9 @@ function myCat(ctx){
 // ---------- Darstellung: Routenlinie und Positionspfeil ----------
 const LOOK_W={s:['Schmal',.7],n:['Normal',1],b:['Breit',1.45],x:['Extra breit',1.9]};
 const LOOK_C={blue:['Blau','#3c9be8','#0b3d6e'],green:['Grün','#2fbf6b','#0f5c33'],violet:['Violett','#9b6ce8','#4b2a8a'],orange:['Orange','#ff8a1f','#8a3d00'],magenta:['Magenta','#e84fb0','#7a1556']};
+// zusätzliche Farben nur fürs Standort-Symbol (nicht für die Routenlinie)
+const LOOK_CV=Object.assign({},LOOK_C,{red:['Rot','#e5463a','#7a1410'],white:['Weiß','#eef2f6','#4a5560'],silver:['Silber','#b8c2cc','#3e4852'],black:['Schwarz','#3a4148','#0d1114']});
+const LOOK_T={arrow:['Pfeil'],womo:['Wohnmobil'],car:['Auto']};
 const LOOK_S={s:['Klein',40],n:['Normal',54],l:['Groß',70],x:['Sehr groß',90],xx:['Riesig',112],xxx:['Maximal',136]};
 const LOOK_A={off:['Aus',0],s:['Klein',.5],n:['Normal',.8],l:['Groß',1.15],x:['Sehr groß',1.55]};
 const LOOK_M={s:['Klein',.55],n:['Normal',.85],l:['Groß',1.15],x:['Sehr groß',1.5]};
@@ -4393,7 +4562,33 @@ function chevIcon(){
 }
 // 3D-Positionspfeil: helle und dunkle Hälfte, dunkler Rand, weiße Kontur, darum ein halbtransparenter Kreis
 function shade(hex, f){ const n=parseInt(hex.slice(1),16), ch=[n>>16,(n>>8)&255,n&255].map(v=>Math.round(f>0? v+(255-v)*f : v*(1+f))); return '#'+ch.map(v=>v.toString(16).padStart(2,'0')).join(''); }
-function meSvg(){ const c=(LOOK_C[S.arrowC]||LOOK_C.blue), light=shade(c[1],.38), mid=shade(c[1],-.12), dark=c[2];
+// Fahrzeug von oben (zeigt nach oben = Fahrtrichtung): Wohnmobil oder Auto, linke Hälfte hell, rechte dunkler
+let vehN=0;
+function vehSvg(type, c){
+  const gid='vg'+(++vehN);
+  const base=c[1], light=shade(base,.42), mid=shade(base,-.14), dark=c[2], glass='#1b2a38', glassHi='#5d7f9c';
+  const halo=`<circle cx="50" cy="50" r="47" fill="${base}" fill-opacity=".18" stroke="${base}" stroke-opacity=".55" stroke-width="2.5"/>`;
+  const grad=`<defs><linearGradient id="${gid}" x1="0" x2="1"><stop offset="0" stop-color="${light}"/><stop offset=".5" stop-color="${base}"/><stop offset="1" stop-color="${mid}"/></linearGradient></defs>`;
+  if (type==='womo') return `<svg viewBox="0 0 100 100">${grad}${halo}
+    <path d="M30 24h-5v7h5zM70 24h5v7h-5z" fill="${dark}"/>
+    <rect x="30" y="11" width="40" height="80" rx="10" fill="#fff" stroke="#fff" stroke-width="7"/>
+    <rect x="30" y="11" width="40" height="80" rx="10" fill="url(#${gid})" stroke="${dark}" stroke-width="3.5"/>
+    <path d="M34 22c4-6 28-6 32 0l-2 9H36z" fill="${glass}"/><path d="M37 22c3-3 10-4 13-4v7H36z" fill="${glassHi}" opacity=".7"/>
+    <rect x="37" y="38" width="26" height="14" rx="3" fill="#fff" fill-opacity=".55" stroke="${dark}" stroke-opacity=".35"/>
+    <rect x="40" y="58" width="20" height="10" rx="2.5" fill="#fff" fill-opacity=".45" stroke="${dark}" stroke-opacity=".35"/>
+    <rect x="42" y="74" width="16" height="9" rx="2" fill="${glass}" opacity=".55"/>
+    <path d="M36 89h28" stroke="#e5463a" stroke-width="3" stroke-linecap="round"/></svg>`;
+  return `<svg viewBox="0 0 100 100">${grad}${halo}
+    <path d="M32 33h-5v6h5zM68 33h5v6h-5z" fill="${dark}"/>
+    <path d="M50 16c13 0 18 3 18 14v42c0 9-5 12-18 12s-18-3-18-12V30c0-11 5-14 18-14z" fill="#fff" stroke="#fff" stroke-width="7"/>
+    <path d="M50 16c13 0 18 3 18 14v42c0 9-5 12-18 12s-18-3-18-12V30c0-11 5-14 18-14z" fill="url(#${gid})" stroke="${dark}" stroke-width="3.5"/>
+    <path d="M36 36c5-5 23-5 28 0l-3 9H39z" fill="${glass}"/><path d="M38.5 36c3-2 8-3 11.5-3v8h-10z" fill="${glassHi}" opacity=".7"/>
+    <rect x="39" y="46" width="22" height="16" rx="3" fill="${shade(base,.18)}" stroke="${dark}" stroke-opacity=".3"/>
+    <path d="M39 64h22l2 8c-6 3-20 3-26 0z" fill="${glass}" opacity=".85"/>
+    <path d="M37 81h7M56 81h7" stroke="#e5463a" stroke-width="3" stroke-linecap="round"/><path d="M36 19h6M58 19h6" stroke="#fff6c8" stroke-width="3" stroke-linecap="round"/></svg>`;
+}
+function meSvg(){ const c=(LOOK_CV[S.arrowC]||LOOK_C.blue), light=shade(c[1],.38), mid=shade(c[1],-.12), dark=c[2];
+  if (S.arrowT==='womo' || S.arrowT==='car') return vehSvg(S.arrowT, c);
   return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="${c[1]}" fill-opacity=".18" stroke="${c[1]}" stroke-opacity=".55" stroke-width="2.5"/>`+
     `<path d="M50 13 L77 79 L50 68 L23 79 Z" fill="#fff" stroke="#fff" stroke-width="13" stroke-linejoin="round"/>`+
     `<path d="M50 13 L50 68 L23 79 Z" fill="${light}"/><path d="M50 13 L77 79 L50 68 Z" fill="${mid}"/>`+
@@ -4416,9 +4611,11 @@ function applyLook(){
 }
 function renderLookOpts(){
   const row=(id,obj,key,sw)=>{ $('#'+id).innerHTML=Object.entries(obj).map(([k,v])=>`<button data-k="${key}" data-v="${k}" aria-pressed="${S[key]===k}">${sw?`<span class="sw" style="background:${v[1]}"></span>`:''}${v[0]}</button>`).join(''); };
-  row('optLineW',LOOK_W,'lineW'); row('optLineC',LOOK_C,'lineC',true); row('optArrowD',LOOK_A,'arrowDir'); row('optArrowM',LOOK_M,'arrowMan'); row('optArrowS',LOOK_S,'arrowS'); row('optArrowC',LOOK_C,'arrowC',true);
+  row('optLineW',LOOK_W,'lineW'); row('optLineC',LOOK_C,'lineC',true); row('optArrowD',LOOK_A,'arrowDir'); row('optArrowM',LOOK_M,'arrowMan'); row('optArrowS',LOOK_S,'arrowS'); row('optArrowC',LOOK_CV,'arrowC',true);
+  const tc=LOOK_CV[S.arrowC]||LOOK_C.blue, cur=S.arrowT||'arrow';
+  $('#optArrowT').innerHTML=Object.entries(LOOK_T).map(([k,v])=>`<button data-k="arrowT" data-v="${k}" aria-pressed="${cur===k}"><span class="tprev">${k==='arrow'?(()=>{ const o=S.arrowT; S.arrowT='arrow'; const x=meSvg(); S.arrowT=o; return x; })():vehSvg(k,tc)}</span>${v[0]}</button>`).join('');
 }
-['optLineW','optLineC','optArrowD','optArrowM','optArrowS','optArrowC'].forEach(id=>$('#'+id).addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if (!b) return; S[b.dataset.k]=b.dataset.v; save(); applyLook(); renderLookOpts(); }));
+['optLineW','optLineC','optArrowD','optArrowM','optArrowS','optArrowC','optArrowT'].forEach(id=>$('#'+id).addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if (!b) return; S[b.dataset.k]=b.dataset.v; save(); applyLook(); renderLookOpts(); }));
 
 // ---------- Kompass ----------
 function updCompass(){ $('#needle').style.transform=`rotate(${-map.getBearing()}deg)`; $('#compass').classList.toggle('nu',!!S.northUp); $('#compass').setAttribute('aria-label', S.northUp?'Kompass: Norden oben (antippen für Fahrtrichtung)':'Kompass (antippen für Norden oben)'); }
@@ -4430,13 +4627,16 @@ $('#compass').addEventListener('click',()=>{
 
 // ---------- Blitzer: Symbol und Countdown-Fenster ----------
 function camIcon(){
-  const c=document.createElement('canvas'); c.width=c.height=56; const g=c.getContext('2d');
-  g.fillStyle='#ffd400'; g.strokeStyle='#22272b'; g.lineWidth=4;
-  g.beginPath(); g.roundRect ? g.roundRect(4,4,48,48,10) : g.rect(4,4,48,48); g.fill(); g.stroke();
-  g.fillStyle='#22272b'; g.beginPath(); g.roundRect ? g.roundRect(11,18,26,20,4) : g.rect(11,18,26,20); g.fill();
-  g.beginPath(); g.moveTo(37,24); g.lineTo(46,19); g.lineTo(46,37); g.lineTo(37,32); g.closePath(); g.fill();
-  g.fillStyle='#ffd400'; g.beginPath(); g.arc(24,28,5.5,0,Math.PI*2); g.fill();
-  return g.getImageData(0,0,56,56);
+  const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d');
+  // roter Kreis mit weißem Rand und Schatten, darin eine weiße Blitzer-Kamera
+  g.shadowColor='rgba(0,0,0,.35)'; g.shadowBlur=5; g.shadowOffsetY=2;
+  g.fillStyle='#e0261b'; g.beginPath(); g.arc(32,31,27,0,Math.PI*2); g.fill();
+  g.shadowColor='transparent'; g.lineWidth=3.5; g.strokeStyle='#fff'; g.stroke();
+  g.fillStyle='#fff'; g.beginPath(); g.roundRect ? g.roundRect(17,18,30,26,7) : g.rect(17,18,30,26); g.fill();
+  g.fillStyle='#e0261b'; g.beginPath(); g.arc(32,31,8,0,Math.PI*2); g.fill();
+  g.fillStyle='#fff'; g.beginPath(); g.arc(32,31,4,0,Math.PI*2); g.fill();
+  g.strokeStyle='#fff'; g.lineWidth=3; g.lineCap='round'; g.beginPath(); g.arc(32,24,17,Math.PI*1.18,Math.PI*1.82); g.stroke();
+  return g.getImageData(0,0,64,64);
 }
 const CAM={c:null,d0:0,d:0,t:0,raf:0};
 function updateCam(){
@@ -4515,16 +4715,138 @@ function renderWxPop(){
 $('#wxChip').addEventListener('click',e=>{ e.stopPropagation(); const p=$('#wxPop'); if (p.hidden){ renderWxPop(); p.hidden=false; } else p.hidden=true; });
 document.addEventListener('pointerdown',e=>{ if (!e.target.closest('#wxPop,#wxChip')) $('#wxPop').hidden=true; });
 async function wxForDest(){
-  const box=$('#wxDest'), route=R; box.hidden=true;
+  const box=$('#wxDest'), route=R; box.hidden=true; $('#wxDays').hidden=true;
   if (!S.weather || !dest || !route) return;
+  wxForRoute(route); wxAlertsForRoute(route);
   try{
     const d=await wxGet(dest.lat,dest.lon); if (route!==R) return;
     const h=d.hourly, ms=Date.now()+route.time*1000, i=hourIdx(h.time, ms), g=h.wind_gusts_10m[i], lv=windLvl(g);
     box.innerHTML=`${wxIcon(h.weather_code[i],1)}<div>Am Ziel bei Ankunft (${new Date(ms).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}): <b>${Math.round(h.temperature_2m[i])}°</b> ${WXC(h.weather_code[i])[0]}, Regen ${h.precipitation_probability[i]??0} %, Böen ${Math.round(g)} km/h${lv?' – <b>Vorsicht Wind</b>':''}</div>`;
+    box.insertAdjacentHTML('beforeend','<span class="more">Tage ▾</span>');
     box.classList.toggle('warn',lv>0); box.hidden=false;
   }catch(e){}
 }
 setInterval(()=>refreshWeather(false), 5*60000);
+
+// ---------- Wetter am Ziel: die nächsten Tage ----------
+$('#wxDest').addEventListener('click',async()=>{
+  const box=$('#wxDays'); if (!box.hidden){ box.hidden=true; return; } if (!dest) return;
+  box.innerHTML='<div style="grid-column:1/-1">Vorhersage wird geladen …</div>'; box.hidden=false;
+  try{
+    const u=`https://api.open-meteo.com/v1/forecast?latitude=${dest.lat.toFixed(3)}&longitude=${dest.lon.toFixed(3)}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max&forecast_days=6&timezone=auto&wind_speed_unit=kmh`;
+    const d=(await (await fetch(u)).json()).daily;
+    box.innerHTML=d.time.map((t,i)=>{ const dt=new Date(t+'T12:00'); const g=Math.round(d.wind_gusts_10m_max[i]);
+      return `<div><b>${i===0?'Heute':dt.toLocaleDateString('de-DE',{weekday:'short'})}</b>${wxIcon(d.weather_code[i],1)}${Math.round(d.temperature_2m_max[i])}° / ${Math.round(d.temperature_2m_min[i])}°<br><span class="r">${d.precipitation_probability_max[i]??0} %</span>${g>=60?`<br><span class="g">Böen ${g}</span>`:''}</div>`; }).join('');
+  }catch(e){ box.innerHTML='<div style="grid-column:1/-1">Vorhersage gerade nicht erreichbar</div>'; }
+});
+
+// ---------- Wetter entlang der Route (zur voraussichtlichen Durchfahrtszeit) ----------
+const WXR={mk:[], route:null, t:0};
+function wxClear(){ WXR.mk.forEach(m=>m.remove()); WXR.mk=[]; WXR.route=null; ['#wxRoute','#wxAlerts','#wxDays'].forEach(x=>$(x).hidden=true); }
+function wxSamples(route){
+  const startA = (nav.on && route.along) ? route.along : 0, rest=route.total-startA; if (rest<15000) return [];
+  const n=Math.min(10, Math.max(2, Math.round(rest/40000))), step=rest/(n+1), out=[];
+  for (let k=1;k<=n;k++){ const a=startA+k*step; out.push({a, ll:pointAt(a), ms:Date.now()+route.time*1000*((a-startA)/route.total)}); }
+  return out;
+}
+async function wxForRoute(route){
+  const box=$('#wxRoute');
+  WXR.mk.forEach(m=>m.remove()); WXR.mk=[]; box.hidden=true;
+  if (!S.weather || !route) return;
+  const sm=wxSamples(route); if (!sm.length) return;
+  try{
+    const u=`https://api.open-meteo.com/v1/forecast?latitude=${sm.map(p=>p.ll[1].toFixed(3)).join(',')}&longitude=${sm.map(p=>p.ll[0].toFixed(3)).join(',')}&hourly=temperature_2m,weather_code,precipitation,precipitation_probability,snowfall,wind_gusts_10m&forecast_days=3&timezone=GMT&wind_speed_unit=kmh`;
+    let d=await (await fetch(u)).json(); if (route!==R) return; if (!Array.isArray(d)) d=[d];
+    let firstBad=null;
+    const cells=sm.map((p,k)=>{
+      const h=d[k].hourly, i=hourIdx(h.time,p.ms), t=Math.round(h.temperature_2m[i]), pr=h.precipitation[i]||0, sn=h.snowfall[i]||0, g=Math.round(h.wind_gusts_10m[i]||0), pp=h.precipitation_probability[i]??0;
+      const why = sn>0 ? 'Schnee' : (t<=1 && pr>0) ? 'Glätte' : g>=60 ? 'Böen '+g : pr>=1 ? 'Regen' : '';
+      if (why && !firstBad) firstBad={why, p};
+      const tm=new Date(p.ms).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}), km=Math.round(p.a/1000);
+      const el=document.createElement('div'); el.className='wxmk'+(why?' bad':''); el.innerHTML=wxIcon(h.weather_code[i],1)+t+'°';
+      WXR.mk.push(new maplibregl.Marker({element:el, anchor:'bottom', offset:[0,-6]}).setLngLat(p.ll).addTo(map));
+      return `<div class="wxcell${why?' bad':''}">km ${km}<br>${tm}${wxIcon(h.weather_code[i],1)}<b>${t}°</b><br>${why||(pp?pp+' % Regen':'trocken')}</div>`;
+    });
+    const hd = firstBad ? `Wetter unterwegs: <span>${firstBad.why} ab km ${Math.round(firstBad.p.a/1000)} (ca. ${new Date(firstBad.p.ms).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})})</span>` : 'Wetter unterwegs: <span>keine Besonderheiten</span>';
+    box.innerHTML=`<div class="hd">${hd}</div><div class="row2">${cells.join('')}</div><div class="fine">Open-Meteo · Zeiten geschätzt nach Fahrzeit</div>`; box.hidden=false;
+    WXR.route=route; WXR.t=Date.now();
+  }catch(e){}
+}
+
+// ---------- DWD-Unwetterwarnungen auf der Strecke (Bright Sky, nur Deutschland) ----------
+const WXA={said:new Set(), list:[]};
+const inDE=ll=>ll[1]>47.2&&ll[1]<55.1&&ll[0]>5.8&&ll[0]<15.1;
+async function wxAlertsForRoute(route){
+  const box=$('#wxAlerts'); box.hidden=true; WXA.list=[];
+  if (!S.weather || !route) return;
+  const pts=wxSamples(route).map(p=>({ll:p.ll, ms:p.ms})); if (dest) pts.push({ll:[dest.lon,dest.lat], ms:Date.now()+route.time*1000});
+  if (nav.on && pos) pts.unshift({ll:[pos.lon,pos.lat], ms:Date.now()});
+  const de=pts.filter(p=>inDE(p.ll)); if (!de.length) return;
+  const seen=new Map();
+  for (const p of de){
+    try{
+      const r=await fetch(`https://api.brightsky.dev/alerts?lat=${p.ll[1].toFixed(4)}&lon=${p.ll[0].toFixed(4)}`); if (!r.ok) continue;
+      const j=await r.json(); if (route!==R) return;
+      (j.alerts||[]).forEach(a=>{
+        if (a.severity==='minor' && !/glätte|glatteis|frost|sturm|orkan|windböen|gewitter|schnee/i.test(a.event_de||'')) return;
+        const until=Date.parse(a.expires||0), from=Date.parse(a.onset||a.effective||0);
+        if (until && until<Date.now()) return; if (from && from>p.ms+2*3600000) return;
+        const key=(a.event_de||'')+'|'+((j.location&&j.location.district)||'');
+        if (!seen.has(key)) seen.set(key,{a, where:(j.location&&(j.location.district||j.location.name))||''});
+      });
+    }catch(e){}
+  }
+  WXA.list=[...seen.values()];
+  if (!WXA.list.length) return;
+  const f=t=>t?new Date(t).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'}):'';
+  box.innerHTML=WXA.list.map(({a,where})=>`<div class="wxalert${/severe|extreme/.test(a.severity)?' sev':''}"><b>⚠ ${esc(a.event_de||'Unwetterwarnung')}</b> · ${esc(where)}<br><span>${f(a.onset||a.effective)} – ${f(a.expires)}</span><div class="d">${esc(a.description_de||a.headline_de||'')}${a.instruction_de?'<br>'+esc(a.instruction_de):''}<br><span class="fine">Deutscher Wetterdienst über Bright Sky</span></div></div>`).join('');
+  box.hidden=false;
+  if (nav.on) wxAlertsSpeak();
+}
+function wxAlertsSpeak(){
+  const neu=WXA.list.filter(({a,where})=>!WXA.said.has((a.event_de||'')+where));
+  if (!neu.length) return;
+  neu.forEach(({a,where})=>WXA.said.add((a.event_de||'')+where));
+  const t=neu.slice(0,2).map(({a,where})=>`${a.event_de||'Unwetter'}${where?' im '+where.replace(/^Kreis |^Landkreis /,'Kreis '):''}`).join(', und ');
+  say('Achtung, Unwetterwarnung auf der Strecke: '+t+'.', 'warn');
+}
+$('#wxAlerts').addEventListener('click',e=>{ const a=e.target.closest('.wxalert'); if (a) a.classList.toggle('open'); });
+// unterwegs alle 30 Minuten neu (Wetter und Warnungen für die restliche Strecke)
+setInterval(()=>{ if (nav.on && R && S.weather){ wxForRoute(R); wxAlertsForRoute(R); } }, 30*60000);
+
+// ---------- Regenradar (RainViewer, letzte 2 Stunden als Film) ----------
+const RADAR={frames:[], host:'', i:0, timer:null, t:0, added:0};
+async function radarFrames(){
+  if (RADAR.frames.length && Date.now()-RADAR.t<10*60000) return;
+  const j=await (await fetch('https://api.rainviewer.com/public/weather-maps.json')).json();
+  RADAR.host=j.host; RADAR.frames=((j.radar&&j.radar.past)||[]).slice(-6); RADAR.t=Date.now(); RADAR.added=0;
+}
+function radarRemove(){ clearInterval(RADAR.timer); RADAR.timer=null; for (let k=0;k<12;k++){ const id='radar'+k; try{ if (map.getLayer(id)) map.removeLayer(id); if (map.getSource(id)) map.removeSource(id); }catch(_){} } RADAR.added=0; $('#radarInfo').hidden=true; }
+async function radarApply(){
+  if (!S.radar || !IS_APP){ radarRemove(); return; }
+  RADAR.errShown=0;
+  try{ await radarFrames(); }catch(e){ toast('Regenradar gerade nicht erreichbar',3000); return; }
+  if (!S.radar || !RADAR.frames.length) return;
+  if (!RADAR.added){
+    radarRemove();
+    const before=map.getLayer('route-alt-line')?'route-alt-line':undefined;
+    RADAR.frames.forEach((f,k)=>{ const id='radar'+k;
+      map.addSource(id,{type:'raster',tiles:[`${RADAR.host}${f.path}/512/{z}/{x}/{y}/2/1_1.png`],tileSize:512,maxzoom:7,
+        attribution:'<a href="https://www.rainviewer.com" target="_blank">Weather data by RainViewer</a>'});
+      map.addLayer({id,type:'raster',source:id,paint:{'raster-opacity':0,'raster-opacity-transition':{duration:250},'raster-fade-duration':0}},before); });
+    RADAR.added=1; RADAR.i=RADAR.frames.length-1;
+  }
+  clearInterval(RADAR.timer);
+  const show=i=>{ RADAR.frames.forEach((f,k)=>{ try{ map.setPaintProperty('radar'+k,'raster-opacity',k===i?.62:0); }catch(_){} });
+    const f=RADAR.frames[i], last=i===RADAR.frames.length-1; const tm=new Date(f.time*1000).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+    const ri=$('#radarInfo'); ri.textContent=`Regenradar ${tm}${last?' (aktuell)':''} · RainViewer · blau = Regen`; ri.hidden=false; };
+  let hold=0; RADAR.i=RADAR.frames.length-1; show(RADAR.i);
+  RADAR.timer=setInterval(()=>{ if (RADAR.i===RADAR.frames.length-1 && hold++<4) return; hold=0; RADAR.i=(RADAR.i+1)%RADAR.frames.length; show(RADAR.i); },700);
+}
+setInterval(()=>{ if (S.radar){ RADAR.t=0; RADAR.added=0; radarApply(); } }, 10*60000);
+map.on('error',e=>{ if (!e || !e.sourceId || !String(e.sourceId).startsWith('radar')) return; if (RADAR.errShown) return; RADAR.errShown=1;
+  const st=e.error&&e.error.status; toast('Regenradar: Bilder werden nicht geladen'+(st===429?' (zu viele Anfragen – gleich nochmal versuchen)':st?' (Fehler '+st+')':''),5000); });
+map.once('load',()=>{ if (S.radar) radarApply(); });
 
 // ---------- Schwebende, verschiebbare Fenster ----------
 const floats=[];
@@ -4671,7 +4993,9 @@ if (NOKEYS){
    <li>Orts- und Adresssuche: Photon (komoot), Nominatim (OSMF)</li>
    <li>Stellplätze, Tankstellen, Blitzer: Overpass-Server in der EU (u. a. FOSSGIS e.V.)</li>
    <li>Verkehrsmeldungen: Autobahn GmbH des Bundes</li>
-   <li>Wetter: Open-Meteo</li>
+   <li>Wetter (am Standort, entlang der Route, am Ziel): Open-Meteo</li>
+   <li>Unwetterwarnungen in Deutschland: Bright Sky (Daten des Deutschen Wetterdienstes)</li>
+   ${IS_APP?'<li>Regenradar (nur wenn eingeschaltet): RainViewer</li>':''}
    <li>Ortsbeschreibungen: Wikipedia (Wikimedia Foundation)</li>
    <li>Radio: Senderverzeichnis radio-browser.info, der Ton kommt direkt vom jeweiligen Sender</li>
    <li>Nur wenn du einen eigenen Key einträgst: Tankerkönig, MapTiler</li>
@@ -4691,6 +5015,8 @@ if (NOKEYS){
    <li>Routing: Valhalla (MIT-Lizenz) auf den Servern des ${L('https://fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen','FOSSGIS e.V.')}</li>
    <li>Suche: Photon (komoot), ${L('https://operations.osmfoundation.org/policies/nominatim/','Nominatim')} (OSMF)</li>
    <li>Wetter: ${L('https://open-meteo.com','Open-Meteo.com')} (CC BY 4.0)</li>
+   <li>Unwetterwarnungen: Deutscher Wetterdienst (${L('https://www.dwd.de/DE/service/rechtliche_hinweise/rechtliche_hinweise_node.html','Open Data')}), abgerufen über ${L('https://brightsky.dev','Bright Sky')}</li>
+   ${IS_APP?`<li>Regenradar: ${L('https://www.rainviewer.com','Weather data by RainViewer')} (frei für private, nicht-kommerzielle Nutzung)</li>`:''}
    <li>Spritpreise (nur mit eigenem Key): Tankerkönig / MTS-K (CC BY 4.0)</li>
    <li>Ortsbeschreibungen: Wikipedia (CC BY-SA)</li>
    <li>Verkehrsmeldungen: Autobahn GmbH des Bundes</li>
