@@ -11,7 +11,7 @@ Im Wohnmobil-Modus berücksichtigt die Route Höhe, Breite, Länge und Gewicht d
 ## Funktionen
 Routen mit Fahrzeugmaßen, Sprachansagen, Tempolimits, Blitzer (Deutschland per Schalter), Verkehrsmeldungen der deutschen Autobahnen,
 Stellplätze und Tankstellen entlang der Route, Wetter, Internetradio, GPX-Touren, mehrere Fahrzeuge, Favoriten, Sicherung.
-Karten: OpenFreeMap, OpenStreetMap, OpenTopoMap, Satellit (Sentinel-2) – mit eigenem kostenlosen Key zusätzlich Spritpreise (Tankerkönig) und MapTiler-Karten.
+Karten: OpenFreeMap, OpenTopoMap, Satellit (Sentinel-2) – mit eigenem kostenlosen Key zusätzlich Spritpreise (Tankerkönig) und MapTiler-Karten.
 
 ## Datenschutz
 Kein eigener Server, keine Cookies, keine Werbung. Alle Daten bleiben auf dem Gerät.
@@ -27,10 +27,11 @@ Welche Dienste welche Anfragen bekommen, steht in der App unter Einstellungen �
 ## Hinweis für Forks: Dienste Dritter
 Die App nutzt freie Dienste, die jeweils eigene Bedingungen haben – wer eine eigene Version verbreitet, muss diese selbst einhalten, u. a.:
 [FOSSGIS-Server](https://fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen) (Routing, Overpass; max. 1 Anfrage/s),
-[OSM-Kacheln](https://operations.osmfoundation.org/policies/tiles/), [Nominatim](https://operations.osmfoundation.org/policies/nominatim/),
 [Photon](https://photon.komoot.io), [Open-Meteo](https://open-meteo.com) und das Satellitenbild
 [EOxCloudless](https://cloudless.eox.at) (nur **nicht-kommerziell**, CC BY-NC-SA 4.0).
-Die App setzt dafür eine eigene Kennung (User-Agent „ReiseNavi“) – bitte in einem Fork durch eine eigene ersetzen.
+Bewusst **nicht** enthalten, weil deren Bedingungen eine öffentlich verteilte App nicht abdecken: OSM-Standardkacheln,
+Nominatim und das Regenradar von RainViewer (im Code mit `RADAR_ON = false` abgeschaltet).
+Die App setzt eine eigene Kennung (User-Agent „ReiseNavi“) – bitte in einem Fork durch eine eigene ersetzen.
 
 ## Lizenz
 Reise Navi ist freie Software: Sie darf unter den Bedingungen der **GNU General Public License Version 3** (GPL-3.0) genutzt,

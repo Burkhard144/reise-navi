@@ -86,7 +86,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             allowContentAccess = true
             setSupportMultipleWindows(false)
             textZoom = 100
-            // eigene Kennung, damit OpenStreetMap, FOSSGIS und Nominatim die App erkennen (Nutzungsbedingungen)
+            // eigene Kennung, damit FOSSGIS und die anderen freien Dienste die App erkennen (Nutzungsbedingungen)
             userAgentString = "$userAgentString ReiseNavi/${appVersion()} (+mailto:reise-navi@mail.de)"
         }
         web.addJavascriptInterface(NaviBridge(), "AndroidBridge")

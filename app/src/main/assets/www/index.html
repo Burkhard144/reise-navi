@@ -1148,6 +1148,8 @@ const NOKEYS = EDITION==='freunde';
 const OWNKEYS = ['tkKey','mtKey'];
 // Läuft als Android-App (mit AndroidBridge) oder im Browser, z. B. auf dem iPhone
 const IS_APP = !!window.AndroidBridge;
+// Regenradar (RainViewer) ist abgeschaltet: dessen kostenlose Schnittstelle ist nur für private Nutzung freigegeben, nicht für eine öffentlich verteilte App
+const RADAR_ON = false;
 const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
 const STANDALONE = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone===true;
 const LOC_HELP = IOS
@@ -1226,17 +1228,15 @@ const MAPSTYLES=[
 ];
 const MT_FREUNDE = NOKEYS ? MAPSTYLES.filter(st=>st.id==='mt-streets'||st.id==='hybrid') : [];
 if (NOKEYS) for (let i=MAPSTYLES.length-1;i>=0;i--) if (MAPSTYLES[i].need) MAPSTYLES.splice(i,1);
-// Reise Navi: freie Rasterkarten ohne Key (OpenStreetMap, OpenTopoMap)
+// Reise Navi: freie Rasterkarten ohne Key (OpenTopoMap) und Satellit.
+// Die OSM-Standardkacheln der OSMF sind nicht für viel genutzte Apps gedacht und deshalb nicht enthalten.
 if (NOKEYS) MAPSTYLES.push(
-  {id:'osm',         name:'OpenStreetMap',       sub:'klassische OSM-Karte'},
   {id:'otm',         name:'OpenTopoMap',         sub:'Höhenlinien und Relief'},
   {id:'esat',        name:'Satellit + Straßen',  sub:'Sentinel-2, Straßen und Namen · beim Heranzoomen unscharf'}
   );
 // mit eigenem MapTiler-Key kommen zwei MapTiler-Karten dazu
 MT_FREUNDE.forEach(st=>{ st.name = st.id==='hybrid' ? 'MapTiler Hybrid' : 'MapTiler Straßenkarte'; st.sub = st.id==='hybrid' ? 'Luftbild mit Straßen · eigener Key' : 'Straßenkarte · eigener Key'; MAPSTYLES.push(st); });
 const RASTER = {
-  'osm':         {tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], maxzoom:19, bg:'#f2efe9',
-                  attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>-Mitwirkende'},
   'otm':         {tiles:['a','b','c'].map(c=>`https://${c}.tile.opentopomap.org/{z}/{x}/{y}.png`), maxzoom:17, bg:'#f2efe9',
                   attribution:'Karte: © <a href="https://opentopomap.org" target="_blank">OpenTopoMap</a> (CC-BY-SA) · Daten: © OpenStreetMap-Mitwirkende, SRTM'}
 };
@@ -1332,7 +1332,7 @@ function renderStylePick(){
   $('#stylePick').innerHTML='<div class="spt">Kartenansicht</div>'+MAPSTYLES.filter(st=>!(NOKEYS && st.need && !S[st.need])).map(st=>{
     const ok=modeOk(st.id);
     return `<button data-ms="${st.id}" aria-pressed="${st.id===cur}" ${ok?'':'class="off"'}><b>${st.name}</b><span>${ok?st.sub:(st.need==='myKey'?'Mapy.com-Key fehlt':'MapTiler-Key fehlt')}</span></button>`;
-  }).join('')+(IS_APP?`<div class="spt spt2">Wetter</div><button data-radar aria-pressed="${!!S.radar}"><b>Regenradar</b><span>letzte 2 Stunden, als Film · RainViewer</span></button>`:'');
+  }).join('')+(RADAR_ON?`<div class="spt spt2">Wetter</div><button data-radar aria-pressed="${!!S.radar}"><b>Regenradar</b><span>letzte 2 Stunden, als Film · RainViewer</span></button>`:'');
 }
 ['#btnLayer','#btnLayerNav'].forEach(id=>$(id).addEventListener('click',e=>{ e.stopPropagation(); const p=$('#stylePick'); if (p.hidden){ renderStylePick(); p.hidden=false; } else p.hidden=true; }));
 $('#stylePick').addEventListener('click',e=>{
@@ -2372,18 +2372,12 @@ const polyStr = pts => pts.map(p=>p[1].toFixed(5)+','+p[0].toFixed(5)).join(',')
 // Overpass: Anfragen nacheinander, bei Überlastung warten und auf Ersatzserver ausweichen
 let opChain=Promise.resolve(), opIdx=0;
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
-// Fair Use: höchstens eine Anfrage pro Sekunde an das FOSSGIS-Routing und an Nominatim, Nominatim-Ergebnisse zwischenspeichern
+// Fair Use: höchstens eine Anfrage pro Sekunde an das FOSSGIS-Routing
 const GATES={};
 function gate(name, gap){ const g=GATES[name]||(GATES[name]={last:0, chain:Promise.resolve()});
   const p=g.chain.then(async()=>{ const w=g.last+gap-Date.now(); if (w>0) await sleep(w); g.last=Date.now(); });
   g.chain=p.catch(()=>{}); return p; }
 async function vFetch(url, opts){ await gate('valhalla',1100); return fetch(url, opts); }
-const NOMI_CACHE=new Map();
-async function nomiFetch(url){
-  const hit=NOMI_CACHE.get(url); if (hit!=null) return new Response(hit,{status:200,headers:{'Content-Type':'application/json'}});
-  await gate('nominatim',1100); const r=await fetch(url);
-  if (!r.ok) return r; const t=await r.text(); if (NOMI_CACHE.size>300) NOMI_CACHE.clear(); NOMI_CACHE.set(url,t);
-  return new Response(t,{status:200,headers:{'Content-Type':'application/json'}}); }
 function withLimit(pr, ms){ return Promise.race([pr, new Promise((_,rej)=>setTimeout(()=>rej(new Error('Zeitüberschreitung')),ms))]); }
 function overpass(ql, fast){ if (fast) return withLimit(overpassTry(ql, fast==='quick'), fast==='quick'?30000:110000); const run=()=>withLimit(overpassTry(ql),110000); const p=opChain.then(run,run); opChain=p.catch(()=>{}); return p; }
 async function overpassOne(url, ql, ms, ctrl){
@@ -2591,13 +2585,6 @@ async function photonPlaces(t){
       lat:f.geometry.coordinates[1], lon:f.geometry.coordinates[0], rank:(KIND_RANK[kv]??KIND_RANK[p.type]??10)*100+i}; })
     .sort((a,b)=>a.rank-b.rank).slice(0,8);
 }
-async function nominatimPlaces(t){
-  const r=await nomiFetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(t)}&limit=8&accept-language=de&addressdetails=1`);
-  if (!r.ok) throw new Error('Nominatim '+r.status);
-  const j=await r.json();
-  return j.map((x,i)=>{ const a=x.address||{}; return {name:x.name||x.display_name.split(',')[0], sub:[KIND[x.addresstype]||KIND[x.type]||'', a.state, a.country].filter(Boolean).join(' · '), lat:+x.lat, lon:+x.lon, rank:(KIND_RANK[x.addresstype]??10)*100+i}; })
-    .sort((a,b)=>a.rank-b.rank);
-}
 async function ppSearch(explicit){
   const t=$('#poiPlaceQ').value.trim(); if (t.length<2){ $('#poiPlaceRes').innerHTML=''; ppHits=[]; ppFor=''; return; }
   const my=++ppSeq; $('#poiPlaceRes').innerHTML='<li class="none">Suche …</li>';
@@ -2607,7 +2594,6 @@ async function ppSearch(explicit){
   else {
     try{ hits=await photonPlaces(t); }catch(e){ err=e.message||'Photon nicht erreichbar'; }
     if (my!==ppSeq) return;
-    if ((!hits || !hits.length) && explicit){ try{ hits=await nominatimPlaces(t); }catch(e){ err=(err?err+', ':'')+(e.message||'Nominatim nicht erreichbar'); } }
   }
   if (my!==ppSeq) return; ppHits=hits||[]; ppFor=t;
   $('#poiPlaceRes').innerHTML = ppHits.length ? ppHits.map((h,i)=>`<li data-pp="${i}"><b>${esc(h.name)}</b><span>${esc(h.sub)}</span></li>`).join('')
@@ -2997,27 +2983,12 @@ function webLink(p){
 const WEBSVG='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>';
 // Websites für alle Treffer der Schnellsuche gesammelt nachladen (eine Anfrage)
 let webTimer=null;
-const NOMI='https://nominatim.openstreetmap.org';
-// OSM-Details für viele Orte auf einmal: Nominatim lookup (max. 50 je Anfrage), sonst Overpass
+// OSM-Details (Website usw.) für viele Orte auf einmal über eine einzige Overpass-Abfrage
 async function osmDetails(osmIds){
-  const out=new Map(), rest=[];
-  for (let i=0;i<osmIds.length;i+=50){
-    const part=osmIds.slice(i,i+50), ids=part.map(o=>{ const m=o.match(/^(node|way|relation)(\d+)$/); return m?m[1][0].toUpperCase()+m[2]:null; }).filter(Boolean);
-    try{
-      const r=await withLimit(nomiFetch(`${NOMI}/lookup?osm_ids=${ids.join(',')}&format=json&extratags=1&addressdetails=0&accept-language=de`),12000);
-      if (!r.ok) throw new Error('HTTP '+r.status);
-      const j=await r.json();
-      j.forEach(el=>out.set(el.osm_type+el.osm_id, el.extratags||{}));
-      part.forEach(o=>{ if (!out.has(o)) out.set(o,{}); });
-    }catch(e){ rest.push(...part); }
-    if (i+50<osmIds.length) await sleep(1100);   // Nominatim: höchstens eine Anfrage pro Sekunde
-  }
-  if (rest.length){
-    const ids={node:[],way:[],relation:[]};
-    rest.forEach(o=>{ const m=o.match(/^(node|way|relation)(\d+)$/); if (m) ids[m[1]].push(m[2]); });
-    const qq=Object.entries(ids).filter(([,v])=>v.length).map(([k,v])=>`${k}(id:${v.join(',')});`).join('');
-    try{ const j=await overpass(`[out:json][timeout:15];(${qq});out tags;`,'quick'); (j.elements||[]).forEach(el=>out.set(el.type+el.id, el.tags||{})); }catch(e){}
-  }
+  const out=new Map(), ids={node:[],way:[],relation:[]};
+  osmIds.forEach(o=>{ const m=o.match(/^(node|way|relation)(\d+)$/); if (m) ids[m[1]].push(m[2]); });
+  const qq=Object.entries(ids).filter(([,v])=>v.length).map(([k,v])=>`${k}(id:${v.join(',')});`).join('');
+  if (qq){ try{ const j=await overpass(`[out:json][timeout:15];(${qq});out tags;`,'quick'); (j.elements||[]).forEach(el=>out.set(el.type+el.id, el.tags||{})); }catch(e){} }
   return out;
 }
 function enrichWeb(){
@@ -3077,12 +3048,6 @@ async function enrichFuel(onRoute){
   const todo=pois.filter(p=>p.tk && !p.osmTried).slice(0,40); if (!todo.length){ document.querySelectorAll('#poiList .pitem').forEach(el=>{ const p=pois[+el.dataset.i]; if (!p||!p.tk) return; const w=el.querySelector('.pweb'), x=el.querySelector('.fx'); if (w) w.innerHTML=webLink(p); if (x) x.innerHTML=fuelExtras(p); }); return; }
   const my=++fuelOsmReq; todo.forEach(p=>p.osmTried=true);
   let els=[];
-  try{
-    const lo=todo.map(p=>p.ll[0]), la=todo.map(p=>p.ll[1]), m=0.01;
-    const vb=[Math.min(...lo)-m, Math.max(...la)+m, Math.max(...lo)+m, Math.min(...la)-m].map(x=>x.toFixed(4)).join(',');
-    const r=await withLimit(nomiFetch(`${NOMI}/search?q=Tankstelle&format=jsonv2&extratags=1&limit=50&bounded=1&viewbox=${vb}&accept-language=de`),12000);
-    if (r.ok){ const j=await r.json(); els=j.filter(x=>x.type==='fuel').map(x=>({type:x.osm_type, id:x.osm_id, lat:+x.lat, lon:+x.lon, tags:Object.assign({amenity:'fuel', name:x.name}, x.extratags||{})})); }
-  }catch(e){}
   const near=p=>els.some(el=>hav(p.ll,[el.lon,el.lat])<90);
   const miss=todo.filter(p=>!near(p));
   if (miss.length){
@@ -3216,13 +3181,10 @@ async function placeText(t){
   let town='', zip='', country='';
   const ask=async url=>{ const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),4000);
     try{ const r=await fetch(url,{signal:ctl.signal}); return await r.json(); } finally{ clearTimeout(tm); } };
-  try{ // Gemeinde (Stadt/Dorf) über Nominatim – keine Straßen, Flur- oder Ortsteilnamen
-    const a=(await ask(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=de&lat=${t.lat}&lon=${t.lon}`)).address||{};
-    town=a.city||a.town||a.village||a.municipality||''; zip=a.postcode||''; country=a.country||''; }catch(e){}
-  if (!town){ try{ // Ersatz: Photon
+  try{ // Gemeinde (Stadt/Dorf) über Photon – keine Straßen, Flur- oder Ortsteilnamen
     const j=await ask(`${PHOTON}/reverse?lon=${t.lon}&lat=${t.lat}&lang=de&limit=1`), p=j.features&&j.features[0]&&j.features[0].properties;
-    if (p){ town=p.city||p.town||p.village||''; zip=zip||p.postcode||''; country=country||p.country||''; }
-  }catch(e){} }
+    if (p){ town=p.city||(['city','town','village','municipality'].includes(p.osm_value)?p.name:'')||''; zip=p.postcode||''; country=p.country||''; }
+  }catch(e){}
   if (!town) return `${t.lat.toFixed(5)}, ${t.lon.toFixed(5)}`;
   zip=String(zip).split(/[;,]/)[0].trim();
   return [[zip,town].filter(Boolean).join(' '), country].filter(Boolean).join(', ');
@@ -4383,22 +4345,27 @@ $('#btnParkGo').addEventListener('click',()=>{ if (!S.park) return; setProfile('
 $('#btnParkShow').addEventListener('click',()=>{ if (!S.park) return; closeMenu(); map.flyTo({center:[S.park.lon,S.park.lat],zoom:17}); });
 $('#btnParkDel').addEventListener('click',()=>{ S.park=null; save(); drawPark(); renderPark(); toast('Parkposition gelöscht'); });
 
-// Adresse eingeben (Nominatim, strukturierte Suche)
+// Adresse eingeben (Photon)
 function prepAddr(){ const c=$('#aCountry'); if (!c.dataset.set){ c.value = (country && [...c.options].some(o=>o.value===country)) ? country : 'DE'; c.dataset.set=1; } }
 let addrHits=[];
-async function addrSearch(noNumber){
+async function addrSearch(){
   const street=$('#aStreet').value.trim(), no=$('#aNo').value.trim(), city=$('#aCity').value.trim(), zip=$('#aZip').value.trim(), cc=$('#aCountry').value;
   if (!street && !city && !zip){ toast('Bitte mindestens Ort oder PLZ eingeben.'); return; }
-  const prm=new URLSearchParams({format:'jsonv2',addressdetails:'1',limit:'6','accept-language':'de'});
-  if (street) prm.set('street', (noNumber||!no) ? street : no+' '+street);
-  if (city) prm.set('city',city); if (zip) prm.set('postalcode',zip); if (cc) prm.set('countrycodes',cc.toLowerCase());
+  const q=[[street,no].filter(Boolean).join(' '), [zip,city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  const c=pos?[pos.lat,pos.lon]:[map.getCenter().lat,map.getCenter().lng];
   const box=$('#addrRes'); box.innerHTML='<div class="wsum">Suche …</div>';
   try{
-    const r=await nomiFetch('https://nominatim.openstreetmap.org/search?'+prm); const j=await r.json();
-    if (!j.length && no && !noNumber) return addrSearch(true);
-    addrHits=j.map(x=>{ const a=x.address||{}; const nm=[a.road||a.pedestrian||a.square||x.name, a.house_number].filter(Boolean).join(' ')||x.name||x.display_name.split(',')[0];
-      return {name:nm, sub:[[a.postcode,a.city||a.town||a.village||a.municipality].filter(Boolean).join(' '), a.country].filter(Boolean).join(', '), lat:+x.lat, lon:+x.lon}; });
-    box.innerHTML = addrHits.length ? (noNumber&&no?'<p class="fine">Hausnummer nicht gefunden – Treffer für die Straße:</p>':'')+addrHits.map((h,i)=>`<div class="mitem"><div class="mi-t"><b>${esc(h.name)}</b><small>${esc(h.sub)}</small></div><button class="pbtn go" data-ago="${i}">Los</button></div>`).join('')
+    const r=await fetch(`${PHOTON}/api/?q=${encodeURIComponent(q)}&limit=15&lang=de&lat=${c[0].toFixed(4)}&lon=${c[1].toFixed(4)}`);
+    if (!r.ok) throw new Error('Photon '+r.status);
+    const j=await r.json(); const low=v=>String(v||'').toLowerCase().replace(/\s+/g,'');
+    let f=(j.features||[]).filter(x=>!cc || String(x.properties.countrycode||'').toUpperCase()===cc);
+    if (zip){ const z=f.filter(x=>String(x.properties.postcode||'').startsWith(zip)); if (z.length) f=z; }
+    let noMiss=false;
+    if (street && no){ const m=f.filter(x=>low(x.properties.housenumber)===low(no)); if (m.length) f=m; else noMiss=true; }
+    addrHits=f.slice(0,6).map(x=>{ const p=x.properties;
+      const nm=(p.street?[p.street,p.housenumber].filter(Boolean).join(' '):[p.name,p.housenumber].filter(Boolean).join(' '))||p.city||'Adresse';
+      return {name:nm, sub:[[p.postcode, p.city].filter(Boolean).join(' '), p.country].filter(Boolean).join(', '), lat:x.geometry.coordinates[1], lon:x.geometry.coordinates[0]}; });
+    box.innerHTML = addrHits.length ? (noMiss?'<p class="fine">Hausnummer nicht gefunden – Treffer für die Straße:</p>':'')+addrHits.map((h,i)=>`<div class="mitem"><div class="mi-t"><b>${esc(h.name)}</b><small>${esc(h.sub)}</small></div><button class="pbtn go" data-ago="${i}">Los</button></div>`).join('')
       : '<div class="wsum">Nichts gefunden. Schreibweise prüfen oder weniger Felder ausfüllen.</div>';
   }catch(e){ box.innerHTML='<div class="wsum">Adresssuche nicht erreichbar.</div>'; }
 }
@@ -4965,7 +4932,7 @@ async function radarFrames(){
 }
 function radarRemove(){ clearInterval(RADAR.timer); RADAR.timer=null; for (let k=0;k<12;k++){ const id='radar'+k; try{ if (map.getLayer(id)) map.removeLayer(id); if (map.getSource(id)) map.removeSource(id); }catch(_){} } RADAR.added=0; $('#radarInfo').hidden=true; }
 async function radarApply(){
-  if (!S.radar || !IS_APP){ radarRemove(); return; }
+  if (!S.radar || !RADAR_ON){ radarRemove(); return; }
   RADAR.errShown=0;
   try{ await radarFrames(); }catch(e){ toast('Regenradar gerade nicht erreichbar',3000); return; }
   if (!S.radar || !RADAR.frames.length) return;
@@ -4985,10 +4952,10 @@ async function radarApply(){
   let hold=0; RADAR.i=RADAR.frames.length-1; show(RADAR.i);
   RADAR.timer=setInterval(()=>{ if (RADAR.i===RADAR.frames.length-1 && hold++<4) return; hold=0; RADAR.i=(RADAR.i+1)%RADAR.frames.length; show(RADAR.i); },700);
 }
-setInterval(()=>{ if (S.radar){ RADAR.t=0; RADAR.added=0; radarApply(); } }, 10*60000);
+setInterval(()=>{ if (S.radar && RADAR_ON){ RADAR.t=0; RADAR.added=0; radarApply(); } }, 10*60000);
 map.on('error',e=>{ if (!e || !e.sourceId || !String(e.sourceId).startsWith('radar')) return; if (RADAR.errShown) return; RADAR.errShown=1;
   const st=e.error&&e.error.status; toast('Regenradar: Bilder werden nicht geladen'+(st===429?' (zu viele Anfragen – gleich nochmal versuchen)':st?' (Fehler '+st+')':''),5000); });
-map.once('load',()=>{ if (S.radar) radarApply(); });
+map.once('load',()=>{ if (S.radar && RADAR_ON) radarApply(); });
 
 // ---------- Schwebende, verschiebbare Fenster ----------
 const floats=[];
@@ -5130,14 +5097,14 @@ if (NOKEYS){
    <li>Dein Standort wird auf dem Gerät verwendet. An einen Dienst geht nur, was für die jeweilige Funktion nötig ist, z. B. Start und Ziel einer Route, die Umgebung für eine Suche oder der ungefähre Ort fürs Wetter.</li>
    <li>Für die Funktionen ruft dein Gerät die folgenden Dienste direkt auf. Dabei sehen diese technisch deine IP-Adresse und die jeweilige Anfrage:</li></ul>
   <ul>
-   <li>Karten: OpenFreeMap, je nach Auswahl OpenStreetMap (OSMF), OpenTopoMap oder das Satellitenbild von EOX IT Services (Österreich)</li>
+   <li>Karten: OpenFreeMap, je nach Auswahl OpenTopoMap oder das Satellitenbild von EOX IT Services (Österreich)</li>
    <li>Route und Tempolimits: Valhalla-Server des FOSSGIS e.V.</li>
-   <li>Orts- und Adresssuche: Photon (komoot), Nominatim (OSMF)</li>
+   <li>Orts- und Adresssuche: Photon (komoot)</li>
    <li>Stellplätze, Tankstellen, Blitzer: Overpass-Server in der EU (u. a. FOSSGIS e.V.)</li>
    <li>Verkehrsmeldungen: Autobahn GmbH des Bundes</li>
    <li>Wetter (am Standort, entlang der Route, am Ziel): Open-Meteo</li>
    <li>Unwetterwarnungen in Deutschland: Bright Sky (Daten des Deutschen Wetterdienstes)</li>
-   ${IS_APP?'<li>Regenradar (nur wenn eingeschaltet): RainViewer</li>':''}
+   ${RADAR_ON?'<li>Regenradar (nur wenn eingeschaltet): RainViewer</li>':''}
    <li>Ortsbeschreibungen: Wikipedia (Wikimedia Foundation)</li>
    <li>Radio: Senderverzeichnis radio-browser.info, der Ton kommt direkt vom jeweiligen Sender</li>
    <li>Nur wenn du einen eigenen Key einträgst: Tankerkönig, MapTiler</li>
@@ -5155,10 +5122,10 @@ if (NOKEYS){
    <li>OpenTopoMap: ${L('https://opentopomap.org','OpenTopoMap')} (CC-BY-SA), Höhendaten SRTM</li>
    <li>Satellitenbild: ${L('https://cloudless.eox.at','EOxCloudless')} by EOX IT Services GmbH (Contains modified Copernicus Sentinel data ${EOX_YEAR}), frei für nicht-kommerzielle Nutzung (CC BY-NC-SA 4.0)</li>
    <li>Routing: Valhalla (MIT-Lizenz) auf den Servern des ${L('https://fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen','FOSSGIS e.V.')}</li>
-   <li>Suche: Photon (komoot), ${L('https://operations.osmfoundation.org/policies/nominatim/','Nominatim')} (OSMF)</li>
+   <li>Suche: ${L('https://photon.komoot.io','Photon')} (komoot)</li>
    <li>Wetter: ${L('https://open-meteo.com','Open-Meteo.com')} (CC BY 4.0)</li>
    <li>Unwetterwarnungen: Deutscher Wetterdienst (${L('https://www.dwd.de/DE/service/rechtliche_hinweise/rechtliche_hinweise_node.html','Open Data')}), abgerufen über ${L('https://brightsky.dev','Bright Sky')}</li>
-   ${IS_APP?`<li>Regenradar: ${L('https://www.rainviewer.com','Weather data by RainViewer')} (frei für private, nicht-kommerzielle Nutzung)</li>`:''}
+   ${RADAR_ON?`<li>Regenradar: ${L('https://www.rainviewer.com','Weather data by RainViewer')} (frei für private, nicht-kommerzielle Nutzung)</li>`:''}
    <li>Spritpreise (nur mit eigenem Key): Tankerkönig / MTS-K (CC BY 4.0)</li>
    <li>Ortsbeschreibungen: Wikipedia (CC BY-SA)</li>
    <li>Verkehrsmeldungen: Autobahn GmbH des Bundes</li>

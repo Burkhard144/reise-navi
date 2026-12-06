@@ -37,6 +37,7 @@ jobs:
         run: |
           if grep -q NAVI_KX app/src/main/assets/www/config.js; then echo "Fehler: Schlüssel gefunden"; exit 1; fi
           if grep -Eq "unpkg\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|arcgisonline|maps\.mail\.ru" app/src/main/assets/www/index.html; then echo "Fehler: externe Bibliothek oder unerwünschter Dienst"; exit 1; fi
+          if grep -Eq "nominatim\.openstreetmap|tile\.openstreetmap\.org" app/src/main/assets/www/index.html; then echo "Fehler: Nominatim oder OSM-Standardkacheln sind in Reise Navi nicht erlaubt"; exit 1; fi
           echo "In Ordnung"
 
       - name: Signierschlüssel aus den GitHub-Secrets holen
