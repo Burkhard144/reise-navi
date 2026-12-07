@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lange auf das App-Symbol drücken: „Nach Hause“ (lässt sich auch auf den Startbildschirm ziehen) -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="home"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/sc_home"
+        android:shortcutLongLabel="@string/sc_home_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="de.reisenavi.app"
+            android:targetClass="de.reisenavi.app.MainActivity"
+            android:data="reisenavi://home" />
+    </shortcut>
+</shortcuts>

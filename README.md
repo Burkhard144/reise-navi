@@ -10,11 +10,12 @@ Im Wohnmobil-Modus berücksichtigt die Route Höhe, Breite, Länge und Gewicht d
 
 ## Funktionen
 Routen mit Fahrzeugmaßen, Sprachansagen, Tempolimits, Blitzer (Deutschland per Schalter), Verkehrsmeldungen der deutschen Autobahnen,
-Stellplätze und Tankstellen entlang der Route, Wetter, Internetradio, GPX-Touren, mehrere Fahrzeuge, Favoriten, Sicherung.
+Stellplätze und Tankstellen entlang der Route, Wetter, Höhenprofil, Spritkosten, Tagesetappen, eigene Notizen und Sterne zu Plätzen,
+Zuhause (auch als Kurzbefehl auf dem Startbildschirm), Sprachbefehle (Android), Internetradio, GPX-Touren, mehrere Fahrzeuge, Favoriten, Sicherung.
 Karten: OpenFreeMap, OpenTopoMap, Satellit (Sentinel-2) – mit eigenem kostenlosen Key zusätzlich Spritpreise (Tankerkönig) und MapTiler-Karten.
 
 ## Datenschutz
-Kein eigener Server, keine Cookies, keine Werbung. Alle Daten bleiben auf dem Gerät.
+Kein eigener Server, keine Cookies, keine Werbung. Alle Daten bleiben auf dem Gerät. Für Sprachbefehle nutzt die Android-App die Spracherkennung des Handys (meist Google).
 Kartenprogramm (MapLibre GL JS) und Schrift (Overpass) werden beim Bauen in die App gepackt (`tools/vendor.mjs`).
 Welche Dienste welche Anfragen bekommen, steht in der App unter Einstellungen → „Datenschutz & Rechtliches“.
 

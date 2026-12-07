@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.ActivityOptions
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.ContentValues
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -16,6 +17,9 @@ import android.os.Environment
 import android.os.SystemClock
 import android.provider.MediaStore
 import android.speech.tts.TextToSpeech
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
 import android.view.WindowManager
 import android.webkit.GeolocationPermissions
 import android.webkit.JavascriptInterface
@@ -35,6 +39,7 @@ import androidx.webkit.WebViewAssetLoader
 import java.io.File
 import java.io.FileOutputStream
 import java.util.Locale
+import org.json.JSONObject
 
 /**
  * Reise Navi – die Web-App läuft in einer eingebauten Web-Ansicht.
@@ -50,6 +55,11 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private var geoOrigin: String? = null
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var lastBack = 0L
+    @Volatile private var pendingTarget: String? = null
+    private var recog: SpeechRecognizer? = null
+    private val micLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) startListening() else jsVoice(null, "Mikrofon nicht erlaubt")
+    }
 
     private val fileLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         val cb = fileCallback
@@ -157,7 +167,109 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             web.clearCache(true)
             prefs.edit().putString("ver", ver).apply()
         }
+        takeTarget(intent)
         web.loadUrl("https://appassets.androidplatform.net/assets/www/index.html?v=" + ver)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (takeTarget(intent)) web.evaluateJavascript("window.naviTakeExternal && window.naviTakeExternal()", null)
+    }
+
+    /** Startbildschirm-Kurzbefehl „Nach Hause“: reisenavi://home (andere Ziele aus fremden Apps nimmt Reise Navi nicht an) */
+    private fun takeTarget(i: Intent?): Boolean {
+        val u = i?.data ?: return false
+        if (i.action != Intent.ACTION_VIEW || u.scheme != "reisenavi" || u.host != "home") return false
+        pendingTarget = JSONObject().put("home", true).toString()
+        i.data = null
+        return true
+    }
+
+
+    // ---------- Sprachbefehle (Android-Spracherkennung, Deutsch) ----------
+    private fun jsVoice(text: String?, err: String?): Unit = runOnUiThread {
+        val t = if (text == null) "null" else JSONObject.quote(text)
+        val e = if (err == null) "null" else JSONObject.quote(err)
+        web.evaluateJavascript("window.naviVoice && window.naviVoice($t, $e)", null)
+    }
+    private fun jsVoiceState(st: String): Unit = runOnUiThread { web.evaluateJavascript("window.naviVoiceState && window.naviVoiceState('$st')", null) }
+    private fun recIntent(): Intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+        putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+        putExtra(RecognizerIntent.EXTRA_LANGUAGE, "de-DE")
+        putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "de-DE")
+        putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+            }
+
+    /** Google-Spracherkennung (Dienst der Google-App), falls vorhanden */
+    private fun googleRecognizer(): ComponentName? {
+        val cn = ComponentName("com.google.android.googlequicksearchbox", "com.google.android.voicesearch.serviceapi.GoogleRecognitionService")
+        return try {
+            val svc = Intent(android.speech.RecognitionService.SERVICE_INTERFACE).setComponent(cn)
+            if (packageManager.queryIntentServices(svc, 0).isNotEmpty()) cn else null
+        } catch (_: Exception) { null }
+    }
+
+    // Nacheinander probieren, alles im Hintergrund ohne fremdes Fenster:
+    // 1. Google-Dienst  2. Erkennung auf dem Gerät (Android 12+)  3. Standard-Dienst des Handys
+    private var recTry = 0
+    private val recErr = mutableListOf<String>()
+    private fun recCandidates(): List<Pair<String, () -> SpeechRecognizer?>> {
+        val l = mutableListOf<Pair<String, () -> SpeechRecognizer?>>()
+        googleRecognizer()?.let { cn -> l.add("Google" to { SpeechRecognizer.createSpeechRecognizer(this, cn) }) }
+        if (Build.VERSION.SDK_INT >= 31) {
+            try { if (SpeechRecognizer.isOnDeviceRecognitionAvailable(this)) l.add("Gerät" to { SpeechRecognizer.createOnDeviceSpeechRecognizer(this) }) } catch (_: Exception) {}
+        }
+        if (SpeechRecognizer.isRecognitionAvailable(this)) l.add("Standard" to { SpeechRecognizer.createSpeechRecognizer(this) })
+        return l
+    }
+
+    fun startListening(): Unit = runOnUiThread {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            micLauncher.launch(Manifest.permission.RECORD_AUDIO); return@runOnUiThread
+        }
+        try { tts?.stop() } catch (_: Exception) {}
+        recTry = 0; recErr.clear()
+        tryNextRecognizer()
+    }
+
+    private fun tryNextRecognizer(): Unit = runOnUiThread {
+        try { recog?.destroy() } catch (_: Exception) {}
+        recog = null
+        val cands = recCandidates()
+        if (recTry >= cands.size) {
+            jsVoice(null, if (cands.isEmpty()) "Keine Spracherkennung auf diesem Handy gefunden" else "Spracherkennung klappt gerade nicht (" + recErr.joinToString(", ") + ")")
+            return@runOnUiThread
+        }
+        val (label, make) = cands[recTry++]
+        val r = try { make() } catch (_: Exception) { null }
+        if (r == null) { recErr.add("$label: nicht startbar"); tryNextRecognizer(); return@runOnUiThread }
+        recog = r
+        r.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(p: Bundle?) { jsVoiceState("listen") }
+            override fun onBeginningOfSpeech() {}
+            override fun onRmsChanged(v: Float) {}
+            override fun onBufferReceived(b: ByteArray?) {}
+            override fun onEndOfSpeech() { jsVoiceState("think") }
+            override fun onError(code: Int) {
+                when (code) {
+                    SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> jsVoice(null, "Nichts verstanden")
+                    SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> jsVoice(null, "Kein Netz für die Spracherkennung")
+                    SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> jsVoice(null, "Mikrofon nicht erlaubt")
+                    else -> {   // z. B. 5 (Client), 8 (beschäftigt), 11–13 (Dienst/Sprache): nächsten Dienst probieren
+                        recErr.add("$label: Fehler $code")
+                        web.postDelayed({ tryNextRecognizer() }, 250)
+                    }
+                }
+            }
+            override fun onResults(b: Bundle?) {
+                val l = b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                jsVoice(l?.joinToString("\n") ?: "", null)
+            }
+            override fun onPartialResults(b: Bundle?) {}
+            override fun onEvent(t: Int, b: Bundle?) {}
+        })
+        // kurz warten, damit der Dienst sauber verbunden ist (sonst oft Fehler 5)
+        web.postDelayed({ try { r.startListening(recIntent()) } catch (e: Exception) { recErr.add("$label: Startfehler"); tryNextRecognizer() } }, 120)
     }
 
     override fun onInit(status: Int) {
@@ -174,6 +286,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     override fun onDestroy() {
+        try { recog?.destroy() } catch (_: Exception) {}
         tts?.stop()
         tts?.shutdown()
         web.destroy()
@@ -280,6 +393,16 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
         @JavascriptInterface
         fun version(): String = appVersion()
+
+        @JavascriptInterface
+        fun listen() { startListening() }
+
+        @JavascriptInterface
+        fun stopListen() { runOnUiThread { try { recog?.cancel() } catch (_: Exception) {} } }
+
+        /** Ziel vom Startbildschirm-Kurzbefehl abholen (einmalig), sonst leer */
+        @JavascriptInterface
+        fun takeTarget(): String { val t = pendingTarget ?: ""; pendingTarget = null; return t }
 
         /** Text in die Zwischenablage legen (z. B. Ortsname für park4night / Search for Sites) */
         @JavascriptInterface
