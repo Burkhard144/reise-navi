@@ -707,19 +707,27 @@ body.navmode #radarInfo{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
 #camBox .cbar{height:5px;border-radius:3px;background:var(--rim);overflow:hidden}
 #camBox .cbar i{display:block;height:100%;background:#e0a100;border-radius:3px}
 #camLim .sg{width:40px;height:40px;border-radius:50%;background:#fff;border:5px solid #c8321e;color:#111;display:grid;place-items:center;font:800 15px/1 var(--font)}
-#navWarn.big{flex-direction:column;align-items:stretch;gap:6px;padding:10px 14px;border-radius:20px}
-#navWarn .ihead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-#navWarn .ihead .imeta{margin-left:auto;justify-content:flex-end}
-#navWarn.big .tri{width:60px;height:54px;padding-bottom:8px;font-size:22px;background-size:100% 100%}
-#navWarn .ittl{font-size:27px;font-weight:800;line-height:1.1}
-#navWarn .iwhen{font-size:21px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
-#navWarn .itext{font-weight:600;font-size:19px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#navWarn .imeta{display:flex;flex-wrap:wrap;gap:8px}
-#navWarn .imeta span{padding:4px 12px;border-radius:999px;background:var(--rim);font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+#navWarn.big{flex-direction:column;align-items:stretch;gap:5px;padding:8px 12px;border-radius:16px;right:calc(max(10px,env(safe-area-inset-right,0px)) + 74px)}
+#navWarn .ihead{display:flex;align-items:center;gap:10px}
+
+#navWarn.big .tri{flex:none;width:38px;height:34px;padding-bottom:5px;font-size:15px;background-size:100% 100%}
+#navWarn .ittl{font-size:19px;font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#navWarn .iwhen{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:15px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+#navWarn .itext{font-weight:600;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+#navWarn .imeta{display:flex;flex-wrap:wrap;gap:5px}
+#navWarn .imeta span{padding:1px 8px;border-radius:999px;background:var(--rim);font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+#askBox{position:absolute;top:calc(var(--sat,env(safe-area-inset-top,0px)) + 118px);left:max(10px,env(safe-area-inset-left,0px));right:calc(max(10px,env(safe-area-inset-right,0px)) + 74px);z-index:9;padding:10px 12px;border-radius:16px;display:flex;flex-direction:column;gap:6px}
+#askBox .ak-t{font-size:18px;font-weight:800;color:var(--accent,#1F7FDB)}
+#askBox .ak-x{font-size:15px;font-weight:600;line-height:1.3}
+#askBox .ak-b{display:flex;gap:8px}#askBox .ak-b button{flex:1;height:48px;font-size:17px}
+#askBox .ak-bar{height:4px;border-radius:2px;background:var(--rim);overflow:hidden}#askBox .ak-bar i{display:block;height:100%;width:100%;background:#4DB0FA;animation:akbar 30s linear forwards}
+@keyframes akbar{to{width:0}}
+.iceroute{padding:8px 12px;border-radius:14px;background:rgba(77,176,250,.14);border:1px solid rgba(36,144,236,.35);font-size:14px;line-height:1.4}
+.iceroute b{color:#155DA6}
 #navWarn.big.sev-stop{background:linear-gradient(165deg,rgba(214,58,36,.95),rgba(160,30,18,.93));color:#fff;border-color:rgba(255,255,255,.4)}
 #navWarn.big.sev-tight{background:linear-gradient(165deg,rgba(240,150,20,.96),rgba(200,105,0,.94));color:#fff;border-color:rgba(255,255,255,.4)}
 #navWarn.big.sev-stop .imeta span,#navWarn.big.sev-tight .imeta span{background:rgba(255,255,255,.22);color:#fff}
-#navWarn.big .bar{height:5px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden}
+#navWarn.big .bar{height:4px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden}
 #navWarn.big .bar i{display:block;height:100%;background:#fff;border-radius:4px}
 #navWarn.mid{font-size:18px;padding:12px 14px;gap:12px}
 #navWarn.mid .tri{width:54px;height:49px;font-size:20px;background-size:100% 100%}
@@ -921,7 +929,7 @@ body.navmode #radarInfo{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
     <div class="vcH">So geht's – Beispiele</div>
     <div class="vcEx">
       <b>Ziel</b> „Nach Köln“ · „Navigation Wuppertal“ · „Burgunderstraße 41 in Wuppertal“ · „Navigiere zum Edeka in Winterberg“ · „Nach Hause“<br>
-      <b>Unterwegs</b> „Wann komme ich an?“ · „Wie weit noch?“ · „Navigation beenden“<br>
+      <b>Unterwegs</b> „Wann sind wir da?“ · „Ankunftszeit“ · „Wie lange noch?“ · „Wie weit noch?“ · „Navigation beenden“<br>
       <b>Suchen</b> „Nächste Tankstelle“ · „Stellplatz“ · „Campingplatz“ · „Entsorgung“ · „Supermarkt“ · „Toilette“ · „Parkplätze“ · „Rastplätze“ · „Günstige Stellplätze“ · „Wikipedia“ · „Meine Plätze“<br>
       <b>Radio</b> „Radio an / aus“ · „Radio lauter / leiser“ · „Radio auf 30 Prozent“ · „Sender 2“ / „Radiosender eins“<br>
       <b>Ansagen</b> „Ansagen lauter / leiser“ · „Ansage auf 80 Prozent“ · „Ansagen aus / an“<br>
@@ -964,6 +972,7 @@ body.navmode #radarInfo{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
     <div id="wxDest" class="wxdest" hidden></div>
     <div id="wxDays" class="wxdays" hidden></div>
     <div id="wxAlerts" class="wxalerts" hidden></div>
+    <div id="iceRoute" class="iceroute" hidden></div>
     <div id="wxRoute" class="wxroute" hidden></div>
     <div id="costRow" class="sunrow" hidden></div>
     <div id="elevBox" class="elevbox" hidden></div>
@@ -1066,6 +1075,7 @@ body.navmode #radarInfo{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
   <div id="manNext" hidden></div>
 </section>
 <div id="navWarn" class="glass" hidden></div>
+<div id="askBox" class="glass" hidden></div>
 <div id="navInfo" class="glass" hidden></div>
 <div id="signCol" hidden>
   <div class="signrow"><div id="limitSign" aria-label="Tempolimit"></div><div id="advSign" hidden title="Richtgeschwindigkeit">130</div><div id="roadShield" hidden aria-label="Straße"></div></div>
@@ -1965,6 +1975,7 @@ function selectRoute(i, isReroute){
   if (autoNow){ autoNow=false; autoStart=false; stopCountdown(); setTimeout(()=>{ if (R && !nav.on) startNav(); }, 50); }
   else if (autoStart){ autoStart=false; startCountdown(); } else if (cd.timer) startCountdown();
   checkRestrictions().then(saveActive);
+  iceForRoute(R);
   fetchLimits(R);
   R.traffic=[]; R.trafficT=0; renderTraffic(); drawTraffic();
   fetchCams(R).then(renderTraffic); refreshTraffic(R); { const r=R; fetchLanes(r).finally(()=>fetchNoPass(r)).finally(()=>fetchSigns(r)); } if (!isReroute){ wxForDest(); sunForRoute(R); tripHintsForRoute(R); elevForRoute(R); costForRoute(R); stagesForRoute(R); }
@@ -2452,11 +2463,33 @@ $('#trafficBox').addEventListener('click',e=>{ const it=e.target.closest('[data-
 // ---------- Was kommt voraus? (Banner + Ansagen während der Fahrt) ----------
 function updateAhead(){
   const cand=[];
-  const w=warnings.find(w=>w.along>R.along-20 && w.along-R.along<1500);
-  if (w) cand.push({d:w.along-R.along, cls:'mid', html:`<div class="sign">${esc(signLabel(w))}</div><div><b>${esc(w.txt)}</b><br><span class="sub">in ${fmtDist(Math.max(0,w.along-R.along))} · ${esc(w.name)}</span></div>`});
-  if (w){ const d=w.along-R.along, wk='w'+w.along.toFixed(0)+w.kind;
-    if (d<1000 && !nav.spoken[wk+'1']){ nav.spoken[wk+'1']=1; say('Achtung, in '+spokenDist(d)+': '+w.txt.replace('Knapp: ','knapp, ')+'.','warn'); }
-    if (d<250 && !nav.spoken[wk+'2']){ nav.spoken[wk+'2']=1; say('Achtung: '+w.kind+'nbeschränkung voraus.','warn'); } }
+  // Höhe/Breite/Länge/Gewicht: rot (passt nicht) früh und deutlich, knapp (orange) normal; Nachbarstraßen nur anzeigen
+  const w=warnings.find(w=>w.along>R.along-20 && w.along-R.along<(w.sev==='stop'?2500:1500));
+  if (w){ const d=Math.max(0,w.along-R.along), onR=w.off<=25, wk='w'+w.along.toFixed(0)+w.kind;
+    if (w.sev==='stop' && onR) cand.push({d: d<600?-2:d, cls:'big sev-stop', html:`<div class="ihead"><div class="sign" style="flex:none">${esc(signLabel(w))}</div><div style="min-width:0;flex:1"><div class="ittl">${esc(w.kind)} – passt nicht!</div><div class="iwhen"><b>in ${fmtDist(d)}</b><span class="imeta"><span>${esc(w.name)}</span><span>dein Fahrzeug ${esc(ownSize(w.kind))}</span></span></div></div></div>`});
+    else cand.push({d, cls:'mid', html:`<div class="sign">${esc(signLabel(w))}</div><div><b>${esc(w.txt)}</b><br><span class="sub">in ${fmtDist(d)} · ${esc(w.name)}${onR?'':' · evtl. Nachbarstraße'}</span></div>`});
+    if (onR){
+      const lim=w.kind==='Gewicht'?nf1.format(w.val)+' Tonnen':nf2.format(w.val).replace(/,00$/,'')+' Meter';
+      if (w.sev==='stop'){
+        if (d<2000 && !nav.spoken[wk+'1']){ nav.spoken[wk+'1']=1;
+          say(`Achtung! In ${spokenDist(d)}: ${w.kind==='Gewicht'?'Gewichtsgrenze':w.kind==='Höhe'?'Durchfahrtshöhe':w.kind+' maximal'} ${lim}. Dein Fahrzeug ${ownSize(w.kind,true)} – hier kommst du nicht durch.`,'warn');
+          obstacleAlt(w); }
+        if (d<400 && !nav.spoken[wk+'2']){ nav.spoken[wk+'2']=1; say(`Achtung, Hindernis! ${w.kind} ${lim} in ${spokenDist(d)}.`,'warn'); }
+      } else {
+        if (d<1000 && !nav.spoken[wk+'1']){ nav.spoken[wk+'1']=1; say('Achtung, in '+spokenDist(d)+': knapp, '+(w.kind==='Höhe'?'Durchfahrtshöhe':w.kind)+' '+lim+'.','warn'); }
+        if (d<250 && !nav.spoken[wk+'2']){ nav.spoken[wk+'2']=1; say('Langsam: knappe '+(w.kind==='Höhe'?'Durchfahrtshöhe':w.kind)+' voraus.','warn'); }
+      }
+    }
+  }
+  // Glättegefahr voraus
+  if (R.ice && R.ice.length){
+    const z=R.ice.find(z=>z.to>R.along && z.from-R.along<3000);
+    if (z){ const d=Math.max(0,z.from-R.along), inside=z.from<=R.along, len=Math.max(1000,z.to-Math.max(R.along,z.from)), zk='ice'+Math.round(z.from);
+      cand.push({d: inside?-1:d, cls:'big sev-tight', html:`<div class="ihead"><div class="tri">❄</div><div style="min-width:0;flex:1"><div class="ittl">Glättegefahr</div><div class="iwhen"><b>${inside?'noch '+fmtDist(len):'in '+fmtDist(d)}</b><span class="imeta"><span>${esc(z.why)}</span><span>${z.t}°</span></span></div></div></div>`});
+      if (!nav.spoken[zk]){ nav.spoken[zk]=1; say(`Achtung, ${inside?'hier':'in '+spokenDist(d)} besteht Glättegefahr durch ${z.why}, auf etwa ${spokenDist(len)}. Bitte vorsichtig fahren.`,'warn'); }
+    }
+  }
+  try{ jamCheck(); }catch(_){}
   updateCam();
   if (R.traffic){
     const t=R.traffic.find(t=>t.along+(t.len||0)>R.along && t.along-R.along<5000);
@@ -2465,8 +2498,7 @@ function updateAhead(){
       const inside=d<=0, left=Math.max(0,t.along+(t.len||0)-R.along);
       const when = inside ? (t.len>100 ? 'noch '+fmtDist(left) : 'jetzt') : 'in '+fmtDist(d);
       const prog = inside && t.len>100 ? Math.round(100*(1-left/t.len)) : (!inside && d<2000 ? Math.round(100*(1-d/2000)) : null);
-      cand.push({d: d<450 ? -1 : Math.max(0,d), cls:'big sev-'+(t.sev||'tight'), html:`<div class="ihead"><div class="tri">!</div><div style="min-width:0"><div class="ittl">${esc(t.title)}</div><div class="iwhen">${when}</div></div>`+
-        `<div class="imeta">${t.road?`<span>${esc(t.road)}</span>`:''}${t.len>100?`<span>${fmtDist(t.len)} lang</span>`:''}${t.delay>60?`<span>+${fmtTime(t.delay)}</span>`:''}</div></div>`+
+      cand.push({d: d<450 ? -1 : Math.max(0,d), cls:'big sev-'+(t.sev||'tight'), html:`<div class="ihead"><div class="tri">!</div><div style="min-width:0;flex:1"><div class="ittl">${esc(t.title)}</div><div class="iwhen"><b>${when}</b><span class="imeta">${t.road?`<span>${esc(t.road)}</span>`:''}${t.len>100?`<span>${fmtDist(t.len)} lang</span>`:''}${t.delay>60?`<span>+${fmtTime(t.delay)}</span>`:''}</span></div></div></div>`+
         (t.text && !t.title.toLowerCase().includes(t.text.toLowerCase())?`<div class="itext">${esc(t.text)}</div>`:'')+
         (prog!=null?`<div class="bar"><i style="width:${Math.max(3,prog)}%"></i></div>`:'')});
       { const tk='t'+t.id;   // jede Meldung im Infofeld wird auch angesagt (auch orange: Fahrstreifen gesperrt, Baustelle …)
@@ -2480,6 +2512,121 @@ function updateAhead(){
   const nw=$('#navWarn');
   if (cand.length && $('#navInfo').hidden){ cand.sort((a,b)=>a.d-b.d); nw.innerHTML=cand[0].html; nw.className='glass '+(cand[0].cls||''); nw.hidden=false; }
   else nw.hidden=true;
+}
+
+function ownSize(kind, spoken){
+  const m=v=>spoken?nf2.format(v).replace(/,00$/,'')+' Meter':nf2.format(v)+' m';
+  if (kind==='Höhe') return (spoken?'ist ':'')+m(S.height)+(spoken?' hoch':' hoch');
+  if (kind==='Breite') return (spoken?'ist ':'')+m(S.width)+' breit';
+  if (kind==='Länge') return (spoken?'ist ':'')+m(S.length)+' lang';
+  if (kind==='Gewicht') return (spoken?'wiegt ':'')+nf1.format(S.weight)+(spoken?' Tonnen':' t');
+  return '';
+}
+
+// ---------- Rückfrage während der Fahrt (Umfahrung übernehmen?) ----------
+const ASK={open:false, yes:null, no:null, timer:0};
+function askShow(title, text, yesLabel, onYes, onNo, sayText){
+  askClose(false);
+  const b=$('#askBox'); b.innerHTML=`<div class="ak-t">${esc(title)}</div><div class="ak-x">${esc(text)}</div><div class="ak-b"><button class="btn-go" data-ak="y">${esc(yesLabel)}</button><button class="btn2" data-ak="n">Nein</button></div><div class="ak-bar"><i></i></div>`;
+  b.hidden=false; ASK.open=true; ASK.yes=onYes; ASK.no=onNo;
+  ASK.timer=setTimeout(()=>askAnswer(false,true),30000);
+  if (sayText){ say(sayText,'info');
+    // nach der Frage selbst zuhören, damit „ja“ / „nein“ ohne Antippen geht
+    let n=0; const iv=setInterval(()=>{ n++; let busy=false; try{ busy=window.AndroidBridge&&AndroidBridge.isSpeaking&&AndroidBridge.isSpeaking(); }catch(_){}
+      if (!ASK.open || n>50){ clearInterval(iv); return; }
+      if (n>3 && !busy){ clearInterval(iv); try{ if (!VC.on) $('#btnMic').click(); }catch(_){} } }, 300); }
+}
+function askClose(){ clearTimeout(ASK.timer); ASK.open=false; ASK.yes=ASK.no=null; $('#askBox').hidden=true; try{ drawRoute(); }catch(_){} }
+function askAnswer(yes, timeout){ const f=yes?ASK.yes:ASK.no; askClose(); try{ f && f(timeout); }catch(e){} }
+$('#askBox').addEventListener('click',e=>{ const b=e.target.closest('[data-ak]'); if (b) askAnswer(b.dataset.ak==='y'); });
+function askPreview(r){ try{ map.getSource('route-alt').setData({type:'Feature',geometry:{type:'LineString',coordinates:r.coords}}); }catch(_){} }
+
+// Route ab hier, mit zusätzlich gesperrten Flächen
+function boxAt(c,half){ const dy=half/111320, dx=half/(111320*Math.cos(c[1]*Math.PI/180)); return [[c[0]-dx,c[1]-dy],[c[0]+dx,c[1]-dy],[c[0]+dx,c[1]+dy],[c[0]-dx,c[1]+dy],[c[0]-dx,c[1]-dy]]; }
+async function altAround(polys){
+  if (!pos || !dest || GPX) return null;
+  const {costing,opts}=costingFor();
+  const loc0={lat:+pos.lat.toFixed(6), lon:+pos.lon.toFixed(6), type:'break'}; if (pos.heading!=null){ loc0.heading=Math.round(pos.heading); loc0.heading_tolerance=45; }
+  const body={locations:[loc0, ...vias.map(v=>({lat:+v.lat.toFixed(6), lon:+v.lon.toFixed(6), type:'break'})), {lat:+dest.lat.toFixed(6), lon:+dest.lon.toFixed(6), type:'break'}],
+    costing, costing_options:opts, directions_options:{language:'de-DE', units:S.miles?'miles':'kilometers'}, exclude_polygons:nav.excl.concat(polys)};
+  try{ const r=await vFetch('/route?json='+encodeURIComponent(JSON.stringify(body))); const j=await r.json(); if (!r.ok||j.error||!j.trip) return null; return buildRoute(j.trip); }catch(e){ return null; }
+}
+function takeAlt(alt, polys, msg){
+  if (!nav.on || !alt) return;
+  nav.excl=nav.excl.concat(polys).slice(-40);
+  routes=[alt]; selectRoute(0,true); say(msg||'Neue Route übernommen.');
+}
+const remainNow=()=>R ? R.time*Math.max(0,R.total-R.along)/R.total : 0;
+
+// 4) Stau voraus: Umfahrung rechnen und anbieten
+const JAM={busy:false, last:0, done:new Set()};
+async function jamCheck(){
+  if (!nav.on || !R || !R.traffic || GPX || ASK.open || JAM.busy || nav.rerouting) return;
+  if (Date.now()-JAM.last<90000) return;
+  const t=R.traffic.find(t=>!JAM.done.has(t.id) && t.along-R.along>1200 && t.along-R.along<40000 &&
+    (t.delay>=300 || (t.sev==='stop' && /gesperrt|sperrung/i.test(t.title||''))));
+  if (!t) return;
+  JAM.done.add(t.id); JAM.busy=true; JAM.last=Date.now();
+  try{
+    const r0=R, polys=[], end=t.along+Math.max(300,t.len||0);
+    for (let a=t.along; a<=end && polys.length<18; a+=300){ if (a>=r0.total-200) break; polys.push(boxAt(pointAt(a),60)); }
+    if (!polys.length) return;
+    const alt=await altAround(polys); if (!alt || R!==r0 || !nav.on) return;
+    const delay = t.delay>=300 ? t.delay : 1800;
+    const save = remainNow()+delay-alt.time;
+    if (save<300) return;
+    const mins=Math.round(save/60), dm=Math.round(delay/60);
+    const what = t.delay>=300 ? `${t.title||'Stau'}${t.road?' auf der '+t.road:''}: etwa ${dm} Minuten Verzögerung.` : `${t.title||'Sperrung'}${t.road?' auf der '+t.road:''}.`;
+    askPreview(alt);
+    askShow('Umfahrung möglich', `${what} Die Umfahrung spart etwa ${mins} Minuten (${fmtDist(alt.total)}).`, 'Umfahren',
+      ()=>takeAlt(alt, polys, 'Umfahrung übernommen.'), (to)=>{ if (!to) say('Okay, wir bleiben auf der Route.'); },
+      `${what} Eine Umfahrung spart etwa ${mins} Minuten. Umfahren? Sag ja oder nein.`);
+  } finally { JAM.busy=false; }
+}
+// 1) Hindernis, durch das das Fahrzeug nicht passt: Umfahrung anbieten
+async function obstacleAlt(w){
+  if (!nav.on || GPX || ASK.open || w.altTried) return; w.altTried=true;
+  const r0=R, polys=[boxAt(w.ll,45)];
+  const alt=await altAround(polys); if (!alt || R!==r0 || !nav.on) return;
+  const extra=Math.round((alt.time-remainNow())/60);
+  askPreview(alt);
+  askShow(`${w.kind} – passt nicht`, `Umfahrung um die Stelle (${w.kind} ${signLabel(w)}) gefunden${extra>0?', etwa '+extra+' Minuten länger':''}.`, 'Umfahren',
+    ()=>takeAlt(alt, polys, 'Umfahrung übernommen.'), null,
+    `Ich habe eine Umfahrung gefunden${extra>0?', etwa '+extra+' Minuten länger':''}. Umfahren? Sag ja oder nein.`);
+}
+
+// 2) Glättegefahr entlang der Route (Open-Meteo, Zeitpunkt der Durchfahrt)
+async function iceForRoute(route){
+  route.ice=[]; renderIce(route);
+  if (!route || S.profile==='foot') return;
+  const startA=(nav.on && route.along)?route.along:0, rest=route.total-startA; if (rest<3000) return;
+  const n=Math.min(25, Math.max(2, Math.round(rest/12000))), step=rest/n, sm=[];
+  for (let k=0;k<n;k++){ const a=startA+(k+0.5)*step; sm.push({a, ll:pointAt(a), ms:Date.now()+route.time*1000*((a-startA)/route.total)}); }
+  try{
+    const u=`https://api.open-meteo.com/v1/forecast?latitude=${sm.map(p=>p.ll[1].toFixed(3)).join(',')}&longitude=${sm.map(p=>p.ll[0].toFixed(3)).join(',')}&hourly=temperature_2m,precipitation,snowfall,weather_code&past_days=1&forecast_days=2&timezone=GMT`;
+    let d=await (await fetch(u)).json(); if (route!==R && !routes.includes(route)) return; if (!Array.isArray(d)) d=[d];
+    const flags=sm.map((p,k)=>{
+      const h=d[k]&&d[k].hourly; if (!h) return null; const i=hourIdx(h.time,p.ms);
+      const t=h.temperature_2m[i], c=h.weather_code[i], pr=h.precipitation[i]||0, sn=h.snowfall[i]||0;
+      let wet=0; for (let j=Math.max(0,i-3); j<=i; j++) wet+=h.precipitation[j]||0;
+      let why='';
+      if ([56,57,66,67].includes(c)) why='Eisregen';
+      else if ((sn>0 || [71,73,75,77,85,86].includes(c)) && t<=2) why='Schnee';
+      else if (t<=1 && (pr>0 || wet>=0.2)) why='überfrierende Nässe';
+      else if (t<=0 && [45,48].includes(c)) why='Reif / gefrierender Nebel';
+      return why ? {why, t:Math.round(t)} : null;
+    });
+    const out=[]; flags.forEach((f,k)=>{ if (!f) return; const a0=sm[k].a-step/2, a1=sm[k].a+step/2, last=out[out.length-1];
+      if (last && Math.abs(last.to-a0)<1) { last.to=a1; last.t=Math.min(last.t,f.t); if (f.why==='Eisregen') last.why=f.why; }
+      else out.push({from:Math.max(startA,a0), to:Math.min(route.total,a1), why:f.why, t:f.t}); });
+    route.ice=out; renderIce(route);
+  }catch(e){}
+}
+function renderIce(route){
+  const box=$('#iceRoute'); if (!box) return;
+  if (!route || route!==R || !route.ice || !route.ice.length){ box.hidden=true; return; }
+  box.innerHTML='<b>❄ Glättegefahr unterwegs</b>'+route.ice.map(z=>`<div>km ${Math.round(z.from/1000)}–${Math.round(z.to/1000)}: ${esc(z.why)}, ${z.t}°</div>`).join('')+'<div class="fine">Open-Meteo, zur geschätzten Durchfahrtszeit. Ohne Gewähr – Straßenzustand vor Ort beachten.</div>';
+  box.hidden=false;
 }
 
 // ---------- Route merken (für Funklöcher und Neustart) ----------
@@ -4234,6 +4381,7 @@ function startNav(){
   if (pos) navStep();
 }
 function stopNav(arrived){
+  try{ askClose(); }catch(_){}
   nav.on=false; if (nav.wake){ nav.wake.release().catch(()=>{}); nav.wake=null; }
   ['#navTop','#navBottom','#navWarn','#navInfo','#speedo','#signCol','#btnRecenter','#poiPanel','#limToast','#rtPanel'].forEach(s=>$(s).hidden=true); LT.shown=undefined; LT.cand=undefined;
   $('#speedo').classList.remove('over'); JV.seg=null; drawManArrow(null); $('#lanes').hidden=true;
@@ -5031,7 +5179,7 @@ function micState(st){ const b=$('#btnMic'); b.classList.toggle('on',st==='liste
 window.naviVoiceState=st=>{ micState(st); if (st==='listen'){ $('#micPop').textContent='Ich höre …'; $('#micPop').hidden=false; } if (st==='think') $('#micPop').textContent='…'; };
 function micPop(t,ms){ VC.last=t; const m=$('#micPop'); m.textContent=t; m.hidden=false; clearTimeout(VC.t); VC.t=setTimeout(()=>m.hidden=true, ms||3500); }
 function micStart(){
-  if (!(window.AndroidBridge && AndroidBridge.listen)){ toast('Sprachbefehle gibt es nur in der App'); return; }
+  if (!(window.AndroidBridge && AndroidBridge.listen)){ if (!$('#btnMic').hidden) toast('Sprachbefehle gibt es nur in der App'); return; }
   VC.on=true; try{ if (RADIO.audio && !RADIO.audio.paused){ VC.radioWas=true; RADIO.audio.muted=true; } }catch(_){}
   micPop('Mikrofon wird gestartet …',8000); AndroidBridge.listen();
 }
@@ -5087,6 +5235,7 @@ async function voiceCmd(alts){
   return r;
 }
 async function voiceCmd0(alts){
+  if (ASK.open && alts.some(a=>/^\s*(ok|okay|o\.k\.)\b/i.test(a||''))){ micPop('„'+alts[0]+'“',2000); askAnswer(true); VC.last='Umfahrung übernommen'; return; }
   const list=alts.map(vcNorm).filter(Boolean);
   micPop('„'+alts[0]+'“',2500);
   // erste Variante nehmen, zu der ein Befehl passt
@@ -5109,6 +5258,8 @@ async function vcGo(q,guess){
     if (nav.on) stopNav(); autoNow=true; autoStart=false; setDest({name:nm, lat:f.geometry.coordinates[1], lon:f.geometry.coordinates[0]}); tell('Route nach '+nm+' wird berechnet.'); }catch(e){ tell('Da ist etwas schiefgegangen.'); micPop('Fehler beim Ziel setzen: '+(e.message||e),7000); }
 }
 async function vcRun(t,dry,noDest){
+  if (ASK.open){ if (/^(ja|jawohl|jo|ok|okay|gerne|übernehmen|umfahren|mach das|machen|ja bitte)\b/.test(t)){ if (dry) return true; askAnswer(true); return true; }
+    if (/^(nein|nee|ne|nö|nicht|bleiben|abbrechen|lass)\b/.test(t)){ if (dry) return true; askAnswer(false); return true; } }
   const tell=x=>{ say(x,null); micPop(x,5000); };
   if (/nach hause|heimfahren|heimweg|heim fahren|zuhause fahren/.test(t)){ if (dry) return true; if (dry) return true; if (goHome(true)) tell('Ich führe dich nach Hause.'); return true; }
   // Karte zoomen
@@ -5131,9 +5282,10 @@ async function vcRun(t,dry,noDest){
     const isCat=vcIsCat(d) && !/\bnach /.test(t);   // „nach Essen“ = Stadt, „zum Essen“ = Kategorie
     if (!isCat){ if (dry) return true; await vcGo(d,false); return true; }
   }
-  if (/wann .*an|ankunft|ankommen|wie lange noch|wie weit|wie viele kilometer/.test(t)){
+  if (/wann .*\b(an|da)\b|ankunft|ankommen|wie lange (noch|dauert|brauch|fahr)|wie weit|wie viele kilometer|kilometer noch|wie viel(e)? (noch|zeit)|bald da|sind wir da|restzeit|restfahrzeit|fahrzeit|entfernung|verbleibend|noch zu fahren/.test(t)){
     if (dry) return true; if (!R){ tell('Es ist keine Route aktiv.'); return true; } const rest=Math.max(0,R.total-(R.along||0)), tl=R.time*(rest/R.total);
-    tell(`Noch ${fmtDist(rest).replace(" km"," Kilometer")}, Ankunft etwa um ${hm(Date.now()+tl*1000)} Uhr.`); return true; }
+    const mi=Math.round(tl/60), dur = mi<60 ? mi+' Minuten' : Math.floor(mi/60)+(Math.floor(mi/60)===1?' Stunde':' Stunden')+(mi%60?' '+(mi%60)+' Minuten':'');
+    tell(`Noch ${fmtDist(rest).replace(" km"," Kilometer")} und etwa ${dur}, Ankunft um ${hm(Date.now()+tl*1000)} Uhr.`); return true; }
   if (/navigation (beenden|stoppen|aus)|route (beenden|löschen)|ziel löschen/.test(t)){ if (dry) return true; if (nav.on) stopNav(); clearRoute(); tell('Navigation beendet.'); return true; }
   if (/radio/.test(t)){
     if (/\b(aus|stopp|stop|pause|beenden|ausschalten|ausmachen|abschalten)\b/.test(t)){ if (dry) return true; try{ if (RADIO.audio) RADIO.audio.pause(); radioRender(); }catch(_){} micPop('Radio aus'); return true; }
@@ -5336,7 +5488,7 @@ function wxAlertsSpeak(){
 }
 $('#wxAlerts').addEventListener('click',e=>{ const a=e.target.closest('.wxalert'); if (a) a.classList.toggle('open'); });
 // unterwegs alle 30 Minuten neu (Wetter und Warnungen für die restliche Strecke)
-setInterval(()=>{ if (nav.on && R && S.weather){ wxForRoute(R); wxAlertsForRoute(R); } }, 30*60000);
+setInterval(()=>{ if (nav.on && R && S.weather){ wxForRoute(R); wxAlertsForRoute(R); } if (nav.on && R) iceForRoute(R); }, 30*60000);
 
 // ---------- Regenradar (RainViewer, letzte 2 Stunden als Film) ----------
 const RADAR={frames:[], host:'', i:0, timer:null, t:0, added:0};
@@ -5586,6 +5738,14 @@ if (NOKEYS){
 }
 // Reise Navi: beim ersten Start nach dem eigenen Fahrzeug fragen
 if (EDITION==='freunde' && !S.vehSetDone) setTimeout(()=>{ $('#vehFirst').hidden=false; openSettings(); }, 1200);
+// Quellenangabe der Karte beim Fahren über die untere Navi-Leiste setzen (sonst verdeckt sie Ankunft/Dauer/Distanz)
+{ const attrPos = () => {
+    const a = document.querySelector('.maplibregl-ctrl-bottom-right'), nb = document.getElementById('navBottom'); if (!a) return;
+    if (document.body.classList.contains('navmode') && nb && nb.getBoundingClientRect().height) a.style.bottom = Math.max(0, Math.round(innerHeight - nb.getBoundingClientRect().top + 6)) + 'px';
+    else a.style.bottom = '';
+  };
+  new MutationObserver(() => { attrPos(); setTimeout(attrPos, 350); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  addEventListener('resize', attrPos); }
 })();
 </script>
 </body>
