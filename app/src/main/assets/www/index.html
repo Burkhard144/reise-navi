@@ -667,6 +667,16 @@ body.navmode #btnMic{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 440p
 #vcDlg .vcLog .e.bad{background:rgba(220,40,40,.12)}
 #vcDlg .vcLog .a{font-size:12px;opacity:.75}
 #micPop{cursor:pointer}
+#vcMap{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:34;width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 60px);overflow:auto;padding:14px;border-radius:22px;display:flex;flex-direction:column;gap:10px}
+#vcMap .vmL{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
+#vcMap input,#vcMap select{height:46px;border-radius:12px;border:1px solid var(--rim);padding:0 12px;font-size:16px;background:rgba(255,255,255,.85);color:inherit}
+#vcMap .vmRow,#vcDlg .vcBtns{display:flex;gap:8px}#vcMap .vmRow button,#vcDlg .vcBtns button{flex:1;height:46px}
+#vcMap .vmHits{display:flex;flex-direction:column;gap:6px}#vcMap .vmHits button{text-align:left;padding:8px 10px;border-radius:12px;border:1px solid var(--rim);background:rgba(255,255,255,.7);font-size:14px}
+#vcMap .vmHits button[aria-pressed="true"]{border-color:#2490EC;background:rgba(77,176,250,.2)}
+#vcDlg .vcLog .e{position:relative}
+#vcDlg .vcLog .e .z{position:absolute;right:8px;top:6px;border:1px solid var(--rim);background:rgba(255,255,255,.75);border-radius:10px;padding:3px 9px;font-size:13px;font-weight:700;color:#1F7FDB}
+#vcDlg .vcLog .e.mine{background:rgba(36,144,236,.16);padding-right:44px}
+#vcDlg .vcLog .e .del{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:20px;color:#c0392b;padding:4px 8px}
 #noteDlg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:32;width:min(400px,calc(100vw - 24px));padding:14px;border-radius:22px;display:flex;flex-direction:column;gap:10px}
 .ndh{display:flex;align-items:center;gap:8px}.ndh b{flex:1;font-size:17px}
 .nstars{display:flex;gap:6px}.nstars button{font-size:34px;line-height:1;color:#c9ced4;background:none}.nstars button.on{color:#f5b400}
@@ -922,9 +932,21 @@ body.navmode #radarInfo{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
 <div id="radarInfo" class="glass" hidden></div>
 <button id="btnMic" class="glass" aria-label="Sprachbefehl"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
 <div id="micPop" class="glass" hidden></div>
+<section id="vcMap" class="glass" hidden aria-label="Eigener Sprachbefehl">
+  <div class="ndh"><b id="vmTitle">Eigener Sprachbefehl</b><button id="vmX" class="iconbtn" aria-label="Schließen">✕</button></div>
+  <label class="vmL">Wenn ich sage<input id="vmSay" type="text" autocomplete="off" placeholder="z. B. ab nach Hause"></label>
+  <label class="vmL" id="vmActL">dann<select id="vmAct"></select></label>
+  <label class="vmL" id="vmValL" hidden><span id="vmValT">Wert</span><input id="vmVal" type="number" min="0" max="100" inputmode="numeric"></label>
+  <div id="vmPlaceL" hidden><label class="vmL">Ziel (Adresse oder Ort)<input id="vmPlace" type="text" autocomplete="off" placeholder="z. B. Burgunderstraße 41 Wuppertal"></label>
+    <div class="vmRow"><button class="btn2" id="vmFind">Suchen</button><button class="btn2" id="vmHere" hidden>Aktuelles Ziel</button></div><div id="vmHits" class="vmHits"></div></div>
+  <div id="vmMsg" class="fine"></div>
+  <div class="vmRow"><button class="btn-go" id="vmSave">Speichern</button><button class="btn2" id="vmCancel">Abbrechen</button></div>
+</section>
 <section id="vcDlg" class="glass" hidden aria-label="Sprachbefehle">
   <div class="ndh"><b>Sprachbefehle</b><button id="vcX" class="iconbtn" aria-label="Schließen">✕</button></div>
   <div class="vcScroll">
+    <div class="vcH">Meine Befehle, Ziel-Wörter &amp; Sperrstellen</div><div id="vcMine" class="vcLog"></div>
+    <div class="vcBtns"><button class="btn2" id="vcAdd">+ Eigener Befehl</button><button class="btn2" id="vcAddPlace">+ Ziel-Wort</button></div>
     <div class="vcH">Zuletzt gehört</div><div id="vcLog" class="vcLog"></div>
     <div class="vcH">So geht's – Beispiele</div>
     <div class="vcEx">
@@ -935,6 +957,7 @@ body.navmode #radarInfo{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
       <b>Ansagen</b> „Ansagen lauter / leiser“ · „Ansage auf 80 Prozent“ · „Ansagen aus / an“<br>
       <b>Karte &amp; Fenster</b> „Übersicht“ · „In der Nähe“ · „Karte vergrößern / rauszoomen“ · „Einstellungen“ · „Suchfenster öffnen“ · „Menü“ · „Favoriten“ · „Fenster schließen“<br>
       <b>Sonstiges</b> „Wetter“ (öffnet auch das Wetterfenster) · „Regenradar an / aus“ · „Parkposition merken“ · „Zum Wohnmobil“<br>
+      <b>Sperrstellen</b> „Hier zu eng“ · „Brücke zu niedrig“ · „Straße gesperrt“ – merkt sich die Stelle und fährt künftig daran vorbei<br>
       <b>Tipp</b> Ein Ziel immer mit „nach“ oder „zum“ sagen – ein Ortsname allein geht nur bei echten Städten und Orten.
     </div>
   </div>
@@ -1156,6 +1179,8 @@ body.navmode #radarInfo{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
     </div></details>
     <details class="grp" name="set"><summary>Route</summary><div class="gb">
     <label class="toggle"><span>Schmale Straßen meiden<small>Nebenstraßen und Single-Track-Roads stark abwerten</small></span><input id="setNarrow" type="checkbox"></label>
+    <label class="toggle"><span>Frühere Ansagen<small>Wohnmobil/LKW: auf schnellen Straßen schon bei ca. 2 km, 1 km und 400 m</small></span><input id="setEarlyAnn" type="checkbox"></label>
+    <label class="toggle"><span>Tempolimit nach Gewicht<small>über 3,5 t: gesetzliche Grenzen des Landes (z. B. DE Landstraße 80, Autobahn 100)</small></span><input id="setHeavyLim" type="checkbox"></label>
     <label class="toggle"><span>Fähren meiden</span><input id="setFerry" type="checkbox"></label>
     <label class="toggle"><span>Maut meiden</span><input id="setToll" type="checkbox"></label>
     </div></details>
@@ -1307,6 +1332,7 @@ const DEF = { name:'Mein Wohnmobil', height:3.10, width:2.30, length:8.0, weight
 const S = Object.assign({}, DEF, LS.get('navSettings', {}));
 delete S.vHost;   // Version 1.1.6 hatte ein Eingabefeld dafür
 if (!S.camsV2){ S.camsDE=true; S.camsV2=1; }
+if (S.earlyAnn===undefined) S.earlyAnn=true; if (S.heavyLim===undefined) S.heavyLim=true; if (!Array.isArray(S.myBlocks)) S.myBlocks=[];
 // Fahrzeuge: das aktive Fahrzeug wird in S.height usw. gespiegelt
 const VKEYS=['name','height','width','length','weight','axle','vmax','fuel'];
 if (!S.carFuel) S.carFuel='e5';
@@ -1603,7 +1629,7 @@ function onPos(p){
   pos = {lon:ll[0], lat:ll[1], acc:c.accuracy, heading:hd, speed:c.speed||0, t:p.timestamp};
   if (!nav.on){ meMarker.setLngLat(ll).addTo(map); if (hd!=null) meMarker.setRotation(hd); } else meMarker.addTo(map);
   if (firstFix){ firstFix=false; if(!dest){ const far=hav([map.getCenter().lng,map.getCenter().lat],ll)>30000; if (far) map.jumpTo({center:ll, zoom:14}); else map.easeTo({center:ll, zoom:Math.max(map.getZoom(),14), duration:600}); } setTimeout(()=>refreshWeather(true),500); }
-  if (!countryT || Date.now()-countryT>600000) updateCountry();
+  if (!countryT || Date.now()-countryT>(nav.on?90000:600000)) updateCountry();
   if (nav.on) navStep();
 }
 
@@ -1886,7 +1912,7 @@ async function planRoute(isReroute){
   const locs=[loc0, ...vias.map(v=>({lat:+v.lat.toFixed(6), lon:+v.lon.toFixed(6), type:'break'})), {lat:+dest.lat.toFixed(6), lon:+dest.lon.toFixed(6), type:'break'}];
   const body={ locations:locs, costing, costing_options:opts, directions_options:{language:'de-DE', units:S.miles?'miles':'kilometers'} };
   if (!vias.length && !isReroute) body.alternates=2;
-  if (isReroute && nav.excl.length) body.exclude_polygons=nav.excl;
+  { const ex=(isReroute?nav.excl:[]).concat(myBlockPolys([from.lon,from.lat],[dest.lon,dest.lat])); if (ex.length) body.exclude_polygons=ex; }
   const my=++routeReq;
   if (!isReroute){ $('#sheet').hidden=false; $('#poiPanel').hidden=true; $('#destName').textContent=dest.name; $('#routeMeta').textContent='Route wird berechnet …'; $('#btnStart').disabled=true; $('#warnBox').innerHTML=''; $('#altRow').hidden=true; }
   try{
@@ -1983,9 +2009,23 @@ function selectRoute(i, isReroute){
   if (nav.on && isReroute) navStep();
 }
 $('#altRow').addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if (b) selectRoute(+b.dataset.k); });
+// Während der Navigation nur noch die Strecke vor dem Fahrzeug zeigen – dahinter wieder normale Karte
+function routeCoordsNow(){
+  if (!R) return null;
+  if (!nav.on || !(R.along>0) || !R.cum) return R.coords;
+  let k=Math.max(0,R.seg||0); while (k<R.cum.length && R.cum[k]<=R.along) k++;
+  if (k>=R.coords.length) return [pointAt(R.along), R.coords[R.coords.length-1]];
+  return [pointAt(R.along), ...R.coords.slice(k)];
+}
+let trimT=0, trimA=-1;
+function trimRoute(){
+  if (!nav.on || !R) return; const now=Date.now();
+  if (Math.abs(R.along-trimA)<4 || now-trimT<700) return; trimT=now; trimA=R.along;
+  const src=map.getSource&&map.getSource('route'); if (src) src.setData({type:'Feature',geometry:{type:'LineString',coordinates:routeCoordsNow()}});
+}
 function drawRoute(){
   const src=map.getSource&&map.getSource('route'); if(!src) return;
-  src.setData(R?{type:'Feature',geometry:{type:'LineString',coordinates:R.coords}}:EMPTY);
+  trimA=-1; src.setData(R?{type:'Feature',geometry:{type:'LineString',coordinates:routeCoordsNow()}}:EMPTY);
   const alt=map.getSource('route-alt');
   alt.setData({type:'FeatureCollection',features:(nav.on?[]:routes).map((r,k)=>k===sel?null:{type:'Feature',properties:{idx:k},geometry:{type:'LineString',coordinates:r.coords}}).filter(Boolean)});
   drawRouteSigns();
@@ -2079,7 +2119,7 @@ function fitRoute(){
 async function traceLeg(shape, mode){
   const {costing,opts}=costingFor();
   const body={encoded_polyline:shape, shape_match:mode, costing, costing_options:opts, units:'kilometers',
-    filters:{attributes:['edge.speed_limit','edge.names','edge.begin_shape_index','edge.end_shape_index','shape'],action:'include'}};
+    filters:{attributes:['edge.speed_limit','edge.road_class','edge.names','edge.begin_shape_index','edge.end_shape_index','shape'],action:'include'}};
   const r=await vFetch('/trace_attributes',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)});
   const j=await r.json();
   if (!r.ok || j.error || !j.edges) throw new Error(j.error||('Fehler '+r.status));
@@ -2096,19 +2136,31 @@ async function fetchLimits(route){
       let j; try{ j=await traceLeg(leg.shape,'edge_walk'); }catch(e){ j=await traceLeg(leg.shape,'map_snap'); }
       const sh=j.shape?decode6(j.shape):decode6(leg.shape);
       const cum=[0]; for(let i=1;i<sh.length;i++) cum.push(cum[i-1]+hav(sh[i-1],sh[i]));
-      j.edges.forEach(e=>{ const v=e.speed_limit; if (v>0 && e.begin_shape_index!=null && cum[e.end_shape_index]!=null)
-        out.push({a0:base+cum[e.begin_shape_index], a1:base+cum[e.end_shape_index], v});
+      j.edges.forEach(e=>{ const v=e.speed_limit; if ((v>0 || e.road_class==='motorway') && e.begin_shape_index!=null && cum[e.end_shape_index]!=null)
+        out.push({a0:base+cum[e.begin_shape_index], a1:base+cum[e.end_shape_index], v0:v>0?v:0, rc:e.road_class||''});
         if (e.begin_shape_index!=null && cum[e.end_shape_index]!=null){
           const names=e.names||[], ref=names.find(n=>/^(A|M)\s?\d/i.test(n)) || names.find(n=>/^(B|N)\s?\d/i.test(n)) || names.find(n=>REF_RE.test(n)) || null;
           refs.push({a0:base+cum[e.begin_shape_index], a1:base+cum[e.end_shape_index], ref: ref?ref.replace(/\s+/,' ').toUpperCase():null}); } });
       base = route.legEnd[k];
     }
   }catch(e){ route.limits=[]; return; }
-  route.limits=out;
+  route.limRaw=out; applyHeavyLimits(route);
   // genaue Abschnitte je Straßennummer (Wechsel genau dort, wo die Straße wechselt; Auf-/Abfahrten ohne Nummer = kein Schild)
   if (refs.length){ const m=[]; refs.forEach(r=>{ const l=m[m.length-1]; if (l && l.ref===r.ref && r.a0-l.a1<30) l.a1=r.a1; else m.push(Object.assign({},r)); });
     route.refs=m.filter(x=>x.ref); }
   if (route===R) drawRouteSigns();
+}
+// Gesetzliche Höchstgeschwindigkeit für Wohnmobile über 3,5 t (bis 7,5 t): mw = Autobahn, rural = sonst außerorts
+const HEAVY_LIM={DE:{mw:100,rural:80},AT:{mw:80,rural:70},CH:{mw:80,rural:80},FR:{mw:110,rural:80},IT:{mw:100,rural:80},NL:{mw:80,rural:80},DK:{mw:80,rural:70},LU:{mw:90,rural:75},PL:{mw:80,rural:70},CZ:{mw:80,rural:80}};
+const heavyOn=()=>S.profile==='truck' && S.weight>3.5 && S.heavyLim!==false;
+function applyHeavyLimits(route){
+  if (!route || !route.limRaw) return;
+  const cap = heavyOn() ? HEAVY_LIM[country||'DE'] : null;
+  route.limits = route.limRaw.map(l=>{
+    let v=l.v0;
+    if (cap){ const c = l.rc==='motorway' ? cap.mw : cap.rural; if (!(v>0) || v>=150 || v>c) v = (v>0 && v<=50) ? v : c; }
+    return v>0 ? {a0:l.a0, a1:l.a1, v, capped: v!==l.v0} : null; }).filter(Boolean);
+  if (route===R){ try{ drawRouteSigns(); }catch(_){} }
 }
 function limitAt(along){
   const L=R&&R.limits; if (!L||!L.length) return null;
@@ -2179,7 +2231,7 @@ function updateLimit(kmh){
   overCount = over ? overCount+1 : 0;
   $('#speedo').classList.toggle('over', overCount>=2);
   const key='lim'+(l?Math.round(l.a0):'own')+'_'+lim;
-  if (overCount===2 && !nav.spoken[key]){ nav.spoken[key]=1; say((isOwn?'Dein Höchsttempo ':'Tempolimit ')+signVal(lim)+(S.miles?' Meilen.':'.'),'over'); }
+  if (overCount===2 && !nav.spoken[key]){ nav.spoken[key]=1; say((isOwn?'Dein Höchsttempo ':(l&&l.capped?'Für dein Wohnmobil gilt ':'Tempolimit '))+signVal(lim)+(S.miles?' Meilen.':'.'),'over'); }
 }
 // Schilder entlang der Route aus OpenStreetMap
 const HAZ={curve:'curve',curves:'curve',dangerous_curve:'curve',falling_rocks:'rocks',rockfall:'rocks',animal_crossing:'deer',deer:'deer',children:'children',school_zone:'children',slippery:'slippery',side_winds:'wind',crosswind:'wind',road_works:'works'};
@@ -2288,7 +2340,7 @@ async function updateCountry(){
   if (!pos) return; countryT=Date.now();
   try{ const r=await fetch(`${SRV.photon}/reverse?lon=${pos.lon}&lat=${pos.lat}&limit=1`); const j=await r.json();
     const cc=j.features&&j.features[0]&&j.features[0].properties.countrycode;
-    if (cc){ const changed=cc.toUpperCase()!==country; country=cc.toUpperCase(); if (changed){ drawCams(); if (R) renderTraffic(); } } }catch(e){}
+    if (cc){ const old=country, changed=cc.toUpperCase()!==country; country=cc.toUpperCase(); if (changed){ drawCams(); if (R){ renderTraffic(); applyHeavyLimits(R); } if (old && nav.on) borderInfo(country); } } }catch(e){}
 }
 // Länder, in denen Blitzerwarner während der Fahrt verboten sind
 const CAM_BANNED = ['DE','FR','CH'];
@@ -2469,15 +2521,15 @@ function updateAhead(){
     if (w.sev==='stop' && onR) cand.push({d: d<600?-2:d, cls:'big sev-stop', html:`<div class="ihead"><div class="sign" style="flex:none">${esc(signLabel(w))}</div><div style="min-width:0;flex:1"><div class="ittl">${esc(w.kind)} – passt nicht!</div><div class="iwhen"><b>in ${fmtDist(d)}</b><span class="imeta"><span>${esc(w.name)}</span><span>dein Fahrzeug ${esc(ownSize(w.kind))}</span></span></div></div></div>`});
     else cand.push({d, cls:'mid', html:`<div class="sign">${esc(signLabel(w))}</div><div><b>${esc(w.txt)}</b><br><span class="sub">in ${fmtDist(d)} · ${esc(w.name)}${onR?'':' · evtl. Nachbarstraße'}</span></div>`});
     if (onR){
-      const lim=w.kind==='Gewicht'?nf1.format(w.val)+' Tonnen':nf2.format(w.val).replace(/,00$/,'')+' Meter';
+      const lim=w.val==null?'':(w.kind==='Gewicht'?nf1.format(w.val)+' Tonnen':nf2.format(w.val).replace(/,00$/,'')+' Meter');
       if (w.sev==='stop'){
         if (d<2000 && !nav.spoken[wk+'1']){ nav.spoken[wk+'1']=1;
-          say(`Achtung! In ${spokenDist(d)}: ${w.kind==='Gewicht'?'Gewichtsgrenze':w.kind==='Höhe'?'Durchfahrtshöhe':w.kind+' maximal'} ${lim}. Dein Fahrzeug ${ownSize(w.kind,true)} – hier kommst du nicht durch.`,'warn');
+          say(`Achtung! In ${spokenDist(d)}: ${w.kind==='Gewicht'?'Gewichtsgrenze':w.kind==='Höhe'?'Durchfahrtshöhe':w.kind==='Engstelle'?'Engstelle, Straße nur':w.kind+' maximal'} ${lim}${w.kind==='Engstelle'?' breit':''}. Dein Fahrzeug ${ownSize(w.kind,true)} – hier kommst du nicht durch.`,'warn');
           obstacleAlt(w); }
         if (d<400 && !nav.spoken[wk+'2']){ nav.spoken[wk+'2']=1; say(`Achtung, Hindernis! ${w.kind} ${lim} in ${spokenDist(d)}.`,'warn'); }
       } else {
-        if (d<1000 && !nav.spoken[wk+'1']){ nav.spoken[wk+'1']=1; say('Achtung, in '+spokenDist(d)+': knapp, '+(w.kind==='Höhe'?'Durchfahrtshöhe':w.kind)+' '+lim+'.','warn'); }
-        if (d<250 && !nav.spoken[wk+'2']){ nav.spoken[wk+'2']=1; say('Langsam: knappe '+(w.kind==='Höhe'?'Durchfahrtshöhe':w.kind)+' voraus.','warn'); }
+        if (d<1000 && !nav.spoken[wk+'1']){ nav.spoken[wk+'1']=1; say(w.kind==='Engstelle' ? 'Achtung, in '+spokenDist(d)+': enge Straße'+(lim?', etwa '+lim:'')+'.' : 'Achtung, in '+spokenDist(d)+': knapp, '+(w.kind==='Höhe'?'Durchfahrtshöhe':w.kind)+' '+lim+'.','warn'); }
+        if (d<250 && !nav.spoken[wk+'2']){ nav.spoken[wk+'2']=1; say(w.kind==='Engstelle'?'Langsam: Engstelle voraus.':'Langsam: knappe '+(w.kind==='Höhe'?'Durchfahrtshöhe':w.kind)+' voraus.','warn'); }
       }
     }
   }
@@ -2490,6 +2542,7 @@ function updateAhead(){
     }
   }
   try{ jamCheck(); }catch(_){}
+  try{ destParkCheck(); }catch(_){}
   updateCam();
   if (R.traffic){
     const t=R.traffic.find(t=>t.along+(t.len||0)>R.along && t.along-R.along<5000);
@@ -2517,7 +2570,7 @@ function updateAhead(){
 function ownSize(kind, spoken){
   const m=v=>spoken?nf2.format(v).replace(/,00$/,'')+' Meter':nf2.format(v)+' m';
   if (kind==='Höhe') return (spoken?'ist ':'')+m(S.height)+(spoken?' hoch':' hoch');
-  if (kind==='Breite') return (spoken?'ist ':'')+m(S.width)+' breit';
+  if (kind==='Breite' || kind==='Engstelle') return (spoken?'ist ':'')+m(S.width)+' breit';
   if (kind==='Länge') return (spoken?'ist ':'')+m(S.length)+' lang';
   if (kind==='Gewicht') return (spoken?'wiegt ':'')+nf1.format(S.weight)+(spoken?' Tonnen':' t');
   return '';
@@ -2542,13 +2595,27 @@ $('#askBox').addEventListener('click',e=>{ const b=e.target.closest('[data-ak]')
 function askPreview(r){ try{ map.getSource('route-alt').setData({type:'Feature',geometry:{type:'LineString',coordinates:r.coords}}); }catch(_){} }
 
 // Route ab hier, mit zusätzlich gesperrten Flächen
+function myBlockPolys(a,b){
+  const B=S.myBlocks||[]; if (!B.length) return [];
+  const pad=0.3, x0=Math.min(a[0],b[0])-pad, x1=Math.max(a[0],b[0])+pad, y0=Math.min(a[1],b[1])-pad, y1=Math.max(a[1],b[1])+pad;
+  return B.filter(k=>k.ll[0]>=x0&&k.ll[0]<=x1&&k.ll[1]>=y0&&k.ll[1]<=y1).slice(-25).map(k=>boxAt(k.ll,35));
+}
+async function addMyBlock(why){
+  const tell=t=>{ say(t,null); micPop(t,5000); };
+  if (!pos){ tell('Ich habe gerade keinen Standort.'); return; }
+  const ll = (nav.on && R) ? pointAt(Math.min(R.total, R.along+50)) : [pos.lon,pos.lat];
+  const B=(S.myBlocks||[]).slice(); B.push({ll:[+ll[0].toFixed(6),+ll[1].toFixed(6)], why, t:Date.now()}); S.myBlocks=B.slice(-200); save(); drawWarnings();
+  if (nav.on && dest){ tell('Gemerkt: '+why+'. Ich suche einen anderen Weg.');
+    const alt=await altAround([boxAt(ll,35)]); if (alt) takeAlt(alt,[boxAt(ll,35)],'Neue Route ohne diese Stelle.'); else tell('Gemerkt. Eine andere Route habe ich nicht gefunden.'); }
+  else tell('Gemerkt: '+why+'. Künftige Routen fahren daran vorbei.');
+}
 function boxAt(c,half){ const dy=half/111320, dx=half/(111320*Math.cos(c[1]*Math.PI/180)); return [[c[0]-dx,c[1]-dy],[c[0]+dx,c[1]-dy],[c[0]+dx,c[1]+dy],[c[0]-dx,c[1]+dy],[c[0]-dx,c[1]-dy]]; }
 async function altAround(polys){
   if (!pos || !dest || GPX) return null;
   const {costing,opts}=costingFor();
   const loc0={lat:+pos.lat.toFixed(6), lon:+pos.lon.toFixed(6), type:'break'}; if (pos.heading!=null){ loc0.heading=Math.round(pos.heading); loc0.heading_tolerance=45; }
   const body={locations:[loc0, ...vias.map(v=>({lat:+v.lat.toFixed(6), lon:+v.lon.toFixed(6), type:'break'})), {lat:+dest.lat.toFixed(6), lon:+dest.lon.toFixed(6), type:'break'}],
-    costing, costing_options:opts, directions_options:{language:'de-DE', units:S.miles?'miles':'kilometers'}, exclude_polygons:nav.excl.concat(polys)};
+    costing, costing_options:opts, directions_options:{language:'de-DE', units:S.miles?'miles':'kilometers'}, exclude_polygons:nav.excl.concat(polys, myBlockPolys([pos.lon,pos.lat],[dest.lon,dest.lat]))};
   try{ const r=await vFetch('/route?json='+encodeURIComponent(JSON.stringify(body))); const j=await r.json(); if (!r.ok||j.error||!j.trip) return null; return buildRoute(j.trip); }catch(e){ return null; }
 }
 function takeAlt(alt, polys, msg){
@@ -2558,6 +2625,35 @@ function takeAlt(alt, polys, msg){
 }
 const remainNow=()=>R ? R.time*Math.max(0,R.total-R.along)/R.total : 0;
 
+// 6) Ziel in enger Straße: Wohnmobil-Parkplatz in Gehweite anbieten
+const DPK={key:''};
+async function destParkCheck(){
+  if (!nav.on || !R || !dest || GPX || S.profile!=='truck' || ASK.open) return;
+  const rest=R.total-R.along; if (rest>3000 || rest<300) return;
+  const k=dest.lat.toFixed(5)+','+dest.lon.toFixed(5); if (DPK.key===k) return; DPK.key=k;
+  if (/parkplatz|stellplatz|camping|wohnmobil/i.test(dest.name||'')) return;
+  try{
+    const a=`${dest.lat},${dest.lon}`;
+    const j=await overpass(`[out:json][timeout:25];way(around:35,${a})["highway"];out tags;`,'quick');
+    const ways=(j.elements||[]).map(e=>e.tags||{});
+    if (!ways.length) return;
+    const tight=ways.every(t=>/^(residential|living_street|service|pedestrian|unclassified|track|footway)$/.test(t.highway) || (parseLen(t.width||'')||9)<5 || t.narrow==='yes');
+    if (!tight) return;
+    const q=`[out:json][timeout:25];(nwr(around:1000,${a})["amenity"="parking"]["motorhome"~"yes|designated"];nwr(around:1000,${a})["amenity"="parking"]["hgv"~"yes|designated"];nwr(around:1000,${a})["tourism"="caravan_site"];nwr(around:1000,${a})["amenity"="parking"]["capacity"];);out tags center;`;
+    const pk=await overpass(q,'quick'); if (!nav.on || DPK.key!==k) return;
+    const c=(pk.elements||[]).map(e=>{ const t=e.tags||{}, ll=e.center?[e.center.lon,e.center.lat]:[e.lon,e.lat]; if (ll[0]==null) return null;
+      const womo=/yes|designated/.test(t.motorhome||'')||t.tourism==='caravan_site', hgv=/yes|designated/.test(t.hgv||''), cap=parseInt(t.capacity||'0',10);
+      if (!womo && !hgv && !(cap>=40 && (t.parking||'surface')==='surface')) return null;
+      return {ll, name:t.name||(womo?'Wohnmobil-Parkplatz':hgv?'LKW-Parkplatz':'großer Parkplatz'), womo, hgv, d:hav(ll,[dest.lon,dest.lat])}; }).filter(Boolean)
+      .sort((x,y)=>(y.womo-x.womo)||(y.hgv-x.hgv)||(x.d-y.d));
+    const best=c[0]; if (!best) return;
+    const walk=Math.round(best.d/50)*50;
+    askShow('Parken am Ziel', `Dein Ziel liegt in einer engen Straße. „${best.name}“ ist ${fmtDist(walk)} vom Ziel entfernt.`, 'Zum Parkplatz',
+      ()=>{ stopNav(); autoNow=true; autoStart=false; setDest({name:best.name, lat:best.ll[1], lon:best.ll[0]}); say('Okay, ich führe dich zum Parkplatz. Von dort sind es etwa '+spokenDist(walk)+' zu Fuß.'); },
+      (to)=>{ if (!to) say('Okay, wir fahren direkt zum Ziel.'); },
+      `Dein Ziel liegt in einer engen Straße. ${best.womo?'Ein Wohnmobil-Parkplatz':'Ein großer Parkplatz'} ist ${spokenDist(walk)} entfernt. Zum Parkplatz statt zum Ziel? Sag ja oder nein.`);
+  }catch(e){}
+}
 // 4) Stau voraus: Umfahrung rechnen und anbieten
 const JAM={busy:false, last:0, done:new Set()};
 async function jamCheck(){
@@ -2739,7 +2835,7 @@ async function checkRestrictions(){
   try{
     for (const ch of chunks.slice(0,5)){
       const poly=polyStr(ch);
-      const j=await overpass(`[out:json][timeout:60];(way(around:18,${poly})->.w;way.w["maxheight"];way.w["maxweight"];way.w["maxweightrating"];way.w["maxweight:hgv"];way.w["maxwidth"];way.w["maxlength"];node(around:18,${poly})["maxheight"];);out tags center;`);
+      const j=await overpass(`[out:json][timeout:60];(way(around:18,${poly})->.w;way.w["maxheight"];way.w["maxweight"];way.w["maxweightrating"];way.w["maxweight:hgv"];way.w["maxwidth"];way.w["maxlength"];way.w["highway"]["width"];way.w["highway"]["est_width"];way.w["highway"]["narrow"="yes"];node(around:18,${poly})["maxheight"];);out tags center;`);
       if (my!==warnReq) return;
       (j.elements||[]).forEach(el=>found.set(el.type+el.id, el));
     }
@@ -2753,21 +2849,28 @@ async function checkRestrictions(){
     if (h!=null){ if (h<vh) checks.push({sev:'stop',kind:'Höhe',val:h,txt:`Durchfahrtshöhe ${nf2.format(h)} m (${feet(h)})`}); else if (h<vh+0.3) checks.push({sev:'tight',kind:'Höhe',val:h,txt:`Knapp: ${nf2.format(h)} m (${feet(h)})`}); }
     const w=parseLen(t.maxwidth);
     if (w!=null){ if (w<S.width) checks.push({sev:'stop',kind:'Breite',val:w,txt:`Breite max. ${nf2.format(w)} m`}); else if (w<S.width+0.3) checks.push({sev:'tight',kind:'Breite',val:w,txt:`Knapp: Breite ${nf2.format(w)} m`}); }
+    // Engstelle: tatsächliche Straßenbreite (width) oder „narrow=yes“ – nur Straßen, keine Brückenbauwerke ohne highway
+    if (t.highway && !/^(footway|path|cycleway|steps|pedestrian|track|bridleway)$/.test(t.highway)){
+      const rw=parseLen(t.width||t.est_width), ow=/^(yes|1|-1)$/.test(t.oneway||'');
+      if (rw!=null && rw>1){ if (rw<S.width+0.5) checks.push({sev:'stop',kind:'Engstelle',val:rw,txt:`Engstelle: Straße nur ${nf1.format(rw)} m breit`});
+        else if (rw<(ow?3.2:4.2)) checks.push({sev:'tight',kind:'Engstelle',val:rw,txt:`Enge Straße (${nf1.format(rw)} m)${ow?'':' – Gegenverkehr kaum möglich'}`}); }
+      else if (t.narrow==='yes') checks.push({sev:'tight',kind:'Engstelle',val:null,txt:'Enge Durchfahrt'});
+    }
     const l=parseLen(t.maxlength);
     if (l!=null && l<S.length) checks.push({sev:'stop',kind:'Länge',val:l,txt:`Länge max. ${nf1.format(l)} m`});
     const wt=parseWeight(t['maxweight:hgv']||t.maxweight||t.maxweightrating||t['maxweightrating:hgv']);
     if (wt!=null && wt<S.weight) checks.push({sev:'stop',kind:'Gewicht',val:wt,txt:`Gewicht max. ${nf1.format(wt)} t`});
     if (!checks.length) continue;
     const sn=snapTo(ll[1],ll[0],true);
-    checks.forEach(c=>out.push(Object.assign(c,{ll, along:sn.along, off:sn.d, name:t.name||t.ref||(t.bridge?'Brücke':'Straße')})));
+    checks.forEach(c=>{ if (c.kind==='Engstelle' && sn.d>12) return; out.push(Object.assign(c,{ll, along:sn.along, off:sn.d, name:t.name||t.ref||(t.bridge?'Brücke':'Straße')})); });
   }
   out.sort((a,b)=>a.along-b.along);
   warnings=out; drawWarnings(); renderWarnings(limited?'limited':null);
 }
-function signLabel(w){ return w.kind==='Gewicht' ? nf1.format(w.val)+' t' : nf1.format(w.val)+' m'; }
+function signLabel(w){ if (w.val==null) return 'eng'; return w.kind==='Gewicht' ? nf1.format(w.val)+' t' : nf1.format(w.val)+' m'; }
 function drawWarnings(){
   const src=map.getSource&&map.getSource('warn'); if(!src) return;
-  src.setData({type:'FeatureCollection',features:warnings.map(w=>({type:'Feature',properties:{sev:w.sev,label:w.kind+' '+signLabel(w)},geometry:{type:'Point',coordinates:w.ll}}))});
+  src.setData({type:'FeatureCollection',features:warnings.map(w=>({type:'Feature',properties:{sev:w.sev,label:w.kind+' '+signLabel(w)},geometry:{type:'Point',coordinates:w.ll}})).concat((S.myBlocks||[]).map(k=>({type:'Feature',properties:{sev:'stop',label:'Meine Sperre: '+k.why},geometry:{type:'Point',coordinates:k.ll}})))});
 }
 function renderWarnings(state, why){
   const box=$('#warnBox');
@@ -3682,7 +3785,7 @@ function navStep(){
     if (!navigator.onLine){ const ni=$('#navInfo'); ni.textContent='Abseits der Route – offline, keine Neuberechnung'; ni.hidden=false; }
     else { nav.rerouting=true; say('Route wird neu berechnet.'); planRoute(true); return; }
   }
-  if (sn.d<=th.off*1.5){ R.seg=sn.i; R.along=Math.max(R.along-30, sn.along); }
+  if (sn.d<=th.off*1.5){ R.seg=sn.i; R.along=Math.max(R.along-30, sn.along); try{ trimRoute(); }catch(_){} }
   // Zwischenstopps erreicht?
   R.viaRefs.forEach((v,k)=>{ if (R.legEnd[k]!=null && R.along>R.legEnd[k]-30 && vias.includes(v)){ vias.splice(vias.indexOf(v),1); drawVias(); saveActive(); } });
   updateLimit(kmh); try{ signsVoice(); }catch(_){}
@@ -3695,9 +3798,13 @@ function navStep(){
   const m=R.man[mi>0?mi:R.man.length-1];
   const dm=Math.max(0,R.cum[m.begin_shape_index]-R.along);
   updateBanner(m, mi, dm);
-  const sp0=pos.speed||0, pre=Math.max(th.pre, sp0*9), alertD=Math.max(th.alert, sp0*25);
+  const early = S.earlyAnn!==false && S.profile==='truck';
+  const sp0=pos.speed||0, pre=early?Math.max(th.pre*1.5, sp0*14):Math.max(th.pre, sp0*9), alertD=early?Math.max(th.alert*1.6, sp0*36):Math.max(th.alert, sp0*25);
   const dmE=dm - sp0*1.5;   // GPS- und Sprachverzögerung ausgleichen
   const key=mi+':'+m.begin_shape_index;
+  // zusätzliche frühe Ansage auf schnellen Straßen (ab ca. 60 km/h), etwa 2 km vorher
+  if (early && sp0>16.5){ const farD=Math.min(2600, Math.max(1500, sp0*65));
+    if (dmE<=farD && dmE>alertD*1.4 && !nav.spoken[key+'f']){ nav.spoken[key+'f']=1; say('In '+spokenDist(dm)+': '+(m.verbal_transition_alert_instruction||m.verbal_pre_transition_instruction||m.instruction)); } }
   if (dmE<=pre && !nav.spoken[key+'p']){ nav.spoken[key+'p']=1; nav.spoken[key+'a']=1; const lh=laneHintFor(mi); say((m.verbal_pre_transition_instruction||m.instruction)+(lh?' '+lh+'.':'')); }
   else if (dmE<=alertD && dmE>pre*1.6 && !nav.spoken[key+'a']){ nav.spoken[key+'a']=1; const lh=laneHintFor(mi); say('In '+spokenDist(dm)+': '+(m.verbal_transition_alert_instruction||m.verbal_pre_transition_instruction||m.instruction)+(lh?' '+lh+'.':'')); }
   // Restzeit
@@ -4383,6 +4490,7 @@ function startNav(){
 function stopNav(arrived){
   try{ askClose(); }catch(_){}
   nav.on=false; if (nav.wake){ nav.wake.release().catch(()=>{}); nav.wake=null; }
+  try{ drawRoute(); }catch(_){}
   ['#navTop','#navBottom','#navWarn','#navInfo','#speedo','#signCol','#btnRecenter','#poiPanel','#limToast','#rtPanel'].forEach(s=>$(s).hidden=true); LT.shown=undefined; LT.cand=undefined;
   $('#speedo').classList.remove('over'); JV.seg=null; drawManArrow(null); $('#lanes').hidden=true;
   $('#fabs').hidden=false; $('#tripCard').hidden=true; document.body.classList.remove('navmode'); RADIO.open=false; $('#radioBig').hidden=true; radioLayout(); hideCam(); $('#wxPop').hidden=true;
@@ -4423,7 +4531,7 @@ window.addEventListener('online',()=>{ if (nav.on && !$('#navInfo').hidden){ nav
 
 // ---------- Einstellungen ----------
 const F={setCons:'cons',setName:'name',setHeight:'height',setWidth:'width',setLength:'length',setWeight:'weight',setAxle:'axle',setVmax:'vmax',setFuel:'fuel'};
-const T={setRadioBtn:'radioBtn',setAppFloat:'appFloat',setTones:'tones',setNorthUp:'northUp',setWeather:'weather',setCamsDE:'camsDE',setNarrow:'narrow',setFerry:'ferry',setToll:'toll',setMiles:'miles',setVoice:'voice',setDark:'dark',setAutoDark:'autoDark'};
+const T={setRadioBtn:'radioBtn',setAppFloat:'appFloat',setTones:'tones',setNorthUp:'northUp',setWeather:'weather',setCamsDE:'camsDE',setNarrow:'narrow',setFerry:'ferry',setToll:'toll',setMiles:'miles',setVoice:'voice',setDark:'dark',setAutoDark:'autoDark',setEarlyAnn:'earlyAnn',setHeavyLim:'heavyLim'};
 let editVeh=null, editList=null;
 function formToVeh(){
   const v=editList.find(x=>x.id===editVeh); if(!v) return;
@@ -5224,8 +5332,80 @@ function vcDest(t){
   return m ? m[1].replace(/^(dem|der|den|die|das) /,'').trim() : null;
 }
 function vcLogAdd(alts,res,bad){ const L=LS.get('vcLog',[])||[]; L.unshift({h:alts.slice(0,3),r:res||'',b:!!bad,t:Date.now()}); LS.set('vcLog',L.slice(0,20)); }
-function vcLogDraw(){ const L=LS.get('vcLog',[])||[]; $('#vcLog').innerHTML = L.length ? L.map(e=>`<div class="e${e.b?' bad':''}"><div>„${esc(e.h[0]||'')}“</div>${e.h.length>1?`<div class="a">auch gehört: ${e.h.slice(1).map(x=>'„'+esc(x)+'“').join(', ')}</div>`:''}<div class="a">→ ${esc(e.r)}</div></div>`).join('') : '<div class="a">Noch nichts – tippe aufs Mikrofon und sprich.</div>'; }
-function vcHelp(){ vcLogDraw(); $('#vcDlg').hidden=false; }
+function vcLogDraw(){ const L=LS.get('vcLog',[])||[]; $('#vcLog').innerHTML = L.length ? L.map(e=>`<div class="e${e.b?' bad':''}"><button class="z" data-z="${esc(e.h[0]||'')}">Zuordnen</button><div style="padding-right:84px">„${esc(e.h[0]||'')}“</div>${e.h.length>1?`<div class="a">auch gehört: ${e.h.slice(1).map(x=>'„'+esc(x)+'“').join(', ')}</div>`:''}<div class="a">→ ${esc(e.r)}</div></div>`).join('') : '<div class="a">Noch nichts – tippe aufs Mikrofon und sprich.</div>'; }
+function vcHelp(){ vcLogDraw(); vcMineDraw(); $('#vcDlg').hidden=false; }
+// ---------- Eigene Sprachbefehle und Ziel-Wörter ----------
+// Aktion = ein eingebauter Befehl in Normalform; „#“ wird durch die eingegebene Zahl ersetzt
+const VC_ACTS=[
+  ['Navigation',[['nach hause','Nach Hause fahren'],['@dest','Zu einem Ziel fahren (Adresse/Ort)'],['navigation beenden','Navigation beenden'],['ankunftszeit','Ankunftszeit / Restzeit sagen'],['übersicht','Übersicht (in der Nähe / an der Route)'],['parkposition merken','Parkposition merken'],['zum wohnmobil','Zurück zum Wohnmobil']]],
+  ['Radio',[['radio an','Radio an'],['radio aus','Radio aus'],['radio lauter','Radio lauter'],['radio leiser','Radio leiser'],['radio auf # prozent','Radio-Lautstärke auf … %'],['radio sender #','Radiosender Nr. …']]],
+  ['Ansagen',[['ansagen lauter','Ansagen lauter'],['ansagen leiser','Ansagen leiser'],['ansage auf # prozent','Ansage-Lautstärke auf … %'],['ansagen aus','Ansagen aus'],['ansagen an','Ansagen an']]],
+  ['Suchen in der Nähe / an der Route',[['tanken','Tankstellen'],['hvo','Tankstellen mit HVO100'],['gas','LPG / Gas'],['stellplatz','Stellplätze'],['günstig','Günstige Stellplätze'],['camping','Campingplätze'],['parkplatz','WoMo-Parkplätze'],['entsorgung','Entsorgung'],['wasser','Wasser'],['einkaufen','Einkaufen'],['essen','Essen'],['toilette','Toiletten'],['rastplatz','Rastplätze'],['sehenswert','Sehenswertes'],['wikipedia','Wikipedia'],['meine plätze','Meine Plätze']]],
+  ['Karte & Fenster',[['karte vergrößern','Karte vergrößern'],['karte verkleinern','Karte verkleinern'],['einstellungen','Einstellungen öffnen'],['suchfenster öffnen','Suchfenster öffnen'],['menü','Menü öffnen'],['favoriten','Favoriten öffnen'],['fenster schließen','Fenster schließen']]],
+  ['Wetter',[['wetter','Wetter sagen / zeigen'],['regenradar an','Regenradar an'],['regenradar aus','Regenradar aus']]]
+];
+const vcActLabel=k=>{ for (const [,l] of VC_ACTS) for (const [a,t] of l) if (a===k) return t; return k; };
+function vcMineDraw(){
+  const U=S.vcUser||[], P=S.vcPlaces||[];
+  $('#vcMine').innerHTML = (U.length||P.length||(S.myBlocks||[]).length) ? [
+    ...U.map((u,i)=>`<div class="e mine"><div>„${esc(u.p)}“</div><div class="a">→ ${esc(u.a==='@dest'?'Ziel: '+(u.name||''):vcActLabel(u.a).replace('…',u.v!=null?u.v:'…'))}</div><button class="del" data-du="${i}" aria-label="Löschen">✕</button></div>`),
+    ...P.map((x,i)=>`<div class="e mine"><div>Ziel-Wort „${esc(x.n)}“</div><div class="a">→ ${esc(x.name)} · sag „nach ${esc(x.n)}“</div><button class="del" data-dp="${i}" aria-label="Löschen">✕</button></div>`),
+    ...(S.myBlocks||[]).map((k,i)=>`<div class="e mine"><div>Sperrstelle: ${esc(k.why)}</div><div class="a">${new Date(k.t).toLocaleDateString('de-DE')} · ${k.ll[1].toFixed(4)}, ${k.ll[0].toFixed(4)} · wird umfahren</div><button class="del" data-db="${i}" aria-label="Löschen">✕</button></div>`)].join('')
+    : '<div class="a">Noch keine. Tippe bei einem Eintrag unten auf „Zuordnen“ oder lege oben einen an.</div>';
+}
+let VM={mode:'cmd', hit:null};
+function vmOpen(mode, sayTxt){
+  VM={mode, hit:null};
+  $('#vmTitle').textContent = mode==='place' ? 'Ziel-Wort anlegen' : 'Eigener Sprachbefehl';
+  $('#vmSay').value = vcNorm(sayTxt||''); $('#vmSay').placeholder = mode==='place' ? 'z. B. Oma, Werkstatt, Lieblingsplatz' : 'z. B. ab nach Hause';
+  $('#vmAct').innerHTML = VC_ACTS.map(([g,l])=>`<optgroup label="${esc(g)}">${l.map(([a,t])=>`<option value="${esc(a)}">${esc(t)}</option>`).join('')}</optgroup>`).join('');
+  $('#vmActL').hidden = mode==='place'; $('#vmVal').value=''; $('#vmPlace').value=''; $('#vmHits').innerHTML=''; $('#vmMsg').textContent='';
+  $('#vmHere').hidden = !dest; vmSync(); $('#vcMap').hidden=false;
+}
+function vmSync(){
+  const a = VM.mode==='place' ? '@dest' : $('#vmAct').value;
+  $('#vmValL').hidden = !a.includes('#'); $('#vmValT').textContent = /sender/.test(a) ? 'Sender-Nummer' : 'Prozent (0–100)';
+  $('#vmPlaceL').hidden = a!=='@dest';
+}
+$('#vmAct').addEventListener('change',vmSync);
+$('#vmX').addEventListener('click',()=>$('#vcMap').hidden=true);
+$('#vmCancel').addEventListener('click',()=>$('#vcMap').hidden=true);
+$('#vmHere').addEventListener('click',()=>{ if (!dest) return; VM.hit={name:dest.name||'Ziel', lat:dest.lat, lon:dest.lon}; $('#vmHits').innerHTML=`<button aria-pressed="true">${esc(VM.hit.name)}</button>`; });
+$('#vmFind').addEventListener('click',async()=>{
+  const q=$('#vmPlace').value.trim(); if (!q) return; $('#vmHits').innerHTML='<div class="fine">Suche …</div>';
+  try{ const c=pos?[pos.lat,pos.lon]:[map.getCenter().lat,map.getCenter().lng]; const f=await geoFind(q,c,5);
+    VM.list=f.map(x=>{ const P=x.properties||{}; return {name:[P.name||[P.street,P.housenumber].filter(Boolean).join(' '),P.postcode&&P.city?P.postcode+' '+P.city:P.city].filter(Boolean).join(', ')||q, lat:x.geometry.coordinates[1], lon:x.geometry.coordinates[0]}; });
+    $('#vmHits').innerHTML = VM.list.length ? VM.list.map((h,i)=>`<button data-h="${i}">${esc(h.name)}</button>`).join('') : '<div class="fine">Nichts gefunden.</div>';
+  }catch(e){ $('#vmHits').innerHTML='<div class="fine">Suche geht gerade nicht.</div>'; }
+});
+$('#vmHits').addEventListener('click',e=>{ const b=e.target.closest('[data-h]'); if (!b) return; VM.hit=VM.list[+b.dataset.h]; $('#vmHits').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', x===b)); });
+$('#vmSave').addEventListener('click',()=>{
+  const p=vcNorm($('#vmSay').value), msg=t=>$('#vmMsg').textContent=t;
+  if (!p) return msg('Bitte eintragen, was du sagen willst.');
+  const a = VM.mode==='place' ? '@dest' : $('#vmAct').value;
+  let v=null; if (a.includes('#')){ v=parseInt($('#vmVal').value,10); if (!(v>=0)) return msg('Bitte eine Zahl eintragen.'); }
+  if (a==='@dest' && !VM.hit) return msg('Bitte ein Ziel suchen und antippen.');
+  if (VM.mode==='place'){ const P=(S.vcPlaces||[]).filter(x=>x.n!==p); P.push({n:p, name:VM.hit.name, lat:VM.hit.lat, lon:VM.hit.lon}); S.vcPlaces=P; }
+  else { const U=(S.vcUser||[]).filter(x=>x.p!==p); U.push(a==='@dest'?{p,a,name:VM.hit.name,lat:VM.hit.lat,lon:VM.hit.lon}:{p,a,v}); S.vcUser=U; }
+  save(); $('#vcMap').hidden=true; vcMineDraw(); toast('Gespeichert: „'+p+'“',2000);
+});
+$('#vcAdd').addEventListener('click',()=>vmOpen('cmd',''));
+$('#vcAddPlace').addEventListener('click',()=>vmOpen('place',''));
+$('#vcDlg').addEventListener('click',e=>{
+  const z=e.target.closest('[data-z]'); if (z){ vmOpen('cmd', z.dataset.z); return; }
+  const du=e.target.closest('[data-du]'); if (du){ const U=(S.vcUser||[]).slice(); U.splice(+du.dataset.du,1); S.vcUser=U; save(); vcMineDraw(); return; }
+  const db=e.target.closest('[data-db]'); if (db){ const B=(S.myBlocks||[]).slice(); B.splice(+db.dataset.db,1); S.myBlocks=B; save(); vcMineDraw(); drawWarnings(); return; }
+  const dp=e.target.closest('[data-dp]'); if (dp){ const P=(S.vcPlaces||[]).slice(); P.splice(+dp.dataset.dp,1); S.vcPlaces=P; save(); vcMineDraw(); }
+});
+// passt ein eigener Befehl? erst genau, dann „enthält“ (bei mindestens 2 Wörtern)
+function vcUserMatch(list){
+  const U=S.vcUser||[]; if (!U.length) return null;
+  for (const t of list){ const u=U.find(u=>u.p===t); if (u) return u; }
+  for (const t of list){ const u=U.find(u=>u.p.includes(' ') && (' '+t+' ').includes(' '+u.p+' ')); if (u) return u; }
+  return null;
+}
+function vcPlaceFor(q){ const P=S.vcPlaces||[]; q=vcNorm(q).replace(/^(dem|der|den|die|das|zu|zur|zum|nach)\s+/,''); return P.find(x=>x.n===q) || null; }
+function vcGoPlace(x){ const tell=t=>{ say(t,null); micPop(t,5000); }; if (nav.on) stopNav(); autoNow=true; autoStart=false; setDest({name:x.name, lat:x.lat, lon:x.lon}); tell('Route nach '+x.name+' wird berechnet.'); }
 $('#vcX').addEventListener('click',()=>$('#vcDlg').hidden=true);
 $('#micPop').addEventListener('click',()=>{ $('#micPop').hidden=true; vcHelp(); });
 async function voiceCmd(alts){
@@ -5238,6 +5418,9 @@ async function voiceCmd0(alts){
   if (ASK.open && alts.some(a=>/^\s*(ok|okay|o\.k\.)\b/i.test(a||''))){ micPop('„'+alts[0]+'“',2000); askAnswer(true); VC.last='Umfahrung übernommen'; return; }
   const list=alts.map(vcNorm).filter(Boolean);
   micPop('„'+alts[0]+'“',2500);
+  // eigene Befehle und Ziel-Wörter gehen vor
+  { const u=vcUserMatch(list); if (u){ if (u.a==='@dest') vcGoPlace(u); else await vcRun(u.a.replace('#',u.v!=null?u.v:''),false,true); return; } }
+  for (const t of list){ const pl=vcPlaceFor(t); if (pl){ vcGoPlace(pl); return; } const d=vcDest(t); if (d){ const pd=vcPlaceFor(d); if (pd){ vcGoPlace(pd); return; } } }
   // erste Variante nehmen, zu der ein Befehl passt
   for (const t of list){ if (await vcRun(t,true,true)){ await vcRun(t,false,true); return; } }   // erst Befehle (alle Varianten)
   for (const t of list){ if (await vcRun(t,true,false)){ await vcRun(t,false,false); return; } }  // dann Ziele
@@ -5258,6 +5441,8 @@ async function vcGo(q,guess){
     if (nav.on) stopNav(); autoNow=true; autoStart=false; setDest({name:nm, lat:f.geometry.coordinates[1], lon:f.geometry.coordinates[0]}); tell('Route nach '+nm+' wird berechnet.'); }catch(e){ tell('Da ist etwas schiefgegangen.'); micPop('Fehler beim Ziel setzen: '+(e.message||e),7000); }
 }
 async function vcRun(t,dry,noDest){
+  { const m=t.match(/\b(zu eng|zu schmal|zu niedrig|zu tief|nicht passierbar|kein durchkommen|gesperrt|nicht befahrbar)\b|brücke (zu )?niedrig|sperrstelle|hier nicht (lang|durch)|merk dir (die|diese) stelle|stelle sperren/);
+    if (m && !/navigation|ziel/.test(t)){ if (dry) return true; const why=/niedrig|tief|brücke/.test(t)?'zu niedrig':/eng|schmal/.test(t)?'zu eng':'nicht befahrbar'; await addMyBlock(why); return true; } }
   if (ASK.open){ if (/^(ja|jawohl|jo|ok|okay|gerne|übernehmen|umfahren|mach das|machen|ja bitte)\b/.test(t)){ if (dry) return true; askAnswer(true); return true; }
     if (/^(nein|nee|ne|nö|nicht|bleiben|abbrechen|lass)\b/.test(t)){ if (dry) return true; askAnswer(false); return true; } }
   const tell=x=>{ say(x,null); micPop(x,5000); };
@@ -5333,6 +5518,19 @@ const TOLL={
   GB:'<b>Großbritannien:</b> Dartford Crossing online bezahlen (Dart Charge); London: ULEZ und Congestion Charge.'
 };
 const CNAME={DE:'Deutschland',AT:'Österreich',CH:'Schweiz',FR:'Frankreich',IT:'Italien',NL:'Niederlande',BE:'Belgien',LU:'Luxemburg',DK:'Dänemark',PL:'Polen',CZ:'Tschechien',SK:'Slowakei',SI:'Slowenien',HR:'Kroatien',HU:'Ungarn',ES:'Spanien',PT:'Portugal',GB:'Großbritannien',IE:'Irland',SE:'Schweden',NO:'Norwegen',RO:'Rumänien',BG:'Bulgarien',GR:'Griechenland',LI:'Liechtenstein'};
+// Beim Grenzübertritt kurz die wichtigsten Regeln ansagen
+const BORDER_TOLL_HEAVY={AT:'Über 3,5 Tonnen brauchst du die GO-Box für die Maut.',CH:'Über 3,5 Tonnen gilt die pauschale Schwerverkehrsabgabe statt der Vignette.',
+  SI:'Über 3,5 Tonnen gilt die streckenabhängige Maut mit DarsGo-Gerät.',CZ:'Über 3,5 Tonnen gilt die streckenabhängige Maut statt der Vignette.',SK:'Über 3,5 Tonnen gilt die streckenabhängige Maut statt der Vignette.',
+  HU:'Über 3,5 Tonnen gilt die streckenabhängige HU-GO-Maut.',PL:'Über 3,5 Tonnen gilt die e-TOLL-Maut.',FR:'Maut an den Mautstellen, über 3,5 Tonnen bist du Klasse 3.',IT:'Maut an den Mautstellen.',
+  DK:'Storebælt und Øresund kosten Maut.'};
+const BORDER_TOLL_LIGHT={AT:'Für die Autobahn brauchst du die Vignette.',CH:'Für die Autobahn brauchst du die Vignette.',CZ:'Für die Autobahn brauchst du die E-Vignette.',SK:'Für die Autobahn brauchst du die E-Vignette.',SI:'Für die Autobahn brauchst du die E-Vignette.',HU:'Für die Autobahn brauchst du die E-Vignette.',FR:'Maut an den Mautstellen.',IT:'Maut an den Mautstellen.'};
+function borderInfo(cc){
+  const nm=CNAME[cc]||cc, heavy=heavyOn(), lim=HEAVY_LIM[cc];
+  const parts=['Willkommen in '+nm+'.'];
+  if (heavy && lim) parts.push(`Für dein Wohnmobil über 3,5 Tonnen: außerorts ${lim.rural}, Autobahn ${lim.mw}.`);
+  const tl=(heavy?BORDER_TOLL_HEAVY:BORDER_TOLL_LIGHT)[cc]; if (tl) parts.push(tl);
+  const txt=parts.join(' '); say(txt,'info'); toast(txt,10000);
+}
 async function tripHintsForRoute(route){
   const box=$('#tripHints'); box.hidden=true; if (!route || S.profile==='foot' || S.profile==='bike') return;
   const hints=[];
@@ -5675,7 +5873,7 @@ function renderLegal(){
    <li>${APPNAME} ist ein privates Projekt und wird unentgeltlich und ohne kommerzielle Absicht bereitgestellt.</li></ul>`:''}
   <h4>Datenschutz</h4><ul>
    <li>${APPNAME} hat keinen eigenen Server, kein Benutzerkonto, keine Werbung, kein Tracking und keine Cookies. Der Herausgeber erhält keine Daten von dir.</li>
-   <li>Gespeichert wird nur auf deinem Gerät: Fahrzeuge, Einstellungen, eigene Zugangsschlüssel, Favoriten, Verlauf, Zuhause, eigene Notizen und Sterne zu Plätzen sowie Radiosender. Du löschst alles, indem du ${IS_APP?'die App-Daten löschst oder die App deinstallierst':'die Website-Daten im Browser löschst'}.</li>
+   <li>Gespeichert wird nur auf deinem Gerät: Fahrzeuge, Einstellungen, eigene Zugangsschlüssel, Favoriten, Verlauf, Zuhause, eigene Notizen und Sterne zu Plätzen, selbst angelernte Sprachbefehle, eigene Sperrstellen sowie Radiosender. Du löschst alles, indem du ${IS_APP?'die App-Daten löschst oder die App deinstallierst':'die Website-Daten im Browser löschst'}.</li>
    <li>Dein Standort wird auf dem Gerät verwendet. An einen Dienst geht nur, was für die jeweilige Funktion nötig ist, z. B. Start und Ziel einer Route, die Umgebung für eine Suche oder der ungefähre Ort fürs Wetter.</li>
    <li>Für die Funktionen ruft dein Gerät die folgenden Dienste direkt auf. Dabei sehen diese technisch deine IP-Adresse und die jeweilige Anfrage:</li></ul>
   <ul>
