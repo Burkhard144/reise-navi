@@ -2,9 +2,9 @@
   "name": "Reise Navi",
   "short_name": "Reise Navi",
   "description": "Navigation für Wohnmobil, PKW, Fahrrad und zu Fuß auf OpenStreetMap-Basis",
-  "id": "/",
-  "start_url": "/",
-  "scope": "/",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "display_override": [
     "standalone"

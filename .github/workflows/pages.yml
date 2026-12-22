@@ -1,0 +1,57 @@
+name: Web-Version veröffentlichen (iPhone und Browser)
+
+# Baut die Web-Version und veröffentlicht sie auf GitHub Pages: https://burkhard144.github.io/reise-navi/
+# Einmalig nötig: Einstellungen (Settings) → Pages → Quelle (Source): GitHub Actions
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore: [ "server.json" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Bibliotheken holen (Kartenprogramm und Schrift)
+        run: npm install --no-audit --no-fund
+
+      - name: Web-Version bauen
+        run: node tools/build-web.mjs
+
+      - name: Prüfen – nichts von fremden Servern nachladen, keine unerwünschten Dienste
+        run: |
+          if grep -Eq "unpkg\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|nominatim\.openstreetmap|tile\.openstreetmap\.org" web-dist/index.html; then echo "Fehler"; exit 1; fi
+          echo "In Ordnung"
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web-dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Auf GitHub Pages veröffentlichen
+        id: deployment
+        uses: actions/deploy-pages@v4

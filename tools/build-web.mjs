@@ -1,6 +1,6 @@
 // Baut Reise Navi als Web-App (für iPhone und jeden Browser) in den Ordner web-dist.
 // Gleicher Code wie die Android-App (app/src/main/assets/www), Kartenprogramm und Schrift eingebaut.
-// Aufruf: npm install && node tools/build-web.mjs   (Vercel/Cloudflare machen das automatisch)
+// Aufruf: npm install && node tools/build-web.mjs   (bei GitHub erledigt das der Ablauf .github/workflows/pages.yml)
 import { cpSync, rmSync, mkdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';

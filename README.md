@@ -6,7 +6,8 @@ Im Wohnmobil-Modus berücksichtigt die Route Höhe, Breite, Länge und Gewicht d
 ## Herunterladen
 - **Android:** neueste APK unter [Releases](https://github.com/Burkhard144/reise-navi/releases/latest) herunterladen und installieren
   (beim ersten Mal „Unbekannte Apps installieren“ erlauben). Neue Versionen werden einfach darüber installiert.
-- **iPhone und Browser:** [reise-navi-web.vercel.app](https://reise-navi-web.vercel.app/) in Safari öffnen → „Teilen“ → „Zum Home-Bildschirm“.
+- **iPhone und Browser:** [burkhard144.github.io/reise-navi](https://burkhard144.github.io/reise-navi/) in Safari öffnen → „Teilen“ → „Zum Home-Bildschirm“.
+  Die Web-Version wird bei jeder Änderung automatisch über GitHub Pages neu veröffentlicht.
 
 ## Funktionen
 Routen mit Fahrzeugmaßen, Sprachansagen, Tempolimits, Blitzer (Deutschland per Schalter), Verkehrsmeldungen der deutschen Autobahnen,
@@ -23,7 +24,7 @@ Welche Dienste welche Anfragen bekommen, steht in der App unter Einstellungen �
 - **Android:** GitHub Actions baut bei jeder Änderung an `main` automatisch (`.github/workflows/apk.yml`).
   Der Signierschlüssel liegt **nicht** im Repository, sondern in den GitHub-Secrets `KEYSTORE_BASE64` und `KEYSTORE_PASSWORD`.
   Wer das Projekt kopiert (Fork), braucht einen eigenen Schlüssel und sollte eine eigene App-Kennung (`applicationId`) verwenden.
-- **Web-Version:** `npm install` und dann `node tools/build-web.mjs` → Ordner `web-dist` (für Vercel steht alles in `vercel.json`).
+- **Web-Version:** `npm install` und dann `node tools/build-web.mjs` → Ordner `web-dist` (bei GitHub veröffentlicht das der Ablauf „Web-Version veröffentlichen“ automatisch auf GitHub Pages).
 
 ## Hinweis für Forks: Dienste Dritter
 Die App nutzt freie Dienste, die jeweils eigene Bedingungen haben – wer eine eigene Version verbreitet, muss diese selbst einhalten, u. a.:

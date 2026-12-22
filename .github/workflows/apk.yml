@@ -84,7 +84,7 @@ jobs:
 
             Die APK-Datei an Freunde weitergeben (z. B. per WhatsApp oder Mail). Installieren: Datei antippen → „Installieren“ bzw. „Aktualisieren“. Beim ersten Mal „Unbekannte Apps installieren“ erlauben.
 
-            🌐 Web-Version fürs iPhone: wird über Vercel automatisch veröffentlicht. Die ZIP-Datei ist nur zum manuellen Hochladen gedacht.
+            🌐 Web-Version fürs iPhone: https://burkhard144.github.io/reise-navi/ – wird automatisch mit veröffentlicht. Die ZIP-Datei ist nur für eigenes Hosting gedacht.
 
             Änderung: ${{ github.event.head_commit.message || 'manuell gestartet' }}
           files: out/*

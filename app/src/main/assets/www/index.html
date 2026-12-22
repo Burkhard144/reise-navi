@@ -1600,7 +1600,7 @@ const GPS={id:null, high:true, err:null, fails:0};
 const GPS_ERR={1:'Freigabe verweigert', 2:'Position nicht verfügbar', 3:'Zeitüberschreitung'};
 function startGPS(){
   if (!('geolocation' in navigator)){ GPS.err='Browser ohne Ortung'; toast('Dieser Browser liefert keine Position.'); return; }
-  if (!window.isSecureContext){ GPS.err='keine sichere Adresse (https)'; toast('Ortung geht nur über https – bitte die Vercel-Adresse öffnen.',6000); return; }
+  if (!window.isSecureContext){ GPS.err='keine sichere Adresse (https)'; toast('Ortung geht nur über https – bitte die https-Adresse der Web-Version öffnen.',6000); return; }
   if (GPS.id!=null) navigator.geolocation.clearWatch(GPS.id);
   GPS.id=navigator.geolocation.watchPosition(p=>{ GPS.err=null; GPS.fails=0; onPos(p); }, err=>{
     GPS.err=GPS_ERR[err.code]||err.message; GPS.fails++;

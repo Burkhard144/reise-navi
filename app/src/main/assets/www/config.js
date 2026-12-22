@@ -8,6 +8,6 @@ window.NAVI_APPNAME = 'Reise Navi';
 window.NAVI_OWNER = 'Burkhard Krämer, Am Bahnhof 7, 57392 Schmallenberg';
 window.NAVI_CONTACT = 'reise-navi@mail.de';
 window.NAVI_AUTHORITY = 'Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen (LDI NRW)';
-window.NAVI_HOSTING = 'Vercel Inc., USA (zertifiziert nach dem EU-US Data Privacy Framework)';
+window.NAVI_HOSTING = 'GitHub Pages der GitHub Inc., USA';
 // Zentrale Datei mit den Serveradressen (Routing, Suche, Overpass). Änderungen dort übernehmen alle Apps ohne Update.
 window.NAVI_SERVERCONF = 'https://raw.githubusercontent.com/Burkhard144/reise-navi/main/server.json';
