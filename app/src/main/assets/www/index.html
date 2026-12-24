@@ -1936,6 +1936,7 @@ async function planRoute(isReroute){
     if (my!==routeReq) return;
     if (!r.ok || j.error || !j.trip){ throw new Error(j.error || ('Fehler '+r.status)); }
     routes=[j.trip, ...((j.alternates||[]).map(a=>a.trip).filter(Boolean))].map(buildRoute);
+    routes.sort((a,b)=>a.time-b.time);   // Standard: immer die schnellste Route
     selectRoute(0, isReroute);
     if (!isReroute) fitRoute();
     if (isReroute) $('#navInfo').hidden=true;
@@ -2609,7 +2610,8 @@ function askPreview(r){ try{ map.getSource('route-alt').setData({type:'Feature',
 
 // Route ab hier, mit zusätzlich gesperrten Flächen
 function myBlockPolys(a,b){
-  const B=S.myBlocks||[]; if (!B.length) return [];
+  // „zu eng“ / „zu niedrig“ gilt nur fürs Wohnmobil, „gesperrt“ für alle mit Motor
+  const B=(S.myBlocks||[]).filter(k=> S.profile==='truck' || (S.profile==='car' && k.why==='nicht befahrbar')); if (!B.length) return [];
   const pad=0.3, x0=Math.min(a[0],b[0])-pad, x1=Math.max(a[0],b[0])+pad, y0=Math.min(a[1],b[1])-pad, y1=Math.max(a[1],b[1])+pad;
   return B.filter(k=>k.ll[0]>=x0&&k.ll[0]<=x1&&k.ll[1]>=y0&&k.ll[1]<=y1).slice(-25).map(k=>boxAt(k.ll,35));
 }
