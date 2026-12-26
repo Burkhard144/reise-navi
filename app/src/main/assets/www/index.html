@@ -428,6 +428,17 @@ body.navmode #btnPoiNav{display:grid;position:absolute;right:max(12px,env(safe-a
 #manText .mv{display:block;font-size:24px;font-weight:800;line-height:1.15;text-wrap:balance}
 #manText .ms{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:18px;font-weight:600;line-height:1.25;margin-top:3px;opacity:.92}
 #navWarn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 118px);left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));z-index:6;display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:18px;font-size:14px;font-weight:600}
+#storyBan{position:absolute;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:25;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-radius:20px;max-width:560px;margin:0 auto}
+body.navmode #storyBan{top:calc(env(safe-area-inset-top,0px) + 140px);bottom:auto;margin:0;max-width:none;z-index:7}
+@media (min-width:720px){ body.navmode #storyBan{right:auto;width:min(420px,calc(100vw - 110px))} }
+#storyBan[hidden]{display:none}
+#storyBan .sic{flex:0 0 42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#fff;background:var(--btn-blue);box-shadow:0 3px 0 var(--lip)}
+#storyBan .stx{flex:1;min-width:0;line-height:1.2}
+#storyBan .sk{font-size:11px;font-weight:800;letter-spacing:.3px;color:var(--accent);text-transform:uppercase}
+#storyBan .st{display:block;font-size:15px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#storyBan .ss{font-size:12px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#storyBan .sbar{height:3px;border-radius:2px;background:var(--rim);margin-top:5px;overflow:hidden}#storyBan .sbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+#storyBan button{flex:0 0 40px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--accent);background:var(--btn-white);box-shadow:0 2px 0 var(--lip-white)}
 #navInfo{position:absolute;top:calc(env(safe-area-inset-top,0px) + 118px);left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));z-index:6;padding:8px 14px;border-radius:16px;font-size:14px;font-weight:700;color:var(--warn);text-align:center}
 #navBottom{position:absolute;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:6;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 16px;border-radius:26px}
 .nb{display:flex;flex-direction:column}
@@ -957,6 +968,7 @@ body.navmode #radarInfo{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
       <b>Ansagen</b> „Ansagen lauter / leiser“ · „Ansage auf 80 Prozent“ · „Ansagen aus / an“<br>
       <b>Karte &amp; Fenster</b> „Übersicht“ · „In der Nähe“ · „Karte vergrößern / rauszoomen“ · „Einstellungen“ · „Suchfenster öffnen“ · „Menü“ · „Favoriten“ · „Fenster schließen“<br>
       <b>Sonstiges</b> „Wetter“ (öffnet auch das Wetterfenster) · „Regenradar an / aus“ · „Parkposition merken“ · „Zum Wohnmobil“<br>
+      <b>Ortsgeschichten</b> „Erzähl mir was“ · „Geschichte stopp“<br>
       <b>Sperrstellen</b> „Hier zu eng“ · „Brücke zu niedrig“ · „Straße gesperrt“ – merkt sich die Stelle und fährt künftig daran vorbei<br>
       <b>Tipp</b> Ein Ziel immer mit „nach“ oder „zum“ sagen – ein Ortsname allein geht nur bei echten Städten und Orten.
     </div>
@@ -1100,6 +1112,7 @@ body.navmode #radarInfo{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
 <div id="navWarn" class="glass" hidden></div>
 <div id="askBox" class="glass" hidden></div>
 <div id="navInfo" class="glass" hidden></div>
+<div id="storyBan" class="glass" hidden role="status"><span class="sic"></span><div class="stx"><span class="sk"></span><b class="st"></b><div class="ss"></div><div class="sbar"><i></i></div></div><button data-sb="pause" aria-label="Pause"></button><button data-sb="next" aria-label="Nächste Geschichte" hidden></button><button data-sb="close" aria-label="Schließen"></button></div>
 <div id="signCol" hidden>
   <div class="signrow"><div id="limitSign" aria-label="Tempolimit"></div><div id="advSign" hidden title="Richtgeschwindigkeit">130</div><div id="roadShield" hidden aria-label="Straße"></div></div>
   <div id="ownPill" hidden title="Höchsttempo deines Fahrzeugs"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 7a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v1h2.3a2 2 0 0 1 1.7 1l1.6 2.7a2 2 0 0 1 .4 1.2V16a1 1 0 0 1-1 1h-1a2.5 2.5 0 0 1-5 0H9a2.5 2.5 0 0 1-5 0H3a1 1 0 0 1-1-1z"/></svg><b id="ownV">90</b></div>
@@ -1193,6 +1206,9 @@ body.navmode #radarInfo{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
       <div class="tonerow"><span>Lautstärke</span><input id="toneVol" type="range" min="0" max="100" step="5" value="80"><b id="toneVolV">80 %</b></div>
       <button id="toneReset" class="btn2">Standardtöne</button>
     </div>
+    <label class="field">Ortsgeschichten unterwegs<select id="setStories"><option value="0">aus</option><option value="15">etwa alle 15 Minuten</option><option value="30">etwa alle 30 Minuten</option><option value="60">etwa einmal pro Stunde</option></select></label>
+    <p class="fine">Erzählt während der Fahrt von Burgen, Orten und Sagen an der Strecke – nie kurz vor einer Abbiegung, eine Navi-Ansage unterbricht sofort. Texte aus Wikipedia, Wikivoyage, Wikisource und Wikidata, die Quelle steht im Kärtchen. Auch per Sprache: „Erzähl mir was“.</p>
+    <button id="btnStoryNow" class="btn2">Jetzt etwas von hier erzählen</button>
         <label class="toggle"><span>Blitzer in Deutschland anzeigen<small>In Deutschland ist die Nutzung während der Fahrt verboten (§ 23 Abs. 1c StVO, bis 75 € und 1 Punkt). In Großbritannien ist die Warnung automatisch an, in Frankreich und der Schweiz immer aus.</small></span><input id="setCamsDE" type="checkbox"></label>
     </div></details>
     <details class="grp" name="set"><summary>Karte &amp; Darstellung</summary><div class="gb">
@@ -1266,6 +1282,7 @@ body.navmode #radarInfo{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
 <div id="toast" hidden role="status"></div>
 
 <script src="config.js"></script>
+<script src="geschichten.js"></script>
 <script>
 (() => {
 'use strict';
@@ -3864,6 +3881,7 @@ function navStep(){
   const m=R.man[mi>0?mi:R.man.length-1];
   const dm=Math.max(0,R.cum[m.begin_shape_index]-R.along);
   updateBanner(m, mi, dm);
+  try{ storyTick(dm); }catch(_){}
   const early = S.earlyAnn!==false && S.profile==='truck';
   const sp0=pos.speed||0, pre=early?Math.max(th.pre*1.5, sp0*14):Math.max(th.pre, sp0*9), alertD=early?Math.max(th.alert*1.6, sp0*36):Math.max(th.alert, sp0*25);
   const dmE=dm - sp0*1.5;   // GPS- und Sprachverzögerung ausgleichen
@@ -4194,6 +4212,8 @@ function updateBanner(m, mi, dm){
   // Warnbanner unter das Navigationsbanner setzen
   const top=Math.round($('#navTop').getBoundingClientRect().bottom+8)+'px';
   $('#navWarn').style.top=top; $('#navInfo').style.top=top;
+  // Ortsgeschichte darunter, Warnungen haben Vorrang
+  { const w=[$('#navWarn'),$('#navInfo')].filter(e=>!e.hidden).map(e=>e.getBoundingClientRect().bottom); $('#storyBan').style.top=Math.round(w.length?Math.max(...w)+8:parseFloat(top))+'px'; }
 }
 function manIcon(type){
   const ang={8:0,7:0,17:0,22:0,25:0,1:0,2:0,3:0, 9:45,23:30,18:45,20:45, 10:90, 11:135, 12:180, 13:-180, 14:-135, 15:-90, 16:-45,24:-30,19:-45,21:-45}[type];
@@ -4274,6 +4294,7 @@ $('#toneVol').addEventListener('change',()=>playTone(toneOf('info')));
 $('#toneReset').addEventListener('click',()=>{ S.toneSel={}; S.toneVol=80; save(); renderToneRows(); toast('Standardtöne wiederhergestellt',1500); });
 function say(text, kind){
   if (!text) return;
+  try{ if (STY.pl) STY.pl.yieldTo(text); }catch(_){}
   const wait=chime(kind===undefined?'info':kind);
   if (!S.voice) return;
   radioDuck(wait, wait + 900 + text.length*75);
@@ -4283,6 +4304,91 @@ function say(text, kind){
   const u=new SpeechSynthesisUtterance(text); u.lang='de-DE'; if (deVoice) u.voice=deVoice; u.rate=1.0; u.volume=vv; u.pitch=1.05;
   if (wait) setTimeout(()=>speechSynthesis.speak(u), wait+40); else speechSynthesis.speak(u);
 }
+// ---------- Ortsgeschichten (geschichten.js): unterwegs von Orten, Burgen und Sagen erzählen ----------
+const STY={pl:null, last:0, start:0, tried:0, loading:false, told:new Set(), nav:false, km:null};
+try{ JSON.parse(localStorage.getItem('ortsg.told')||'[]').forEach(x=>STY.told.add(x)); }catch(_){}
+const STY_IC={castle:'<path d="M3 21V9h2V6h2v3h2V6h2v3h2V6h2v3h2V6h2v3h2v12h-7v-4a2 2 0 0 0-4 0v4z"/>',
+  church:'<path d="M11 2h2v3h3v2h-3v2.2l6 4.3V22h-5v-4a2 2 0 0 0-4 0v4H5v-8.5l6-4.3V7H8V5h3z"/>',
+  book:'<path d="M4 4.5C6.5 3.5 9.3 3.6 12 5c2.7-1.4 5.5-1.5 8-.5V19c-2.5-1-5.3-.9-8 .5-2.7-1.4-5.5-1.5-8-.5zM12 7v10"/>',
+  bulb:'<path d="M9 21h6v-1.5H9zM12 3a6 6 0 0 0-3.6 10.8c.5.4.9 1 .9 1.7V17h5.4v-1.5c0-.7.4-1.3.9-1.7A6 6 0 0 0 12 3z"/>',
+  bag:'<path d="M9 4h6v3h4v13H5V7h4zm2 0v3h2V4z"/>',
+  hill:'<path d="M2 20 9 8l4 6 3-4 6 10z"/>',
+  cols:'<path d="M12 2 2 7v2h20V7zM4 11h3v7H4zm6.5 0h3v7h-3zm6.5 0h3v7h-3zM2 20h20v2H2z"/>'};
+const STY_SVG={pause:'<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z"/></svg>',
+  play:'<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+  next:'<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5v14l9-7zm10 0h2.5v14H16z"/></svg>',
+  close:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
+function styIcon(ic){ const k={castle:'castle',church:'church',auto_stories:'book',history_edu:'book',lightbulb:'bulb',luggage:'bag',landscape:'hill'}[ic]||'cols';
+  return `<svg width="24" height="24" viewBox="0 0 24 24" fill="${k==='book'?'none':'#fff'}" stroke="${k==='book'?'#fff':'none'}" stroke-width="2" stroke-linejoin="round">${STY_IC[k]}</svg>`; }
+function storyTold(id){ STY.told.add(id); try{ localStorage.setItem('ortsg.told', JSON.stringify([...STY.told].slice(-300))); }catch(_){} }
+// nie kurz vor einer Abbiegung: genug Abstand zum nächsten Manöver
+function storyGate(){
+  if (!S.voice) return false;
+  if (!nav.on || nav.dm==null) return true;
+  const sp=(pos&&pos.speed)||0, th=TH[S.profile]||TH.car;
+  return nav.dm > Math.max(th.alert*1.7, sp*42, 700);
+}
+function storyPlayer(){
+  if (!STY.pl && window.Ortsgeschichten) STY.pl=Ortsgeschichten.player({vol:voiceVol, gate:storyGate,
+    onSpeak:t=>{ try{ radioDuck(0, 900+t.length*75); }catch(_){} },
+    onChange:storyBanner, onEnd:()=>{ $('#storyBan').hidden=true; },
+    onError:()=>{ $('#storyBan').hidden=true; toast('Vorlesen ist hier nicht möglich'); }});
+  return STY.pl;
+}
+function storyBanner(st){
+  const b=$('#storyBan'), it=st.item;
+  if (!it || st.st==='idle'){ b.hidden=true; return; }
+  b.querySelector('.sic').innerHTML=styIcon(it.ic);
+  b.querySelector('.sk').textContent=(STY.nav?'Ortsgeschichte':it.kind)+(STY.km!=null&&STY.nav?(STY.km<0.6?' · hier':' · in '+fmtDist(STY.km*1000)):'')+(st.n>1?' · '+(st.i+1)+' von '+st.n:'');
+  b.querySelector('.st').textContent=it.title;
+  b.querySelector('.ss').textContent=(st.st==='pause'?'angehalten · ':'liest vor … · ')+it.src;
+  b.querySelector('.sbar i').style.width=Math.round(st.frac*100)+'%';
+  b.querySelector('[data-sb="pause"]').innerHTML=st.st==='pause'?STY_SVG.play:STY_SVG.pause;
+  b.querySelector('[data-sb="pause"]').setAttribute('aria-label',st.st==='pause'?'Weiter':'Pause');
+  b.querySelector('[data-sb="next"]').innerHTML=STY_SVG.next; b.querySelector('[data-sb="next"]').hidden=!(st.n>1 && st.i<st.n-1);
+  b.querySelector('[data-sb="close"]').innerHTML=STY_SVG.close;
+  b.hidden=false;
+}
+$('#storyBan').addEventListener('click',e=>{ const k=e.target.closest('[data-sb]'); if (!k||!STY.pl) return;
+  const w=k.dataset.sb; if (w==='pause') STY.pl.toggle(); else if (w==='next') STY.pl.next(); else STY.pl.stop(); });
+// „Erzähl mir was“: Geschichten von hier (während der Fahrt eine, sonst alle der Reihe nach)
+async function storyNow(){
+  if (!window.Ortsgeschichten){ toast('Ortsgeschichten sind hier nicht verfügbar'); return; }
+  if (!navigator.onLine){ toast('Ortsgeschichten brauchen Internet'); return; }
+  const c=pos?[pos.lat,pos.lon]:[map.getCenter().lat,map.getCenter().lng];
+  toast('Suche Geschichten von hier …',2500);
+  let res; try{ res=await Ortsgeschichten.load(c[0],c[1],{radius:3000}); }catch(e){ toast('Wikipedia und Co. antworten gerade nicht'); return; }
+  if (!res.items.length){ say('Hier habe ich leider keine Geschichte gefunden.',null); toast('Hier keine Geschichte gefunden'); return; }
+  const fresh=res.items.filter(it=>!STY.told.has(it.id)), list=fresh.length?fresh:res.items;
+  STY.nav=false; STY.km=null; list.forEach(it=>storyTold(it.id));
+  storyPlayer().play(nav.on?[list[0]]:list, 0, {single:nav.on});
+}
+$('#btnStoryNow').addEventListener('click',()=>{ $('#settings').hidden=true; storyNow(); });
+// unterwegs: etwa alle S.storyMin Minuten eine Geschichte von einem Ort ein paar Kilometer voraus
+async function storyAhead(){
+  if (!R) return null;
+  const sp=Math.max(8,(pos&&pos.speed)||0), a=Math.min(R.total-400, R.along+Math.min(Math.max(sp*150,2000),7000));
+  if (a<=R.along+300) return null;
+  const c=pointAt(a), res=await Ortsgeschichten.load(c[1],c[0],{radius:3000, maxSights:4});
+  const rank={'Sehenswert':0,'Geschichte':1,'Sage':2,'Wussten Sie schon?':3,'Reiseführer':4};
+  const cand=res.items.filter(it=>!STY.told.has(it.id) && it.ll).map(it=>{ const sn=snapTo(it.ll[0],it.ll[1],true); return {it, off:sn.d, ahead:sn.along-R.along}; })
+    .filter(x=>x.off<=3500 && x.ahead>=-300 && x.ahead<=12000)
+    .sort((x,y)=>(rank[x.it.kind]-rank[y.it.kind]) || (x.ahead-y.ahead));
+  return cand[0]||null;
+}
+function storyTick(dm){
+  nav.dm=dm;
+  const every=+(S.storyMin||0); if (!every || !S.voice || !window.Ortsgeschichten || !navigator.onLine) return;
+  const pl=storyPlayer(), now=Date.now(); if (!pl || pl.busy || STY.loading) return;
+  if (!STY.start) STY.start=now;
+  if (now-STY.start < Math.min(4, every/3)*60000 || (STY.last && now-STY.last < every*60000) || now-STY.tried < 120000) return;
+  if (!storyGate() || (pos&&pos.speed||0) < 2) return;
+  STY.loading=true; STY.tried=now;
+  storyAhead().then(c=>{ STY.loading=false; if (!c || !nav.on) return;
+    storyTold(c.it.id); STY.last=Date.now(); STY.nav=true; STY.km=Math.max(0,c.ahead)/1000;
+    pl.play([c.it],0,{single:true}); }).catch(()=>{ STY.loading=false; });
+}
+function storyNavEnd(){ STY.start=0; STY.last=0; nav.dm=null; if (STY.pl && STY.nav) STY.pl.stop(); $('#storyBan').style.top=''; }
 function setMuteIcon(){ $('#btnMute').innerHTML = S.voice
   ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>'
   : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'; }
@@ -4539,6 +4645,7 @@ function startNav(){
   if (!R) return;
   setTimeout(()=>{ try{ if (WXA.list.length) wxAlertsSpeak(); }catch(_){} }, 6000);
   if (!pos){ toast('Warte auf GPS-Signal …'); }
+  try{ storyNavEnd(); }catch(_){}
   nav.on=true; nav.offCount=0; nav.spoken={}; nav.excl=[]; nav.eveDone=false; TRIP.drive=0; TRIP.lastBreakMsg=0;
   if (sel!==0 || routes.length>1){ routes=[R]; sel=0; }
   drawRoute();
@@ -4555,6 +4662,7 @@ function startNav(){
 }
 function stopNav(arrived){
   try{ askClose(); }catch(_){}
+  try{ storyNavEnd(); }catch(_){}
   nav.on=false; if (nav.wake){ nav.wake.release().catch(()=>{}); nav.wake=null; }
   try{ drawRoute(); }catch(_){}
   ['#navTop','#navBottom','#navWarn','#navInfo','#speedo','#signCol','#btnRecenter','#poiPanel','#limToast','#rtPanel'].forEach(s=>$(s).hidden=true); LT.shown=undefined; LT.cand=undefined;
@@ -4697,7 +4805,7 @@ async function openSettings(){
   vehToForm(); $('#setMargin').value=S.margin; $('#setCarFuel').value=S.carFuel; keysUnlocked=false; keyDel={}; renderKeys();
   for (const id in T) $('#'+id).checked=S[T[id]];
   $('#setCarCons').value=S.carCons||''; $('#setFuelPrice').value=S.fuelPrice||'';
-  $('#setBreak').value=String(S.breakMin==null?120:S.breakMin); $('#setEve').value=String(S.eveH==null?17:S.eveH);
+  $('#setBreak').value=String(S.breakMin==null?120:S.breakMin); $('#setStories').value=String(S.storyMin||0); $('#setEve').value=String(S.eveH==null?17:S.eveH);
   renderToneRows();
   renderLookOpts(); $('#setSfsPkg').value=S.sfsPkg||''; $('#settings').hidden=false;
   const info=$('#storeInfo');
@@ -4729,7 +4837,7 @@ $('#btnSettingsDone').addEventListener('click',()=>{
   for (const id in T) S[T[id]]=$('#'+id).checked;
   if (S.deNames!==deOld) curStyle='';   // Beschriftung geändert: Kartenstil neu laden
   { const x=parseFloat(String($('#setCarCons').value).replace(',','.')); S.carCons = x>0?x:0; const y=parseFloat(String($('#setFuelPrice').value).replace(',','.')); S.fuelPrice = y>0?y:0; fuelPriceCache=null; }
-  S.breakMin=+$('#setBreak').value; S.eveH=+$('#setEve').value;
+  S.breakMin=+$('#setBreak').value; S.storyMin=+$('#setStories').value; S.eveH=+$('#setEve').value;
   save(); setMuteIcon(); updTruckLabel(); drawCams(); applyMapMode(); updCompass(); refreshWeather(true); radioLayout(); $('#settings').hidden=true;
   if (dest && !nav.on) planRoute(); toast('Gespeichert');
 });
@@ -5514,6 +5622,9 @@ async function vcRun(t,dry,noDest){
   if (ASK.open){ if (/^(ja|jawohl|jo|ok|okay|gerne|übernehmen|umfahren|mach das|machen|ja bitte)\b/.test(t)){ if (dry) return true; askAnswer(true); return true; }
     if (/^(nein|nee|ne|nö|nicht|bleiben|abbrechen|lass)\b/.test(t)){ if (dry) return true; askAnswer(false); return true; } }
   const tell=x=>{ say(x,null); micPop(x,5000); };
+  // Ortsgeschichten
+  if (/(geschichte|geschichten|erzählen|vorlesen)\s*(aus|stopp|stop|beenden|ende)$|hör auf zu erzählen/.test(t)){ if (dry) return true; if (STY.pl) STY.pl.stop(); micPop('Geschichte beendet'); return true; }
+  if (/erzähl|ortsgeschichte|geschichte (von|über) (hier|dem ort|diesem ort)|^(eine )?geschichte$/.test(t)){ if (dry) return true; micPop('Ortsgeschichte'); storyNow(); return true; }
   if (/nach hause|heimfahren|heimweg|heim fahren|zuhause fahren/.test(t)){ if (dry) return true; if (dry) return true; if (goHome(true)) tell('Ich führe dich nach Hause.'); return true; }
   // Karte zoomen
   if (/zoom|^karte zum$|vergrößer|verkleiner|näher ran|ranzoomen|weiter weg/.test(t)){ if (dry) return true;
@@ -5941,7 +6052,7 @@ function renderLegal(){
    <li>${APPNAME} ist ein privates Projekt und wird unentgeltlich und ohne kommerzielle Absicht bereitgestellt.</li></ul>`:''}
   <h4>Datenschutz</h4><ul>
    <li>${APPNAME} hat keinen eigenen Server, kein Benutzerkonto, keine Werbung, kein Tracking und keine Cookies. Der Herausgeber erhält keine Daten von dir.</li>
-   <li>Gespeichert wird nur auf deinem Gerät: Fahrzeuge, Einstellungen, eigene Zugangsschlüssel, Favoriten, Verlauf, Zuhause, eigene Notizen und Sterne zu Plätzen, selbst angelernte Sprachbefehle, eigene Sperrstellen sowie Radiosender. Du löschst alles, indem du ${IS_APP?'die App-Daten löschst oder die App deinstallierst':'die Website-Daten im Browser löschst'}.</li>
+   <li>Gespeichert wird nur auf deinem Gerät: Fahrzeuge, Einstellungen, eigene Zugangsschlüssel, Favoriten, Verlauf, Zuhause, eigene Notizen und Sterne zu Plätzen, selbst angelernte Sprachbefehle, eigene Sperrstellen, Radiosender sowie ein Zwischenspeicher der zuletzt geladenen Ortsgeschichten (höchstens 14 Tage). Du löschst alles, indem du ${IS_APP?'die App-Daten löschst oder die App deinstallierst':'die Website-Daten im Browser löschst'}.</li>
    <li>Dein Standort wird auf dem Gerät verwendet. An einen Dienst geht nur, was für die jeweilige Funktion nötig ist, z. B. Start und Ziel einer Route, die Umgebung für eine Suche oder der ungefähre Ort fürs Wetter.</li>
    <li>Für die Funktionen ruft dein Gerät die folgenden Dienste direkt auf. Dabei sehen diese technisch deine IP-Adresse und die jeweilige Anfrage:</li></ul>
   <ul>
@@ -5953,7 +6064,7 @@ function renderLegal(){
    <li>Wetter (am Standort, entlang der Route, am Ziel): Open-Meteo</li>
    <li>Unwetterwarnungen in Deutschland: Bright Sky (Daten des Deutschen Wetterdienstes)</li>
    ${RADAR_ON?'<li>Regenradar (nur wenn eingeschaltet): RainViewer</li>':''}
-   <li>Ortsbeschreibungen: Wikipedia (Wikimedia Foundation)</li>
+   <li>Ortsbeschreibungen und Ortsgeschichten: Wikipedia, Wikivoyage, Wikisource und Wikidata (Wikimedia Foundation, USA) – für die Ortsgeschichten nur, wenn du sie antippst, per Sprache aufrufst oder unterwegs einschaltest; dabei geht der ungefähre Ort an diese Dienste</li>
    <li>Radio: Senderverzeichnis radio-browser.info, der Ton kommt direkt vom jeweiligen Sender</li>
    <li>Nur wenn du einen eigenen Key einträgst: Tankerkönig, MapTiler</li>
    <li>Nur wenn du es antippst: park4night, Search for Sites</li>
@@ -5985,7 +6096,7 @@ function renderLegal(){
    <li>Unwetterwarnungen: Deutscher Wetterdienst (${L('https://www.dwd.de/DE/service/rechtliche_hinweise/rechtliche_hinweise_node.html','Open Data')}), abgerufen über ${L('https://brightsky.dev','Bright Sky')}</li>
    ${RADAR_ON?`<li>Regenradar: ${L('https://www.rainviewer.com','Weather data by RainViewer')} (frei für private, nicht-kommerzielle Nutzung)</li>`:''}
    <li>Spritpreise (nur mit eigenem Key): Tankerkönig / MTS-K (CC BY 4.0)</li>
-   <li>Ortsbeschreibungen: Wikipedia (CC BY-SA)</li>
+   <li>Ortsbeschreibungen und Ortsgeschichten: ${L('https://de.wikipedia.org','Wikipedia')} und ${L('https://de.wikivoyage.org','Wikivoyage')} (${L('https://creativecommons.org/licenses/by-sa/4.0/deed.de','CC BY-SA 4.0')}, Texte gekürzt, Quelle und Link stehen jeweils dabei), Sagen aus ${L('https://de.wikisource.org','Wikisource')} (gemeinfreie oder frei lizenzierte Texte), Fakten aus ${L('https://www.wikidata.org','Wikidata')} (CC0)</li>
    <li>Verkehrsmeldungen: Autobahn GmbH des Bundes</li>
    <li>Radio-Senderverzeichnis: ${L('https://www.radio-browser.info','radio-browser.info')}</li>
    <li>Kartenprogramm: MapLibre GL JS (BSD-3-Clause, <a href="#" data-lic="vendor/LICENSE-maplibre.txt">Lizenztext</a>) · Schrift: Overpass (SIL Open Font License 1.1, <a href="#" data-lic="vendor/overpass/LICENSE.txt">Lizenztext</a>) – beide sind in der App enthalten, es wird nichts von fremden Servern nachgeladen.</li>

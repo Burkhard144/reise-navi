@@ -12,7 +12,7 @@ Im Wohnmobil-Modus berücksichtigt die Route Höhe, Breite, Länge und Gewicht d
 ## Funktionen
 Routen mit Fahrzeugmaßen, Sprachansagen, Tempolimits, Blitzer (Deutschland per Schalter), Verkehrsmeldungen der deutschen Autobahnen,
 Stellplätze und Tankstellen entlang der Route, Wetter, Höhenprofil, Spritkosten, Tagesetappen, eigene Notizen und Sterne zu Plätzen,
-Zuhause (auch als Kurzbefehl auf dem Startbildschirm), Sprachbefehle (Android), Internetradio, GPX-Touren, mehrere Fahrzeuge, Favoriten, Sicherung.
+Zuhause (auch als Kurzbefehl auf dem Startbildschirm), Sprachbefehle (Android), Ortsgeschichten unterwegs („Erzähl mir was“: Burgen, Orte und Sagen aus Wikipedia, Wikivoyage, Wikisource und Wikidata, `www/geschichten.js`), Internetradio, GPX-Touren, mehrere Fahrzeuge, Favoriten, Sicherung.
 Karten: OpenFreeMap, OpenTopoMap, Satellit (Sentinel-2) – mit eigenem kostenlosen Key zusätzlich Spritpreise (Tankerkönig) und MapTiler-Karten.
 
 ## Datenschutz
