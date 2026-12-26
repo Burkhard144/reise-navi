@@ -7,6 +7,7 @@ import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.ContentValues
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.graphics.Rect
 import android.media.AudioAttributes
@@ -393,6 +394,22 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
         @JavascriptInterface
         fun version(): String = appVersion()
+
+        // Bildschirm beim Navigieren hell (v < 0: wieder Systemhelligkeit)
+        @JavascriptInterface
+        fun setBright(v: Float) { runOnUiThread { window.attributes = window.attributes.apply { screenBrightness = if (v < 0f) WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE else v.coerceIn(0.05f, 1f) } } }
+
+        // Akkustand für die Warnung unterwegs: "Prozent,lädt" (lädt = 1/0)
+        @JavascriptInterface
+        fun battery(): String {
+            return try {
+                val bi = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+                val lvl = bi?.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1) ?: -1
+                val sc = bi?.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, 100) ?: 100
+                val pl = bi?.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0) ?: 0
+                (if (lvl >= 0 && sc > 0) (lvl * 100 / sc) else -1).toString() + "," + (if (pl != 0) "1" else "0")
+            } catch (e: Exception) { "-1,0" }
+        }
 
         @JavascriptInterface
         fun listen() { startListening() }
