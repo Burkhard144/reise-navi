@@ -596,6 +596,25 @@ details.grp .field input,details.grp .field select{background:var(--solid)}
 .mtiles button b{font-size:13px}
 .mtiles button span{font-size:11px;color:var(--ink-soft);line-height:1.25}
 .mview{display:flex;flex-direction:column;gap:10px}
+.scenerow{padding:8px 12px 6px;border-radius:14px;background:var(--rim);margin:6px 0}
+.scenerow[hidden]{display:none}
+.scenerow .sch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:11px;color:var(--ink-soft)}
+.scenerow .sch b{font-size:13.5px;color:var(--accent);text-align:center}
+.scenerow input{width:100%;accent-color:var(--accent);margin:4px 0 2px}
+.scenerow .fine{margin:0}
+.mtiles button.mt-panne svg{color:#D32F2F}
+.pnsos{display:flex;gap:10px;align-items:stretch}
+.pnsos .pn112{flex:0 0 74px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(180deg,#ff6b6b,#D32F2F);color:#fff;font-size:26px;font-weight:900;text-decoration:none;line-height:1;box-shadow:0 3px 0 #9a1f1f}
+.pnsos .pn112 small{display:block;font-size:11px;font-weight:700}
+.pnsos .coordbox{flex:1;min-width:0}
+.pntips summary{font-weight:800;color:#D32F2F;cursor:pointer;padding:6px 2px}
+.pntips ol{margin:4px 0 0 18px;padding:0;font-size:13.5px;line-height:1.45}
+.pntext{white-space:pre-wrap;font:13px/1.45 ui-monospace,Menlo,monospace;background:var(--rim);border-radius:14px;padding:10px 12px;margin:0;max-height:220px;overflow:auto}
+.pntext.big{font-size:18px;line-height:1.5;font-family:inherit;max-height:none}
+.mitem .pnk{font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.3px}
+.mitem a.btn-go,.mitem .btn2{flex:none;padding:0 12px;min-height:38px;display:grid;place-items:center;text-decoration:none}
+a.mitem{text-decoration:none;color:inherit}
+body.navmode #btnPanne{display:grid;position:absolute;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 432px);z-index:6;width:46px;height:46px;color:#D32F2F}
 .mlist{display:flex;flex-direction:column;gap:6px}
 .mitem{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border-radius:14px;background:var(--rim)}
 .mitem .mi-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
@@ -969,6 +988,7 @@ body.navmode #radarInfo{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
       <b>Karte &amp; Fenster</b> „Übersicht“ · „In der Nähe“ · „Karte vergrößern / rauszoomen“ · „Einstellungen“ · „Suchfenster öffnen“ · „Menü“ · „Favoriten“ · „Fenster schließen“<br>
       <b>Sonstiges</b> „Wetter“ (öffnet auch das Wetterfenster) · „Regenradar an / aus“ · „Parkposition merken“ · „Zum Wohnmobil“<br>
       <b>Ortsgeschichten</b> „Erzähl mir was“ · „Geschichte stopp“<br>
+      <b>Panne</b> „Panne“ – Pannen-Zettel und Hilfe in der Nähe<br>
       <b>Sperrstellen</b> „Hier zu eng“ · „Brücke zu niedrig“ · „Straße gesperrt“ – merkt sich die Stelle und fährt künftig daran vorbei<br>
       <b>Tipp</b> Ein Ziel immer mit „nach“ oder „zum“ sagen – ein Ortsname allein geht nur bei echten Städten und Orten.
     </div>
@@ -1002,6 +1022,11 @@ body.navmode #radarInfo{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
       <div><b id="sTime">–</b><span>Fahrzeit</span></div>
       <div><b id="sDist">–</b><span>Strecke</span></div>
       <div><b id="sEta">–</b><span>Ankunft</span></div>
+    </div>
+    <div id="sceneRow" class="scenerow" hidden>
+      <div class="sch"><span>Schnell ans Ziel</span><b id="sceneLbl"></b><span>Maximales Urlaubsgefühl</span></div>
+      <input id="sceneRange" type="range" min="0" max="4" step="1" aria-label="Strecke: von schnell ans Ziel bis maximales Urlaubsgefühl">
+      <div id="sceneInfo" class="fine"></div>
     </div>
     <div id="altRow" class="row" hidden></div>
     <div id="wxDest" class="wxdest" hidden></div>
@@ -1121,6 +1146,7 @@ body.navmode #radarInfo{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
   </div>
 </div>
 <div id="speedo" class="glass" hidden><b id="spd">0</b><span id="spdU">km/h</span></div>
+<button id="btnPanne" class="fab glass navonly" aria-label="Panne – Hilfe holen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4.5M12 17.2v.3"/></svg></button>
 <button id="btnPoiNav" class="fab glass navonly" aria-label="Unterwegs finden"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M3 20h11M13 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg></button>
 <button id="btnMute" class="fab glass navonly" aria-label="Sprachansage an/aus"></button>
 <button id="btnLayerNav" class="fab glass navonly" aria-label="Karte wechseln"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5M2 17.5 12 22.5l10-5" opacity=".6"/></svg></button>
@@ -1143,6 +1169,7 @@ body.navmode #radarInfo{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
       <button data-mv="zuhause"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Zuhause</button>
       <button data-mv="park"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M10 17V8h3a3 3 0 0 1 0 6h-3"/></svg><b>Geparktes Auto</b><span id="mtPark"></span></button>
       <button data-mv="coord"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="2"/></svg><b>Koordinaten</b><span>Breiten- und Längengrad</span></button>
+      <button data-mv="panne" class="mt-panne"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4.5M12 17.2v.3"/></svg><b>Panne – Hilfe holen</b><span>Pannen-Zettel, Abschleppdienst</span></button>
       <button data-mv="settings"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><b>Allgemein</b><span>Fahrzeug, Karte, Töne, Keys</span></button>
     </div>
     <div id="mv-fav" class="mview" hidden><div class="mlbl">Favoriten</div><button id="btnFavHere" class="btn2">Aktuellen Standort als Favorit speichern</button><div id="favList" class="mlist"></div>
@@ -1157,6 +1184,20 @@ body.navmode #radarInfo{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
       <label class="field">Notiz (z. B. Ebene, Platznummer)<input id="parkNote" type="text" autocomplete="off"></label>
       <div class="acts2"><button id="btnParkHere" class="btn-go">Hier geparkt</button><button id="btnParkGo" class="btn2">Zu Fuß hinführen</button><button id="btnParkShow" class="btn2">Auf der Karte</button><button id="btnParkDel" class="btn2">Löschen</button></div>
       <label class="toggle"><span>Automatisch merken<small>Kommst du mit PKW oder Wohnmobil am Ziel an, merkt sich die App die Position</small></span><input id="parkAuto" type="checkbox"></label>
+    </div>
+    <div id="mv-panne" class="mview" hidden>
+      <div class="pnsos"><a class="pn112" href="tel:112">112<small>Notruf</small></a><div id="pnWhere" class="coordbox">Standort wird ermittelt …</div></div>
+      <details class="pntips"><summary>Erst sichern – so geht's</summary><ol id="pnTips"></ol></details>
+      <div class="grid2"><label class="field">Kennzeichen<input id="pnPlate" type="text" autocomplete="off"></label><label class="field">Personen an Bord<input id="pnPeople" type="number" min="1" max="12" inputmode="numeric"></label></div>
+      <label class="toggle"><span>Hund an Bord</span><input id="pnDog" type="checkbox"></label>
+      <label class="field">Was ist los?<input id="pnWhat" type="text" autocomplete="off" placeholder="z. B. Motor aus, Reifen geplatzt"></label>
+      <label class="field">Rückrufnummer<input id="pnPhone" type="tel" inputmode="tel" autocomplete="off"></label>
+      <div class="mlbl">Pannen-Zettel</div>
+      <pre id="pnText" class="pntext"></pre>
+      <div class="acts2"><button id="pnShare" class="btn-go">Pannen-Zettel teilen</button><a id="pnSms" class="btn2" href="#">SMS</a><a id="pnWa" class="btn2" href="#">WhatsApp</a><button id="pnCopy" class="btn2">Kopieren</button><button id="pnBig" class="btn2">Groß zum Vorlesen</button><button id="pnRefresh" class="btn2">Ort neu bestimmen</button></div>
+      <div class="mlbl">Pannendienst anrufen</div><div id="pnClubs" class="mlist"></div>
+      <div class="mlbl">Hilfe in der Nähe</div><div id="pnHelp" class="mlist"></div>
+      <p class="fine">Ob ein Betrieb Fahrzeuge über 3,5 t oder 3 m Höhe bergen kann, bitte am Telefon fragen – die Maße stehen im Pannen-Zettel. Daten aus OpenStreetMap, ohne Gewähr.</p>
     </div>
     <div id="mv-coord" class="mview" hidden>
       <div id="coordHere" class="coordbox"></div>
@@ -1209,6 +1250,10 @@ body.navmode #radarInfo{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
     <label class="field">Ortsgeschichten unterwegs<select id="setStories"><option value="0">aus</option><option value="15">etwa alle 15 Minuten</option><option value="30">etwa alle 30 Minuten</option><option value="60">etwa einmal pro Stunde</option></select></label>
     <p class="fine">Erzählt während der Fahrt von Burgen, Orten und Sagen an der Strecke – nie kurz vor einer Abbiegung, eine Navi-Ansage unterbricht sofort. Texte aus Wikipedia, Wikivoyage, Wikisource und Wikidata, die Quelle steht im Kärtchen. Auch per Sprache: „Erzähl mir was“.</p>
     <button id="btnStoryNow" class="btn2">Jetzt etwas von hier erzählen</button>
+    <label class="toggle" id="netRecRow"><span>Netz unterwegs messen<small>Die Android-App merkt sich unterwegs Netzart und Empfang – nur auf diesem Handy. So siehst du später an jedem Ort, wie gut das Netz war.</small></span><input id="setNetRec" type="checkbox"></label>
+    <label class="toggle"><span>Netz-Karte zeigen<small>Deine Messungen als Punkte: rot = kein Netz, orange = sehr schwach, hellblau = schwach, blau = gut</small></span><input id="setNetMap" type="checkbox"></label>
+    <p class="fine" id="netCount"></p>
+    <button id="btnNetClear" class="btn2">Netz-Messungen löschen</button>
         <label class="toggle"><span>Blitzer in Deutschland anzeigen<small>In Deutschland ist die Nutzung während der Fahrt verboten (§ 23 Abs. 1c StVO, bis 75 € und 1 Punkt). In Großbritannien ist die Warnung automatisch an, in Frankreich und der Schweiz immer aus.</small></span><input id="setCamsDE" type="checkbox"></label>
     </div></details>
     <details class="grp" name="set"><summary>Karte &amp; Darstellung</summary><div class="gb">
@@ -1283,6 +1328,8 @@ body.navmode #radarInfo{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
 
 <script src="config.js"></script>
 <script src="geschichten.js"></script>
+<script src="panne.js"></script>
+<script src="netz.js"></script>
 <script>
 (() => {
 'use strict';
@@ -1579,6 +1626,12 @@ $('#stylePick').addEventListener('click',e=>{
 });
 document.addEventListener('pointerdown',e=>{ if (!e.target.closest('#stylePick,#btnLayer,#btnLayerNav')) $('#stylePick').hidden=true; });
 function addLayers(){
+  if (!map.getSource('netz')){
+    map.addSource('netz',{type:'geojson',data:EMPTY});
+    map.addLayer({id:'netz-dot',type:'circle',source:'netz',layout:{visibility:S.netMap?'visible':'none'},paint:{'circle-color':['get','c'],'circle-opacity':.55,'circle-stroke-color':'#fff','circle-stroke-width':1,
+      'circle-radius':['interpolate',['exponential',2],['zoom'],8,2.5,12,7,15,22]}});
+    setTimeout(()=>netDraw(true),0);
+  }
   if (!map.getSource('route-alt')){
     map.addSource('route-alt',{type:'geojson',data:EMPTY});
     map.addLayer({id:'route-alt-line',type:'line',source:'route-alt',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#7d8b96','line-width':['interpolate',['linear'],['zoom'],8,5,16,12],'line-opacity':.75}});
@@ -1689,6 +1742,7 @@ function onPos(p){
   if (hd==null && pos) hd = pos.heading;
   if (!lastPosForHeading || hav(lastPosForHeading,ll)>6) lastPosForHeading = ll;
   pos = {lon:ll[0], lat:ll[1], acc:c.accuracy, heading:hd, speed:c.speed||0, t:p.timestamp};
+  try{ if (S.netRec!==false && window.Netz && Netz.can() && (c.accuracy||0)<150) Netz.sample(pos.lat,pos.lon); }catch(_){}
   if (!nav.on){ meMarker.setLngLat(ll).addTo(map); if (hd!=null) meMarker.setRotation(hd); } else meMarker.addTo(map);
   if (firstFix){ firstFix=false; if(!dest){ const far=hav([map.getCenter().lng,map.getCenter().lat],ll)>30000; if (far) map.jumpTo({center:ll, zoom:14}); else map.easeTo({center:ll, zoom:Math.max(map.getZoom(),14), duration:600}); } setTimeout(()=>refreshWeather(true),500); }
   if (!countryT || Date.now()-countryT>(nav.on?90000:600000)) updateCountry();
@@ -1698,6 +1752,7 @@ function onPos(p){
 // ---------- Profile ----------
 function setProfile(p, silent){
   S.profile=p; save();
+  try{ sceneUi(); }catch(_){}
   document.querySelectorAll('#profiles button, #poiProf button').forEach(b=>b.setAttribute('aria-checked', String(b.dataset.p===p)));
   try{ updFabVeh(); }catch(e){}
   if (dest && !silent) planRoute();
@@ -1885,16 +1940,25 @@ function makeDraggable(el, handles, onDown, onUp, onTap){
 
 
 // ---------- Routing (Valhalla) ----------
+// ---------- Panorama-Regler: Schnell ans Ziel ↔ Maximales Urlaubsgefühl ----------
+// 0 = schnellste Route wie bisher; je weiter rechts, desto lieber Landstraße statt Autobahn.
+// Ab Stufe 1 werden längere Autobahn-Baustellen auf der Route (Autobahn GmbH) umfahren. Fahrzeugmaße und Sperren gelten immer.
+const SCENE_L=['Schnell ans Ziel','Etwas schöner','Lieber Landstraße','Panorama','Maximales Urlaubsgefühl'];
+const SCENE_HW=[1,0.6,0.3,0.1,0];
+const SCN={key:'', ex:[], note:''};
+const sceneVal=()=>Math.max(0,Math.min(4,Math.round(+S.scenic||0)));
+const sceneKey=()=>dest?`${dest.lat.toFixed(4)},${dest.lon.toFixed(4)}|${vias.length}|${sceneVal()}|${S.profile}`:'';
 function costingFor(){
-  const p=S.profile, ferry=S.ferry?0:0.5, toll=S.toll?0:0.5;
+  const p=S.profile, ferry=S.ferry?0:0.5, toll=S.toll?0:0.5, hw=sceneVal()>0?SCENE_HW[sceneVal()]:null;
   if (p==='truck'){
     const t={ height:+(S.height+S.margin).toFixed(2), width:S.width, length:S.length, weight:S.weight,
       axle_load:S.axle, axle_count:2, hazmat:false, use_ferry:ferry, use_tolls:toll };
+    if (hw!=null) t.use_highways=hw;
     if (S.weight<=3.5){ t.hgv_no_access_penalty=600; t.use_truck_route=0; } else { t.use_truck_route=0.3; }
     if (S.narrow){ t.low_class_penalty=60; t.use_tracks=0; t.service_penalty=60; }
     return {costing:'truck', opts:{truck:t}};
   }
-  if (p==='car') return {costing:'auto', opts:{auto:{use_tracks:0, use_ferry:ferry, use_tolls:toll}}};
+  if (p==='car') return {costing:'auto', opts:{auto:Object.assign({use_tracks:0, use_ferry:ferry, use_tolls:toll}, hw!=null?{use_highways:hw}:{})}};
   if (p==='bike') return {costing:'bicycle', opts:{bicycle:{bicycle_type:'Hybrid', use_roads:0.3, use_ferry:ferry}}};
   return {costing:'pedestrian', opts:{pedestrian:{use_ferry:ferry}}};
 }
@@ -1974,7 +2038,7 @@ async function planRoute(isReroute){
   const locs=[loc0, ...vias.map(v=>({lat:+v.lat.toFixed(6), lon:+v.lon.toFixed(6), type:'break'})), {lat:+dest.lat.toFixed(6), lon:+dest.lon.toFixed(6), type:'break'}];
   const body={ locations:locs, costing, costing_options:opts, directions_options:{language:'de-DE', units:S.miles?'miles':'kilometers'} };
   if (!vias.length && !isReroute) body.alternates=2;
-  { const ex=(isReroute?nav.excl:[]).concat(myBlockPolys([from.lon,from.lat],[dest.lon,dest.lat])); if (ex.length) body.exclude_polygons=ex; }
+  { const ex=(isReroute?nav.excl:[]).concat(myBlockPolys([from.lon,from.lat],[dest.lon,dest.lat]), sceneVal()>0&&SCN.key===sceneKey()?SCN.ex:[]); if (ex.length) body.exclude_polygons=ex; }
   const my=++routeReq;
   if (!isReroute){ $('#sheet').hidden=false; $('#poiPanel').hidden=true; $('#destName').textContent=dest.name; $('#routeMeta').textContent='Route wird berechnet …'; $('#btnStart').disabled=true; $('#warnBox').innerHTML=''; $('#altRow').hidden=true; }
   try{
@@ -1989,6 +2053,7 @@ async function planRoute(isReroute){
     selectRoute(0, isReroute);
     if (!isReroute) fitRoute();
     if (isReroute) $('#navInfo').hidden=true;
+    if (!isReroute) sceneWorks().catch(()=>{});
   }catch(e){
     if (my!==routeReq) return;
     const offline=!navigator.onLine || e instanceof TypeError;
@@ -2050,6 +2115,7 @@ function selectRoute(i, isReroute){
   $('#sDist').textContent=fmtDist(R.total);
   $('#sEta').textContent=fmtClock(R.time);
   const label={truck:'Wohnmobil-Route',car:'PKW-Route',bike:'Fahrradroute',foot:'Fußweg'}[S.profile];
+  try{ sceneUi(); sceneInfo(); }catch(_){}
   $('#routeMeta').textContent=(GPX?'GPX-Tour · '+fmtDist(GPX.cum[GPX.cum.length-1])+' · '+label:label+(dest.sub?' · '+dest.sub:''));
   const alt=$('#altRow');
   if (routes.length>1){
@@ -4389,6 +4455,140 @@ function storyTick(dm){
     pl.play([c.it],0,{single:true}); }).catch(()=>{ STY.loading=false; });
 }
 function storyNavEnd(){ STY.start=0; STY.last=0; nav.dm=null; if (STY.pl && STY.nav) STY.pl.stop(); $('#storyBan').style.top=''; }
+// ---------- Panorama-Regler (Fortsetzung): Anzeige, Autobahn-Anteil, Baustellen umfahren ----------
+function sceneUi(){
+  const r=$('#sceneRow'), on=!GPX && (S.profile==='truck'||S.profile==='car');
+  r.hidden=!on; if (!on) return;
+  $('#sceneRange').value=String(sceneVal()); $('#sceneLbl').textContent=SCENE_L[sceneVal()];
+}
+$('#sceneRange').addEventListener('input',e=>{ $('#sceneLbl').textContent=SCENE_L[+e.target.value]||''; });
+$('#sceneRange').addEventListener('change',e=>{ S.scenic=+e.target.value; save(); SCN.key=''; SCN.ex=[]; SCN.note=''; if (dest) planRoute(); });
+const SCENIC_RX=/(weinstra(ß|ss)e|panorama|höhenstra(ß|ss)e|küstenstra(ß|ss)e|alpenstra(ß|ss)e|bäderstra(ß|ss)e|ferienstra(ß|ss)e|uferstra(ß|ss)e|aussichtsstra(ß|ss)e|passstra(ß|ss)e|kammstra(ß|ss)e|\ballee\b|burgenstra(ß|ss)e|romantische stra(ß|ss)e|märchenstra(ß|ss)e|deichstra(ß|ss)e|strandstra(ß|ss)e)/i;
+function sceneInfo(){
+  const el=$('#sceneInfo'); if (!el || !R || $('#sceneRow').hidden) return;
+  let hw=0; const names=new Set();
+  R.man.forEach(m=>{ const sn=m.street_names||[];
+    if (m.highway || sn.some(n=>/^A \d/.test(n))) hw+=(m.length||0)*(S.miles?1609.34:1000);
+    sn.forEach(n=>{ if (SCENIC_RX.test(n)) names.add(n); }); });
+  const parts=['Autobahn-Anteil '+Math.min(100,Math.round(hw/Math.max(1,R.total)*100))+' %'];
+  if (names.size) parts.push('unterwegs: '+[...names].slice(0,3).join(', '));
+  if (sceneVal()>0 && SCN.key===sceneKey() && SCN.note) parts.push(SCN.note);
+  el.textContent=parts.join(' · ');
+}
+// schmaler Streifen (± m) um eine Linie aus [lon,lat]-Punkten, als Sperrfläche für den Routendienst
+function bufferLine(gc, m){
+  const st=Math.max(1,Math.ceil(gc.length/24)), pts=gc.filter((p,i)=>i%st===0||i===gc.length-1), L=[], Rr=[];
+  for (let i=0;i<pts.length;i++){
+    const a=pts[Math.max(0,i-1)], b=pts[Math.min(pts.length-1,i+1)], k=Math.cos(pts[i][1]*Math.PI/180);
+    const dx=(b[0]-a[0])*k, dy=b[1]-a[1], n=Math.hypot(dx,dy)||1, ox=-dy/n*m/111320/k, oy=dx/n*m/111320;
+    L.push([+(pts[i][0]+ox).toFixed(6), +(pts[i][1]+oy).toFixed(6)]); Rr.push([+(pts[i][0]-ox).toFixed(6), +(pts[i][1]-oy).toFixed(6)]);
+  }
+  const ring=L.concat(Rr.reverse()); ring.push(ring[0]); return ring;
+}
+async function sceneWorks(){
+  if (sceneVal()<1 || !R || GPX || !dest || !(S.profile==='truck'||S.profile==='car')) return;
+  const key=sceneKey(); if (SCN.key===key) return;
+  SCN.key=key; SCN.ex=[]; SCN.note='';
+  const route=R;
+  const roads=[...new Set(route.man.flatMap(m=>m.street_names||[]).filter(n=>/^A \d{1,3}$/.test(n)).map(n=>n.replace(' ','')))].slice(0,6);
+  if (!roads.length) return;
+  const found=[];
+  for (const road of roads){
+    try{
+      const r=await fetch(`https://verkehr.autobahn.de/o/autobahn/${road}/services/roadworks`); if (!r.ok) continue;
+      const j=await r.json(); if (route!==R) return;
+      (j.roadworks||[]).forEach(it=>{
+        const gc=it.geometry&&Array.isArray(it.geometry.coordinates)&&it.geometry.coordinates.length>1 ? it.geometry.coordinates.map(c=>[+c[0],+c[1]]).filter(c=>isFinite(c[0])&&isFinite(c[1])) : null;
+        if (!gc || gc.length<2) return;
+        const s1=snapTo(gc[0][1],gc[0][0],true), s2=snapTo(gc[gc.length-1][1],gc[gc.length-1][0],true);
+        if (s1.d>40 || s2.d>40 || !sameDir(gc)) return;
+        let len=0; for (let i=1;i<gc.length;i++) len+=hav(gc[i-1],gc[i]);
+        if (len<1500 || len>4500) return;
+        found.push({road, len, gc});
+      });
+    }catch(e){}
+  }
+  if (route!==R || SCN.key!==key || !found.length) return;
+  found.sort((a,b)=>b.len-a.len);
+  let per=0; const pick=[];
+  for (const f of found){ const p=2*f.len+100; if (per+p>9000) continue; pick.push(f); per+=p; if (pick.length>=2) break; }
+  if (!pick.length) return;
+  SCN.ex=pick.map(f=>bufferLine(f.gc,22));
+  SCN.note=pick.map(f=>'Baustelle '+f.road.replace(/^A/,'A ')+' ('+fmtDist(f.len)+') umfahren').join(', ');
+  planRoute();
+}
+
+// ---------- Panne: Pannen-Zettel, Pannendienst, Hilfe in der Nähe (panne.js) ----------
+const PN={info:null, busy:false, help:null};
+function pnRead(){
+  const x={plate:$('#pnPlate').value.trim(), people:$('#pnPeople').value.trim(), dog:$('#pnDog').checked, what:$('#pnWhat').value.trim(), phone:$('#pnPhone').value.trim()};
+  Panne.saveExtra(x); return x;
+}
+function pnRender(){
+  const t=Panne.note(PN.info, Panne.vehicle(), pnRead());
+  $('#pnText').textContent=t; $('#pnSms').href=Panne.smsUrl(t); $('#pnWa').href=Panne.waUrl(t);
+  const w=$('#pnWhere');
+  if (!PN.info){ w.textContent=PN.busy?'Standort wird ermittelt …':'Noch kein GPS-Standort – bitte kurz warten oder GPS einschalten'; return; }
+  const wt=Panne.whereText(PN.info), a=PN.info.addr&&PN.info.addr.text;
+  w.innerHTML=`<b>${esc(wt||a||'Dein Standort')}</b>${wt&&a?'<br>'+esc(a):''}<br><small>GPS ${PN.info.lat.toFixed(5)}, ${PN.info.lon.toFixed(5)}${PN.busy?' · wird aktualisiert …':''}</small>`;
+}
+async function renderPanne(){
+  if (!window.Panne){ toast('Panne-Hilfe ist hier nicht verfügbar'); return; }
+  $('#pnTips').innerHTML=Panne.TIPS.map(t=>`<li>${esc(t)}</li>`).join('');
+  $('#pnClubs').innerHTML=Panne.CLUBS.map(([l,n])=>`<a class="mitem" href="${Panne.telHref(n)}"><div class="mi-t"><b>${esc(l)}</b><small>${esc(n)}</small></div><span class="btn-go" style="padding:0 12px;min-height:38px;display:grid;place-items:center">Anrufen</span></a>`).join('');
+  const x=Panne.extra(); $('#pnPlate').value=x.plate||''; $('#pnPeople').value=x.people||''; $('#pnDog').checked=!!x.dog; $('#pnWhat').value=x.what||''; $('#pnPhone').value=x.phone||'';
+  pnRender();
+  if (PN.info && Date.now()-PN.info.t<5*60000 && pos && hav([pos.lon,pos.lat],[PN.info.lon,PN.info.lat])<150){ pnHelpLoad(); return; }
+  pnLocate();
+}
+async function pnLocate(){
+  const p=pos; if (!p){ PN.info=null; pnRender(); return; }
+  PN.busy=true; if (!PN.info) PN.info={lat:p.lat, lon:p.lon, acc:p.acc, t:Date.now()}; pnRender();
+  try{ PN.info=await Panne.locate(p.lat,p.lon,{heading:p.heading, acc:p.acc}); }catch(e){}
+  PN.busy=false; pnRender(); PN.help=null; pnHelpLoad();
+}
+async function pnHelpLoad(){
+  const el=$('#pnHelp'); if (!PN.info) return;
+  if (PN.help){ pnHelpRender(); return; }
+  el.innerHTML='<div class="fine">Suche Abschleppdienste und Werkstätten in der Nähe …</div>';
+  try{ PN.help=await Panne.help(PN.info.lat,PN.info.lon); pnHelpRender(); }
+  catch(e){ el.innerHTML='<div class="fine">Die Kartendaten-Server antworten gerade nicht – „Ort neu bestimmen“ versucht es noch einmal.</div>'; }
+}
+function pnHelpRender(){
+  const el=$('#pnHelp'), L=PN.help||[];
+  if (!L.length){ el.innerHTML='<div class="fine">Hier ist in OpenStreetMap kein Abschleppdienst und keine Werkstatt eingetragen – ruf deinen Pannendienst an.</div>'; return; }
+  el.innerHTML=L.map((r,i)=>`<div class="mitem"><div class="mi-t"><span class="pnk">${esc(r.label)}</span><b>${esc(r.name)}</b><small>${fmtDist(r.d)}${r.place?' · '+esc(r.place):''}${r.hours?' · '+esc(r.hours):''}${r.phone?' · '+esc(r.phone):''}</small></div>
+    ${r.phone?`<a class="btn-go" href="${Panne.telHref(r.phone)}">Anrufen</a>`:''}<button class="btn2" data-pngo="${i}">Hin</button></div>`).join('');
+}
+['#pnPlate','#pnPeople','#pnWhat','#pnPhone'].forEach(id=>$(id).addEventListener('input',pnRender));
+$('#pnDog').addEventListener('change',pnRender);
+$('#pnShare').addEventListener('click',()=>{ const r=Panne.share($('#pnText').textContent,'Pannen-Zettel'); if (r==='copy') toast('Pannen-Zettel kopiert'); else if (!r) toast('Teilen ist hier nicht möglich'); });
+$('#pnCopy').addEventListener('click',()=>toast(Panne.copy($('#pnText').textContent)?'Pannen-Zettel kopiert':'Kopieren ist hier nicht möglich'));
+$('#pnBig').addEventListener('click',()=>{ const t=$('#pnText'); t.classList.toggle('big'); $('#pnBig').textContent=t.classList.contains('big')?'Normal anzeigen':'Groß zum Vorlesen'; });
+$('#pnRefresh').addEventListener('click',()=>{ PN.help=null; pnLocate(); });
+$('#pnHelp').addEventListener('click',e=>{ const b=e.target.closest('[data-pngo]'); if (!b) return; const r=(PN.help||[])[+b.dataset.pngo]; if (r) goTo({name:r.name, lat:r.lat, lon:r.lon}); });
+$('#btnPanne').addEventListener('click',()=>openMenu('panne'));
+
+// ---------- Netz: unterwegs messen, Karte der eigenen Messungen (netz.js) ----------
+let netT=0;
+function netSetUi(){
+  const ok=!!(window.Netz && Netz.can());
+  $('#netRecRow').hidden=!ok;
+  $('#netCount').textContent = ok ? (Netz.count()? Netz.count().toLocaleString('de-DE')+' Orte gemessen · nur auf diesem Handy gespeichert':'Noch keine Messung – fahr einfach los.')
+    : 'Netz messen geht nur in der Android-App. Die Netz-Karte zeigt Messungen, die auf diesem Gerät gemacht wurden.';
+}
+function netDraw(force){
+  try{
+    if (!map.getLayer('netz-dot')) return;
+    map.setLayoutProperty('netz-dot','visibility',S.netMap?'visible':'none');
+    if (!S.netMap || !window.Netz) return;
+    if (!force && Date.now()-netT<4000) return; netT=Date.now();
+    const b=map.getBounds(); map.getSource('netz').setData(Netz.geojson({s:b.getSouth(), w:b.getWest(), n:b.getNorth(), e:b.getEast()}));
+  }catch(e){}
+}
+map.on('moveend',()=>netDraw(false));
+$('#btnNetClear').addEventListener('click',()=>{ if (!window.Netz) return; if (!confirm('Alle eigenen Netz-Messungen auf diesem Handy löschen?')) return; Netz.clear(); netSetUi(); netDraw(true); toast('Netz-Messungen gelöscht'); });
+
 function setMuteIcon(){ $('#btnMute').innerHTML = S.voice
   ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>'
   : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'; }
@@ -4805,7 +5005,7 @@ async function openSettings(){
   vehToForm(); $('#setMargin').value=S.margin; $('#setCarFuel').value=S.carFuel; keysUnlocked=false; keyDel={}; renderKeys();
   for (const id in T) $('#'+id).checked=S[T[id]];
   $('#setCarCons').value=S.carCons||''; $('#setFuelPrice').value=S.fuelPrice||'';
-  $('#setBreak').value=String(S.breakMin==null?120:S.breakMin); $('#setStories').value=String(S.storyMin||0); $('#setEve').value=String(S.eveH==null?17:S.eveH);
+  $('#setBreak').value=String(S.breakMin==null?120:S.breakMin); $('#setStories').value=String(S.storyMin||0); $('#setNetRec').checked=S.netRec!==false; $('#setNetMap').checked=!!S.netMap; netSetUi(); $('#setEve').value=String(S.eveH==null?17:S.eveH);
   renderToneRows();
   renderLookOpts(); $('#setSfsPkg').value=S.sfsPkg||''; $('#settings').hidden=false;
   const info=$('#storeInfo');
@@ -4837,7 +5037,7 @@ $('#btnSettingsDone').addEventListener('click',()=>{
   for (const id in T) S[T[id]]=$('#'+id).checked;
   if (S.deNames!==deOld) curStyle='';   // Beschriftung geändert: Kartenstil neu laden
   { const x=parseFloat(String($('#setCarCons').value).replace(',','.')); S.carCons = x>0?x:0; const y=parseFloat(String($('#setFuelPrice').value).replace(',','.')); S.fuelPrice = y>0?y:0; fuelPriceCache=null; }
-  S.breakMin=+$('#setBreak').value; S.storyMin=+$('#setStories').value; S.eveH=+$('#setEve').value;
+  S.breakMin=+$('#setBreak').value; S.storyMin=+$('#setStories').value; S.netRec=$('#setNetRec').checked; S.netMap=$('#setNetMap').checked; netDraw(true); S.eveH=+$('#setEve').value;
   save(); setMuteIcon(); updTruckLabel(); drawCams(); applyMapMode(); updCompass(); refreshWeather(true); radioLayout(); $('#settings').hidden=true;
   if (dest && !nav.on) planRoute(); toast('Gespeichert');
 });
@@ -4845,7 +5045,7 @@ $('#btnSettingsDone').addEventListener('click',()=>{
 
 // =====================================================================
 // ---------- Menü: Favoriten, Verlauf, Parken, Adresse, Koordinaten ----------
-const MV_T={zuhause:'Zuhause',home:'Einstellungen',fav:'Favoriten & Verlauf',park:'Geparktes Fahrzeug',addr:'Adresse eingeben',coord:'Koordinaten'};
+const MV_T={panne:'Panne – Hilfe holen',zuhause:'Zuhause',home:'Einstellungen',fav:'Favoriten & Verlauf',park:'Geparktes Fahrzeug',addr:'Adresse eingeben',coord:'Koordinaten'};
 function openMenu(v){ $('#menu').hidden=false; showMv(v||'home'); }
 function closeMenu(){ $('#menu').hidden=true; }
 function showMv(v){
@@ -4856,7 +5056,7 @@ function showMv(v){
   document.querySelectorAll('#menu [id^="mv-"]').forEach(el=>el.hidden = el.id!=='mv-'+v);
   $('#mTitle').textContent=MV_T[v]; $('#mBack').hidden = v==='home';
   if (v==='hist') v='fav';
-  ({home:renderMenuHome, zuhause:renderHome, fav:()=>{renderFavs(); renderHist();}, park:renderPark, coord:renderCoordHere}[v]||(()=>{}))();
+  ({panne:renderPanne, home:renderMenuHome, zuhause:renderHome, fav:()=>{renderFavs(); renderHist();}, park:renderPark, coord:renderCoordHere}[v]||(()=>{}))();
 }
 $('#mv-home').addEventListener('click',e=>{ const b=e.target.closest('[data-mv]'); if (b) showMv(b.dataset.mv); });
 $('#mBack').addEventListener('click',()=>showMv('home'));
@@ -5622,6 +5822,8 @@ async function vcRun(t,dry,noDest){
   if (ASK.open){ if (/^(ja|jawohl|jo|ok|okay|gerne|übernehmen|umfahren|mach das|machen|ja bitte)\b/.test(t)){ if (dry) return true; askAnswer(true); return true; }
     if (/^(nein|nee|ne|nö|nicht|bleiben|abbrechen|lass)\b/.test(t)){ if (dry) return true; askAnswer(false); return true; } }
   const tell=x=>{ say(x,null); micPop(x,5000); };
+  // Panne
+  if (/\bpanne\b|pannenhilfe|liegen geblieben|abschleppdienst|abschleppen/.test(t)){ if (dry) return true; micPop('Panne – Hilfe holen'); openMenu('panne'); return true; }
   // Ortsgeschichten
   if (/(geschichte|geschichten|erzählen|vorlesen)\s*(aus|stopp|stop|beenden|ende)$|hör auf zu erzählen/.test(t)){ if (dry) return true; if (STY.pl) STY.pl.stop(); micPop('Geschichte beendet'); return true; }
   if (/erzähl|ortsgeschichte|geschichte (von|über) (hier|dem ort|diesem ort)|^(eine )?geschichte$/.test(t)){ if (dry) return true; micPop('Ortsgeschichte'); storyNow(); return true; }
@@ -6052,7 +6254,7 @@ function renderLegal(){
    <li>${APPNAME} ist ein privates Projekt und wird unentgeltlich und ohne kommerzielle Absicht bereitgestellt.</li></ul>`:''}
   <h4>Datenschutz</h4><ul>
    <li>${APPNAME} hat keinen eigenen Server, kein Benutzerkonto, keine Werbung, kein Tracking und keine Cookies. Der Herausgeber erhält keine Daten von dir.</li>
-   <li>Gespeichert wird nur auf deinem Gerät: Fahrzeuge, Einstellungen, eigene Zugangsschlüssel, Favoriten, Verlauf, Zuhause, eigene Notizen und Sterne zu Plätzen, selbst angelernte Sprachbefehle, eigene Sperrstellen, Radiosender sowie ein Zwischenspeicher der zuletzt geladenen Ortsgeschichten (höchstens 14 Tage). Du löschst alles, indem du ${IS_APP?'die App-Daten löschst oder die App deinstallierst':'die Website-Daten im Browser löschst'}.</li>
+   <li>Gespeichert wird nur auf deinem Gerät: Fahrzeuge, Einstellungen, eigene Zugangsschlüssel, Favoriten, Verlauf, Zuhause, eigene Notizen und Sterne zu Plätzen, selbst angelernte Sprachbefehle, eigene Sperrstellen, Radiosender sowie ein Zwischenspeicher der zuletzt geladenen Ortsgeschichten (höchstens 14 Tage), deine Angaben für den Pannen-Zettel und die eigenen Netz-Messungen. Du löschst alles, indem du ${IS_APP?'die App-Daten löschst oder die App deinstallierst':'die Website-Daten im Browser löschst'}.</li>
    <li>Dein Standort wird auf dem Gerät verwendet. An einen Dienst geht nur, was für die jeweilige Funktion nötig ist, z. B. Start und Ziel einer Route, die Umgebung für eine Suche oder der ungefähre Ort fürs Wetter.</li>
    <li>Für die Funktionen ruft dein Gerät die folgenden Dienste direkt auf. Dabei sehen diese technisch deine IP-Adresse und die jeweilige Anfrage:</li></ul>
   <ul>
@@ -6065,6 +6267,8 @@ function renderLegal(){
    <li>Unwetterwarnungen in Deutschland: Bright Sky (Daten des Deutschen Wetterdienstes)</li>
    ${RADAR_ON?'<li>Regenradar (nur wenn eingeschaltet): RainViewer</li>':''}
    <li>Ortsbeschreibungen und Ortsgeschichten: Wikipedia, Wikivoyage, Wikisource und Wikidata (Wikimedia Foundation, USA) – für die Ortsgeschichten nur, wenn du sie antippst, per Sprache aufrufst oder unterwegs einschaltest; dabei geht der ungefähre Ort an diese Dienste</li>
+   <li>Panne – Hilfe holen: nur wenn du die Seite öffnest, geht dein Standort an die OpenStreetMap-Abfragedienste (Overpass) und an Photon (Komoot), um Straße, Kilometer, Anschlussstellen, Abschleppdienste und Werkstätten zu finden. Kennzeichen und die anderen Angaben bleiben auf dem Handy, bis du den Pannen-Zettel selbst teilst</li>
+   <li>Netz unterwegs messen (Android-App): Netzart und Empfang werden nur auf diesem Handy gespeichert und nirgendwohin gesendet; ausschalten und löschen in den Einstellungen</li>
    <li>Radio: Senderverzeichnis radio-browser.info, der Ton kommt direkt vom jeweiligen Sender</li>
    <li>Nur wenn du einen eigenen Key einträgst: Tankerkönig, MapTiler</li>
    <li>Nur wenn du es antippst: park4night, Search for Sites</li>
@@ -6097,6 +6301,7 @@ function renderLegal(){
    ${RADAR_ON?`<li>Regenradar: ${L('https://www.rainviewer.com','Weather data by RainViewer')} (frei für private, nicht-kommerzielle Nutzung)</li>`:''}
    <li>Spritpreise (nur mit eigenem Key): Tankerkönig / MTS-K (CC BY 4.0)</li>
    <li>Ortsbeschreibungen und Ortsgeschichten: ${L('https://de.wikipedia.org','Wikipedia')} und ${L('https://de.wikivoyage.org','Wikivoyage')} (${L('https://creativecommons.org/licenses/by-sa/4.0/deed.de','CC BY-SA 4.0')}, Texte gekürzt, Quelle und Link stehen jeweils dabei), Sagen aus ${L('https://de.wikisource.org','Wikisource')} (gemeinfreie oder frei lizenzierte Texte), Fakten aus ${L('https://www.wikidata.org','Wikidata')} (CC0)</li>
+   <li>Pannendienst-Nummern: adac.de und ace.de (Stand Dezember 2026) · Abschleppdienste, Werkstätten, Kilometersteine: OpenStreetMap (ODbL) · Baustellen für den Panorama-Regler: Autobahn GmbH des Bundes</li>
    <li>Verkehrsmeldungen: Autobahn GmbH des Bundes</li>
    <li>Radio-Senderverzeichnis: ${L('https://www.radio-browser.info','radio-browser.info')}</li>
    <li>Kartenprogramm: MapLibre GL JS (BSD-3-Clause, <a href="#" data-lic="vendor/LICENSE-maplibre.txt">Lizenztext</a>) · Schrift: Overpass (SIL Open Font License 1.1, <a href="#" data-lic="vendor/overpass/LICENSE.txt">Lizenztext</a>) – beide sind in der App enthalten, es wird nichts von fremden Servern nachgeladen.</li>

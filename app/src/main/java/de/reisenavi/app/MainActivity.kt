@@ -485,5 +485,59 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 toast("Teilen nicht möglich")
             }
         }
+
+        /** Text über das Android-Teilen-Menü weitergeben (z. B. Pannen-Zettel per SMS, WhatsApp, E-Mail) */
+        @JavascriptInterface
+        fun shareText(text: String, title: String?) {
+            runOnUiThread {
+                try {
+                    val i = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, text) }
+                    startActivity(Intent.createChooser(i, title ?: "Teilen").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                } catch (e: Exception) { toast("Teilen ist nicht möglich") }
+            }
+        }
+
+        /** Mobilfunk jetzt: Netzart (2G–5G), Stärke 0–4, dBm und Anbieter – für den Netz-Check, ohne zusätzliche Berechtigung */
+        @JavascriptInterface
+        fun netInfo(): String {
+            val o = JSONObject()
+            try {
+                val tm = this@MainActivity.getSystemService(android.content.Context.TELEPHONY_SERVICE) as android.telephony.TelephonyManager
+                o.put("op", tm.networkOperatorName ?: "")
+                o.put("sim", tm.simState == android.telephony.TelephonyManager.SIM_STATE_READY)
+                if (Build.VERSION.SDK_INT >= 28) {
+                    val ss = tm.signalStrength
+                    if (ss != null) {
+                        o.put("level", ss.level)
+                        if (Build.VERSION.SDK_INT >= 29) {
+                            var tech = ""
+                            var dbm = Int.MAX_VALUE
+                            for (c in ss.cellSignalStrengths) {
+                                val t = when (c) {
+                                    is android.telephony.CellSignalStrengthNr -> "5G"
+                                    is android.telephony.CellSignalStrengthLte -> "4G"
+                                    is android.telephony.CellSignalStrengthWcdma, is android.telephony.CellSignalStrengthTdscdma -> "3G"
+                                    is android.telephony.CellSignalStrengthGsm, is android.telephony.CellSignalStrengthCdma -> "2G"
+                                    else -> ""
+                                }
+                                if (t.isNotEmpty() && (tech.isEmpty() || t == "5G")) { tech = t; dbm = c.dbm }
+                            }
+                            if (tech.isNotEmpty()) o.put("tech", tech)
+                            if (dbm != Int.MAX_VALUE && dbm != android.telephony.CellInfo.UNAVAILABLE) o.put("dbm", dbm)
+                        }
+                    }
+                }
+            } catch (e: Exception) { }
+            try {
+                val cm = this@MainActivity.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+                val caps = cm.getNetworkCapabilities(cm.activeNetwork)
+                if (caps != null) {
+                    o.put("wifi", caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI))
+                    o.put("cell", caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR))
+                    o.put("down", caps.linkDownstreamBandwidthKbps)
+                }
+            } catch (e: Exception) { }
+            return o.toString()
+        }
     }
 }
