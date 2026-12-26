@@ -1392,6 +1392,10 @@ const EMPTY = {type:'FeatureCollection',features:[]};
 const MAPSTYLES=[
   {id:'map',        name:'Standard',            sub:'OpenFreeMap · unbegrenzt'},
   {id:'bright',     name:'Hell mit Symbolen',   sub:'OpenFreeMap · unbegrenzt'},
+  {id:'bm-wld',     name:'Amtliche Karte',      sub:'basemap.de (BKG) · sehr genau in Deutschland, dazu weltweit'},
+  {id:'bm-top',     name:'Amtliche Karte mit Relief', sub:'basemap.de · mit Gelände, nur Deutschland'},
+  {id:'bm-drk',     name:'Amtliche Karte Nacht', sub:'basemap.de · dunkel (Testbetrieb), nur Deutschland'},
+  {id:'vt-col',     name:'VersaTiles',          sub:'freies OpenStreetMap-Projekt · farbig und klar'},
   {id:'mt-streets', name:'Straßenkarte',        sub:'MapTiler', need:'mtKey'},
   {id:'mt-outdoor', name:'Outdoor',             sub:'Wander- und Radwege, Höhenlinien', need:'mtKey'},
   {id:'mt-topo',    name:'Topografisch',        sub:'Landkarte mit Relief', need:'mtKey'},
@@ -1444,6 +1448,31 @@ function rasterStyle(id){
   (r.over||[]).forEach((t,i)=>{ sources['ov'+i]={type:'raster', tileSize:256, maxzoom:r.maxzoom, tiles:[t]}; layers.push({id:'r-ov'+i,type:'raster',source:'ov'+i}); });
   return {version:8, glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf', sources, layers};
 }
+// Freie Karten mit eigenem Kartenstil: basemap.de/basemap.world (Bund und Länder, CC BY 4.0) und VersaTiles – ohne Key.
+// Der Stil wird einmal geladen und auf die Schrift von OpenFreeMap umgestellt, damit Route, Warnungen und Notizen
+// ihre Beschriftung behalten. Quellenvermerk nach den Nutzungsbedingungen des BKG.
+const BM='https://sgx.geodatenzentrum.de/', BM_YR=new Date().getFullYear();
+const BM_ATTR=`© <a href="https://basemap.de" target="_blank">basemap.de</a> / <a href="https://www.bkg.bund.de" target="_blank">BKG</a> (${BM_YR}) <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>; Datenquellen: © GeoBasis-DE / BKG (${BM_YR}) CC BY 4.0 · Kartenstil verändert (Schrift)`;
+const BM_WLD=`außerhalb Deutschlands: © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap-Mitwirkende</a> ODbL 1.0; © OpenMapTiles; Natural Earth`;
+const EXT={
+  'bm-wld':{url:BM+'gdz_basemapworld_vektor/styles/bm_web_wld_col.json', attr:BM_ATTR+' · '+BM_WLD},
+  'bm-top':{url:BM+'gdz_basemapde_vektor/styles/bm_web_top.json', attr:BM_ATTR},
+  'bm-drk':{url:'https://basemap.de/data/produkte/web_vektor/styles/bm_web_drk.json', attr:BM_ATTR},
+  'vt-col':{url:'https://tiles.versatiles.org/assets/styles/colorful/style.json'}};
+const EXT_CACHE={}, EXT_LOAD={};
+const notoFont=tf=>{ const t=JSON.stringify(tf); return [/bold|black|heavy|semi|medium|demi/i.test(t)?'Noto Sans Bold':/italic|oblique/i.test(t)?'Noto Sans Italic':'Noto Sans Regular']; };
+function extStyle(id){
+  if (EXT_CACHE[id]) return Promise.resolve(EXT_CACHE[id]);
+  if (EXT_LOAD[id]) return EXT_LOAD[id];
+  const e=EXT[id];
+  return EXT_LOAD[id]=fetch(e.url).then(r=>{ if (!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(st=>{
+    st.glyphs='https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
+    (st.layers||[]).forEach(l=>{ if (l.layout && l.layout['text-font']) l.layout['text-font']=notoFont(l.layout['text-font']); });
+    // Quellenvermerk über eine leere Hilfsquelle – so erscheint er sicher, auch wenn die Kachelbeschreibung ihn überschreibt
+    if (e.attr){ st.sources['attr-ext']={type:'geojson',data:EMPTY,attribution:e.attr};
+      st.layers.push({id:'attr-ext',type:'circle',source:'attr-ext',paint:{'circle-opacity':0,'circle-radius':0}}); }
+    EXT_CACHE[id]=st; delete EXT_LOAD[id]; return st; }).catch(err=>{ delete EXT_LOAD[id]; throw err; });
+}
 const map = new maplibregl.Map({ container:'map', style: styleUrl(),
   center:(LS.get('navView',null)||{c:[10.4,51.2]}).c, zoom:(LS.get('navView',null)||{z:5.5}).z, attributionControl:false });
 // Reise Navi: Quellenangabe immer sichtbar unten rechts auf der Karte (OpenStreetMap verlangt das)
@@ -1494,13 +1523,16 @@ function styleUrl(){
       layers:[{id:'mapy-bg',type:'background',paint:{'background-color':'#f2efe9'}},{id:'mapy',type:'raster',source:'mapy'}]};
   }
   if (RASTER[m]) return rasterStyle(m);
+  if (EXT[m]) return EXT_CACHE[m] ? JSON.parse(JSON.stringify(EXT_CACHE[m])) : STYLES.light;
   if (m==='esat') return SAT_STYLE ? JSON.parse(JSON.stringify(SAT_STYLE)) : STYLES.light;
   return darkEff()?STYLES.dark:STYLES.light;
 }
 let curStyle=curMode()+(darkEff()?'d':'')+(S.autoDark&&isNight()?'n':'');
 // gespeicherte Satellitenkarte nach dem Start nachladen
-if (curMode()==='esat') setTimeout(applyMapMode,0);
+if (curMode()==='esat' || EXT[curMode()]) setTimeout(applyMapMode,0);
 function applyMapMode(){
+  if (EXT[curMode()] && !EXT_CACHE[curMode()] && !(S.autoDark && isNight())) extStyle(curMode()).then(()=>{ curStyle=''; applyMapMode(); })
+    .catch(()=>{ toast('Diese Karte ist gerade nicht erreichbar – zurück zur Standardkarte',3500); S.mapMode='map'; save(); curStyle=''; applyMapMode(); });
   if (curMode()==='esat' && !SAT_STYLE && !(S.autoDark && isNight())) satStyle().then(()=>{ curStyle=''; applyMapMode(); }).catch(()=>toast('Satellitenkarte gerade nicht erreichbar',3000));
   const key=curMode()+(darkEff()?'d':'')+(S.autoDark&&isNight()?'n':''); if (key!==curStyle){ curStyle=key; map.setStyle(styleUrl(),{diff:false}); }
   $('#mapyLogo').hidden = !curMode().startsWith('mapy');
@@ -5913,7 +5945,7 @@ function renderLegal(){
    <li>Dein Standort wird auf dem Gerät verwendet. An einen Dienst geht nur, was für die jeweilige Funktion nötig ist, z. B. Start und Ziel einer Route, die Umgebung für eine Suche oder der ungefähre Ort fürs Wetter.</li>
    <li>Für die Funktionen ruft dein Gerät die folgenden Dienste direkt auf. Dabei sehen diese technisch deine IP-Adresse und die jeweilige Anfrage:</li></ul>
   <ul>
-   <li>Karten: OpenFreeMap, je nach Auswahl OpenTopoMap oder das Satellitenbild von EOX IT Services (Österreich)</li>
+   <li>Karten: OpenFreeMap, je nach Auswahl basemap.de des Bundesamts für Kartographie und Geodäsie (BKG, Deutschland), VersaTiles (Deutschland), OpenTopoMap oder das Satellitenbild von EOX IT Services (Österreich)</li>
    <li>Route, Tempolimits und Höhenprofil: ${srvLabel('valhalla')}</li>
    <li>Orts- und Adresssuche: ${srvLabel('photon')}</li>
    <li>Stellplätze, Tankstellen, Blitzer: ${srvLabel('overpass')}</li>
@@ -5943,6 +5975,8 @@ function renderLegal(){
   <h4>Quellen und Lizenzen</h4><ul>
    <li>Kartendaten © OpenStreetMap-Mitwirkende, ${L('https://www.openstreetmap.org/copyright','Open Database License (ODbL)')} · ${L('https://www.openstreetmap.org/fixthemap','Fehler in der Karte melden')}</li>
    <li>Karten „Standard“ und „Hell“: ${L('https://openfreemap.org','OpenFreeMap')}, © OpenMapTiles</li>
+   <li>Amtliche Karten: ${L('https://basemap.de','© basemap.de')} / ${L('https://www.bkg.bund.de','BKG')} ${BM_YR} ${L('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')}; Datenquellen: © GeoBasis-DE / BKG ${BM_YR} CC BY 4.0; außerhalb Deutschlands (basemap.world): © OpenStreetMap-Mitwirkende ODbL 1.0, © OpenMapTiles, Natural Earth. Kartenstil verändert (Schrift).</li>
+   <li>Karte „VersaTiles“: ${L('https://versatiles.org','VersaTiles')}, © OpenStreetMap-Mitwirkende</li>
    <li>OpenTopoMap: ${L('https://opentopomap.org','OpenTopoMap')} (CC-BY-SA), Höhendaten SRTM</li>
    <li>Satellitenbild: ${L('https://cloudless.eox.at','EOxCloudless')} by EOX IT Services GmbH (Contains modified Copernicus Sentinel data ${EOX_YEAR}), frei für nicht-kommerzielle Nutzung (CC BY-NC-SA 4.0)</li>
    <li>Routing: Valhalla (MIT-Lizenz) ${SRV.valhalla===SRV_DEF.valhalla?`auf den Servern des ${L('https://fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen','FOSSGIS e.V.')}`:'auf dem '+srvLabel('valhalla')}</li>
