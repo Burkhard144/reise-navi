@@ -52,8 +52,8 @@ async function revGeo(lat, lon) {
   return { street, city: a.city || a.town || a.village || a.district || a.county || '', postcode: a.postcode || '', country: a.country || '', cc: (a.countrycode || '').toUpperCase(),
     text: [street || (a.type !== 'city' ? a.name : ''), [a.postcode, a.city || a.district || a.county].filter(Boolean).join(' ')].filter(Boolean).join(', ') };
 }
-const fmtKm = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : String(v); };
-const fmtD = m => m < 950 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' km';
+const fmtKm = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n.toLocaleString(I18N.loc, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : String(v); };
+const fmtD = m => m < 950 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toLocaleString(I18N.loc, { maximumFractionDigits: 1 }) + ' km';
 function jLabel(t) {
   const n = t.name || '', ref = t.ref || '';
   if (/kreuz|dreieck|\bAK\b|\bAD\b/i.test(n)) return n;
@@ -168,12 +168,12 @@ function vehicle() {
   return { car, name: car ? 'PKW' : (v.name || s.name || 'Wohnmobil'), height: car ? null : +v.height || null, width: car ? null : +v.width || null,
     length: car ? null : +v.length || null, weight: car ? null : +v.weight || null };
 }
-const m2 = v => (+v).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m';
-const t1 = v => (+v).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' t';
+const m2 = v => (+v).toLocaleString(I18N.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m';
+const t1 = v => (+v).toLocaleString(I18N.loc, { maximumFractionDigits: 1 }) + ' t';
 function note(i, veh, x) {
   x = x || {}; veh = veh || vehicle();
   const L = [];
-  const when = new Date(i && i.t || Date.now()).toLocaleString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const when = new Date(i && i.t || Date.now()).toLocaleString(I18N.loc, { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   L.push('PANNE – bitte um Hilfe');
   L.push('Zeit: ' + when + ' Uhr');
   if (i) {
@@ -193,7 +193,7 @@ function note(i, veh, x) {
   if (ppl) L.push(ppl);
   if (x.what) L.push('Was ist los: ' + x.what);
   if (x.phone) L.push('Rückruf: ' + x.phone);
-  return L.join('\n');
+  return L.map(l => window.I18N ? I18N.t(l) : l).join('\n');   // in der Sprache der App
 }
 function share(text, title) {
   try { if (window.AndroidBridge && AndroidBridge.shareText) { AndroidBridge.shareText(text, title || 'Pannen-Zettel'); return 'android'; } } catch (e) {}

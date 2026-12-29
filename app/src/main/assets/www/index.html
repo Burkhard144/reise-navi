@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<script src="i18n.js" data-key="reisenavi.lang"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#155DA6">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1327,6 +1328,7 @@ body.rbar #signCol{bottom:calc(var(--sab,env(safe-area-inset-bottom,0px)) + 138p
         <label class="toggle"><span>Blitzer in Deutschland anzeigen<small>In Deutschland ist die Nutzung während der Fahrt verboten (§ 23 Abs. 1c StVO, bis 75 € und 1 Punkt). In Großbritannien ist die Warnung automatisch an, in Frankreich und der Schweiz immer aus.</small></span><input id="setCamsDE" type="checkbox"></label>
     </div></details>
     <details class="grp" name="set"><summary>Karte &amp; Darstellung</summary><div class="gb">
+    <div class="toggle" id="langRow"><span>Sprache der App<small id="langName" data-noi18n>Deutsch</small></span><button id="btnLang" type="button" class="btn2" style="flex:none;height:38px;padding:0 14px">Ändern</button></div>
     <label class="toggle"><span>Entfernungen in Meilen<small>Für Großbritannien, sonst Kilometer</small></span><input id="setMiles" type="checkbox"></label>
     <label class="toggle"><span>Dunkle Karte<small>Gilt für die Ansicht „Standard“</small></span><input id="setDark" type="checkbox"></label>
     <label class="toggle"><span>Nachts automatisch dunkle Karte<small>Ab Sonnenuntergang dunkle Standard-Karte, morgens wieder deine Kartenansicht</small></span><input id="setAutoDark" type="checkbox"></label>
@@ -1462,7 +1464,7 @@ const STANDALONE = (window.matchMedia && matchMedia('(display-mode: standalone)'
 const LOC_HELP = IOS
   ? 'Standort freigeben: iPhone-Einstellungen → Datenschutz & Sicherheit → Ortungsdienste → Safari-Websites → „Beim Verwenden der App“. Dann die Seite neu laden.'
   : 'Links neben der Adresse auf das Symbol tippen → Berechtigungen → Standort → Zulassen.';
-const DEF = { name:'Mein Wohnmobil', height:3.10, width:2.30, length:8.0, weight:3.5, axle:2.0, margin:0.15,
+const DEF = { name:(window.I18N ? I18N.t('Mein Wohnmobil') : 'Mein Wohnmobil'), height:3.10, width:2.30, length:8.0, weight:3.5, axle:2.0, margin:0.15,
   narrow:true, camsDE:true, appFloat:true, ferry:false, toll:false, miles:false, voice:true, dark:false, profile:'truck' };
 const S = Object.assign({}, DEF, LS.get('navSettings', {}));
 delete S.vHost;   // Version 1.1.6 hatte ein Eingabefeld dafür
@@ -1485,6 +1487,8 @@ const BUILTIN=(()=>{ const out={};
   return out; })();
 Object.keys(BUILTIN).forEach(k=>{ S[k]=BUILTIN[k]; });
 (S.vehicles||[]).forEach(v=>{ if (!v.fuel) v.fuel='diesel'; });
+// Vorgabename des Fahrzeugs in der Sprache der App (z. B. wenn die Sprache erst beim ersten Start gewählt wurde)
+if (window.I18N && I18N.code!=='de'){ const MW=I18N.t('Mein Wohnmobil'); if (S.name==='Mein Wohnmobil') S.name=MW; (S.vehicles||[]).forEach(v=>{ if (v.name==='Mein Wohnmobil') v.name=MW; }); }
 if (!Array.isArray(S.vehicles) || !S.vehicles.length){
   S.vehicles=[{id:'v1', name:S.name, height:S.height, width:S.width, length:S.length, weight:S.weight, axle:S.axle, vmax:0, fuel:'diesel'}];
   S.veh='v1';
@@ -1501,8 +1505,8 @@ const save = () => LS.set('navSettings', plainS());
 if ('serviceWorker' in navigator && location.protocol==='https:' && !window.Capacitor && !window.AndroidBridge) navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 // ---------- Hilfen ----------
-const nf1 = new Intl.NumberFormat('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
-const nf2 = new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const nf1 = new Intl.NumberFormat(I18N.loc,{minimumFractionDigits:1,maximumFractionDigits:1});
+const nf2 = new Intl.NumberFormat(I18N.loc,{minimumFractionDigits:2,maximumFractionDigits:2});
 function toast(msg, ms=3200){ const t=$('#toast'); t.textContent=msg; t.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>t.hidden=true, ms); }
 function feet(m){ const inch=Math.round(m/0.0254); return Math.floor(inch/12)+"′"+(inch%12)+"″"; }
 function fmtDist(m){
@@ -1517,7 +1521,7 @@ function spokenDist(m){
 }
 function fmtTime(sec){ const m=Math.round(sec/60); if (m<60) return m+' min'; return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0'); }
 function fmtDur(sec){ const m=Math.round(sec/60); return m<60 ? m+' min' : Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' h'; }
-function fmtClock(sec){ return new Date(Date.now()+sec*1000).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}); }
+function fmtClock(sec){ return new Date(Date.now()+sec*1000).toLocaleTimeString(I18N.loc,{hour:'2-digit',minute:'2-digit'}); }
 function hav(a,b){ const R=6371000,toR=Math.PI/180; const dLa=(b[1]-a[1])*toR, dLo=(b[0]-a[0])*toR; const x=Math.sin(dLa/2)**2+Math.cos(a[1]*toR)*Math.cos(b[1]*toR)*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.sqrt(x)); }
 function bearing(a,b){ const toR=Math.PI/180; const y=Math.sin((b[0]-a[0])*toR)*Math.cos(b[1]*toR); const x=Math.cos(a[1]*toR)*Math.sin(b[1]*toR)-Math.sin(a[1]*toR)*Math.cos(b[1]*toR)*Math.cos((b[0]-a[0])*toR); return (Math.atan2(y,x)/toR+360)%360; }
 function decode6(str){ let i=0,lat=0,lon=0; const out=[]; while(i<str.length){ let b,s=0,r=0; do{ b=str.charCodeAt(i++)-63; r|=(b&31)<<s; s+=5; }while(b>=32); lat+=(r&1)?~(r>>1):(r>>1); s=0; r=0; do{ b=str.charCodeAt(i++)-63; r|=(b&31)<<s; s+=5; }while(b>=32); lon+=(r&1)?~(r>>1):(r>>1); out.push([lon/1e6,lat/1e6]); } return out; }
@@ -1622,7 +1626,7 @@ let viewT=0; map.on('moveend',()=>{ clearTimeout(viewT); viewT=setTimeout(()=>{ 
 let mapReady=false;
 map.on('style.load', ()=>{ try{ TXT.orig={}; applyMapText(); }catch(_){} $('#mapyLogo').hidden = !curMode().startsWith('mapy'); addLayers(); try{ RADAR.added=0; radarApply(); }catch(_){} if (!mapReady){ mapReady=true; restoreActive(); } });
 // Kartenbeschriftung auf Deutsch: Länder-, Orts- und Gewässernamen mit name:de, wo vorhanden (abschaltbar in den Einstellungen)
-const DE_NAME = ['coalesce', ['get','name:de'], ['get','name_de'], ['get','name:latin'], ['get','name']];
+const DE_NAME = I18N.code!=='de' ? I18N.nameExpr() : ['coalesce', ['get','name:de'], ['get','name_de'], ['get','name:latin'], ['get','name']];   // Namen in der Sprache der App
 function deNames(){
   let de = S.deNames !== false;
   if (!de) return;
@@ -3078,7 +3082,7 @@ async function destHours(route){
   const eta=new Date(Date.now()+route.time*1000);
   if (f(eta)){ let t=new Date(eta); for (let k=0;k<4;k++){ t=new Date(t.getTime()+15*60000); if (!f(t)){ route.hoursTxt=`Am Ziel: schließt um ${hm(t-0)} – knapp nach deiner Ankunft (${hm(eta-0)})`; route.hoursSay=`Achtung, dein Ziel schließt schon um ${hm(t-0)} Uhr.`; break; } } }
   else { let t=new Date(eta), found=null; for (let k=1;k<=7*96;k++){ t=new Date(eta.getTime()+k*15*60000); if (f(t)){ found=t; break; } }
-    const day=found ? (found.toDateString()===eta.toDateString()?'heute':(new Date(eta.getTime()+864e5).toDateString()===found.toDateString()?'morgen':found.toLocaleDateString('de-DE',{weekday:'long'}))) : '';
+    const day=found ? (found.toDateString()===eta.toDateString()?'heute':(new Date(eta.getTime()+864e5).toDateString()===found.toDateString()?'morgen':found.toLocaleDateString(I18N.loc,{weekday:'long'}))) : '';
     route.hoursTxt=`Am Ziel: bei Ankunft um ${hm(eta-0)} <b>geschlossen</b>${found?` – öffnet ${day} um ${hm(found-0)}`:''}`;
     route.hoursSay=`Achtung: Bei deiner Ankunft um ${hm(eta-0)} Uhr hat das Ziel geschlossen.${found?` Es öffnet ${day} um ${hm(found-0)} Uhr.`:''}`; }
   renderExtra(route);
@@ -3954,14 +3958,15 @@ async function wikiQuery(lang, lat, lon){
     thumb:p.thumbnail&&p.thumbnail.source, wiki:{lang,title:p.title}, t:{}}));
 }
 async function wikiLoad(onRoute, center, ahead, range, here){
-  const langs = ['DE','AT','CH','LI','LU'].includes(country||'DE') ? ['de'] : ['de','en'];
+  const WL = I18N.wp;   // Wikipedia zuerst in der Sprache der App
+  const langs = WL!=='de' ? [...new Set([WL,'en'])] : ['DE','AT','CH','LI','LU'].includes(country||'DE') ? ['de'] : ['de','en'];
   const centers = onRoute ? samplePts(ahead, ahead+range, 15000).slice(0,7).map(p=>[p[1],p[0]]) : [center];
   const found=new Map();
   for (const c of centers){
     const res = await Promise.all(langs.map(l=>wikiQuery(l,c[0],c[1]).catch(()=>[])));
     res.flat().forEach(p=>{ if (found.has(p.id)) return;
       // englischen Artikel weglassen, wenn es dort schon einen deutschen gibt
-      if (p.wiki.lang!=='de' && [...found.values()].some(o=>o.wiki.lang==='de' && hav(o.ll,p.ll)<80)) return;
+      if (p.wiki.lang!==WL && [...found.values()].some(o=>o.wiki.lang===WL && hav(o.ll,p.ll)<80)) return;
       found.set(p.id,p); });
   }
   let out=[...found.values()].map(p=>{
@@ -3987,7 +3992,7 @@ async function toggleWiki(it, p){
 }
 function readAloud(text, lang){
   if (!text) return;
-  if (window.AndroidBridge){ try{ if (AndroidBridge.isSpeaking()) AndroidBridge.stop(); else AndroidBridge.speak(text, lang==='de'?'de':'en', 1.0); }catch(e){} return; }
+  if (window.AndroidBridge){ try{ if (AndroidBridge.isSpeaking()) AndroidBridge.stop(); else AndroidBridge.speak(text, lang, 1.0); }catch(e){} return; }
   if (!('speechSynthesis' in window)) return;
   if (speechSynthesis.speaking){ speechSynthesis.cancel(); return; }
   const u=new SpeechSynthesisUtterance(text);
@@ -4526,8 +4531,8 @@ function navStep(){
   // zusätzliche frühe Ansage auf schnellen Straßen (ab ca. 60 km/h), etwa 2 km vorher
   if (early && sp0>16.5){ const farD=Math.min(2600, Math.max(1500, sp0*65));
     if (dmE<=farD && dmE>alertD*1.4 && !nav.spoken[key+'f']){ nav.spoken[key+'f']=1; say('In '+spokenDist(dm)+': '+(m.verbal_transition_alert_instruction||m.verbal_pre_transition_instruction||m.instruction)); } }
-  if (dmE<=pre && !nav.spoken[key+'p']){ nav.spoken[key+'p']=1; nav.spoken[key+'a']=1; const lh=laneHintFor(mi); say((m.verbal_pre_transition_instruction||m.instruction)+(lh?' '+lh+'.':'')); }
-  else if (dmE<=alertD && dmE>pre*1.6 && !nav.spoken[key+'a']){ nav.spoken[key+'a']=1; const lh=laneHintFor(mi); say('In '+spokenDist(dm)+': '+(m.verbal_transition_alert_instruction||m.verbal_pre_transition_instruction||m.instruction)+(lh?' '+lh+'.':'')); }
+  if (dmE<=pre && !nav.spoken[key+'p']){ nav.spoken[key+'p']=1; nav.spoken[key+'a']=1; const lh=laneHintFor(mi); say((window.I18N?I18N.t(m.verbal_pre_transition_instruction||m.instruction):(m.verbal_pre_transition_instruction||m.instruction))+(lh?' '+lh+'.':'')); }
+  else if (dmE<=alertD && dmE>pre*1.6 && !nav.spoken[key+'a']){ nav.spoken[key+'a']=1; const lh=laneHintFor(mi); { const sx='In '+spokenDist(dm)+': '+(m.verbal_transition_alert_instruction||m.verbal_pre_transition_instruction||m.instruction); say((window.I18N?I18N.t(sx):sx)+(lh?' '+lh+'.':'')); } }
   // Restzeit
   const remT=R.time*(rem/R.total);
   const tDelay=(R.traffic||[]).filter(t=>t.along+(t.len||0)>R.along).reduce((s2,t)=>s2+(t.delay||0),0);
@@ -4749,7 +4754,7 @@ function laneText(info, lv){
   if (cont && n-c>=2 && idx[0]>0 && idx[c-1]<n-1) return `Die mittleren Spuren ${verb}`;
   return '';
 }
-function laneHintFor(mi){ const info=R&&R.lanes&&R.lanes.get(mi); if (!info) return ''; return laneText(info, laneValid(info)); }
+function laneHintFor(mi){ const info=R&&R.lanes&&R.lanes.get(mi); if (!info) return ''; const s=laneText(info, laneValid(info)); return window.I18N ? I18N.t(s) : s; }
 function updateLanes(mi, dm){
   const box=$('#lanes'), info=R.lanes&&R.lanes.get(mi), m=R.man[mi];
   const reach = isRamp(m&&m.type) || (m&&m.type===22) ? 2000 : 700;
@@ -4937,7 +4942,7 @@ function say(text, kind){
   if (!S.voice) return;
   radioDuck(wait, wait + 900 + text.length*75);
   const vv=voiceVol()*spdVolFactor();
-  if (window.AndroidBridge){ const go=()=>{ try{ if (AndroidBridge.speakV) AndroidBridge.speakV(text,'de',1.0,vv); else AndroidBridge.speak(text,'de',1.0); }catch(e){} }; if (wait) setTimeout(go, wait+40); else go(); return; }
+  if (window.AndroidBridge){ const go=()=>{ try{ const tx=I18N.t(text), lg=I18N.code; if (AndroidBridge.speakV) AndroidBridge.speakV(tx,lg,1.0,vv); else AndroidBridge.speak(tx,lg,1.0); }catch(e){} }; if (wait) setTimeout(go, wait+40); else go(); return; }
   if (!('speechSynthesis' in window)) return;
   const u=new SpeechSynthesisUtterance(text); u.lang='de-DE'; if (deVoice) u.voice=deVoice; u.rate=1.0; u.volume=vv; u.pitch=1.05;
   if (wait) setTimeout(()=>speechSynthesis.speak(u), wait+40); else speechSynthesis.speak(u);
@@ -5146,7 +5151,7 @@ let netT=0;
 function netSetUi(){
   const ok=!!(window.Netz && Netz.can());
   $('#netRecRow').hidden=!ok;
-  $('#netCount').textContent = ok ? (Netz.count()? Netz.count().toLocaleString('de-DE')+' Orte gemessen · nur auf diesem Handy gespeichert':'Noch keine Messung – fahr einfach los.')
+  $('#netCount').textContent = ok ? (Netz.count()? Netz.count().toLocaleString(I18N.loc)+' Orte gemessen · nur auf diesem Handy gespeichert':'Noch keine Messung – fahr einfach los.')
     : 'Netz messen geht nur in der Android-App. Die Netz-Karte zeigt Messungen, die auf diesem Gerät gemacht wurden.';
 }
 function netDraw(force){
@@ -5682,7 +5687,7 @@ $('#menu').addEventListener('click',e=>{ if (e.target.id==='menu') closeMenu(); 
 function renderMenuHome(){
   const f=LS.get('navFavs',[]).length, h=LS.get('navRecent',[]).length;
   $('#mtFav').textContent = f+' ★ · '+h+' Ziele';
-  $('#mtPark').textContent = S.park ? 'seit '+new Date(S.park.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}) : 'nicht gemerkt';
+  $('#mtPark').textContent = S.park ? 'seit '+new Date(S.park.t).toLocaleTimeString(I18N.loc,{hour:'2-digit',minute:'2-digit'}) : 'nicht gemerkt';
 }
 // Ziel übernehmen und Navigation mit Countdown starten
 function goTo(h){
@@ -5708,7 +5713,7 @@ $('#favList').addEventListener('click',e=>{
   const b=e.target.closest('[data-fd]'); if(!b) return; const favs=LS.get('navFavs',[]); favs.splice(+b.dataset.fd,1); LS.set('navFavs',favs); renderFavs(); updFavBtn(); });
 $('#btnFavHere').addEventListener('click',async()=>{
   if (!pos){ toast('Noch keine GPS-Position.'); return; }
-  const f={name:'Mein Ort '+new Date().toLocaleDateString('de-DE'), sub:'', lat:pos.lat, lon:pos.lon};
+  const f={name:'Mein Ort '+new Date().toLocaleDateString(I18N.loc), sub:'', lat:pos.lat, lon:pos.lon};
   const favs=LS.get('navFavs',[]); favs.unshift(f); LS.set('navFavs',favs); renderFavs(); toast('Gespeichert – tippe auf den Namen, um ihn zu ändern');
   f.sub=await revGeo(f.lat,f.lon); const fv=LS.get('navFavs',[]); const k=fv.findIndex(x=>sameSpot(x,f)); if (k>=0 && f.sub){ fv[k].sub=f.sub; LS.set('navFavs',fv); if (!$('#mv-fav').hidden) renderFavs(); }
 });
@@ -5722,7 +5727,7 @@ function addHistory(h){
 function renderHist(){
   const rec=LS.get('navRecent',[]), box=$('#histList');
   $('#btnHistClear').hidden=!rec.length;
-  box.innerHTML = rec.length ? rec.map((h,i)=>`<div class="mitem"><div class="mi-t"><b>${esc(h.name)}</b><small>${h.t?new Date(h.t).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' · ':''}${esc(h.sub||'')}</small></div><button class="pbtn go" data-hgo="${i}">Los</button><button class="iconbtn" data-hd="${i}" aria-label="Eintrag löschen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')
+  box.innerHTML = rec.length ? rec.map((h,i)=>`<div class="mitem"><div class="mi-t"><b>${esc(h.name)}</b><small>${h.t?new Date(h.t).toLocaleDateString(I18N.loc,{day:'2-digit',month:'2-digit'})+' · ':''}${esc(h.sub||'')}</small></div><button class="pbtn go" data-hgo="${i}">Los</button><button class="iconbtn" data-hd="${i}" aria-label="Eintrag löschen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')
     : '<p class="fine">Der Verlauf ist leer.</p>';
 }
 $('#histList').addEventListener('click',e=>{
@@ -5756,7 +5761,7 @@ function renderPark(){
   ['#btnParkGo','#btnParkShow','#btnParkDel'].forEach(x=>$(x).hidden=!p);
   if (!p){ box.innerHTML='Kein Parkplatz gemerkt. Tippe auf „Hier geparkt“, wenn du das Auto abstellst.'; $('#parkNote').value=''; return; }
   const mins=Math.round((Date.now()-p.t)/60000), ago=mins<60?mins+' min':Math.floor(mins/60)+' h '+String(mins%60).padStart(2,'0')+' min';
-  box.innerHTML=`<b>Geparkt um ${new Date(p.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</b> · vor ${ago}<br>${esc(p.addr||fmtLL(p.lat,p.lon))}${pos?'<br>'+fmtDist(hav([pos.lon,pos.lat],[p.lon,p.lat]))+' entfernt':''}`;
+  box.innerHTML=`<b>Geparkt um ${new Date(p.t).toLocaleTimeString(I18N.loc,{hour:'2-digit',minute:'2-digit'})}</b> · vor ${ago}<br>${esc(p.addr||fmtLL(p.lat,p.lon))}${pos?'<br>'+fmtDist(hav([pos.lon,pos.lat],[p.lon,p.lat]))+' entfernt':''}`;
   $('#parkNote').value=p.note||'';
 }
 $('#btnParkHere').addEventListener('click',()=>parkHere(false));
@@ -5927,15 +5932,15 @@ async function importFiles(files){
     }catch(e){ toast(f.name+': '+e.message,5000); }
   }
   myCount(); const ok=await kvSet('myplaces', MY.items);
-  st.textContent = added ? `${added.toLocaleString('de-DE')} Plätze übernommen${skipped?', '+skipped+' doppelte übersprungen':''}.${ok?'':' Achtung: Speichern fehlgeschlagen, nach Neustart weg.'}` : 'Keine Plätze in den Dateien gefunden.';
+  st.textContent = added ? `${added.toLocaleString(I18N.loc)} Plätze übernommen${skipped?', '+skipped+' doppelte übersprungen':''}.${ok?'':' Achtung: Speichern fehlgeschlagen, nach Neustart weg.'}` : 'Keine Plätze in den Dateien gefunden.';
   poiCache.forEach((_,k)=>{ if (k.startsWith('cmine')) poiCache.delete(k); });
   renderMine();
 }
 function renderMine(){
   const hid=S.myHidden||[], gs=Object.entries(MY.groups).sort((a,b)=>a[0].localeCompare(b[0],'de'));
   $('#btnMyClear').hidden=!gs.length;
-  $('#myGroups').innerHTML = gs.length ? '<div class="fine">Listen (Haken = in der Suche zeigen)</div>'+gs.map(([g,n])=>`<label class="mgrp"><input type="checkbox" data-g="${esc(g)}" ${hid.includes(g)?'':'checked'}><span>${esc(g)}</span><small>${n.toLocaleString('de-DE')}</small></label>`).join('') : '';
-  if (!$('#myStat').textContent) $('#myStat').textContent = MY.items.length ? `${MY.items.length.toLocaleString('de-DE')} Plätze gespeichert. In „Unterwegs finden“ unter „Meine Plätze“.` : '';
+  $('#myGroups').innerHTML = gs.length ? '<div class="fine">Listen (Haken = in der Suche zeigen)</div>'+gs.map(([g,n])=>`<label class="mgrp"><input type="checkbox" data-g="${esc(g)}" ${hid.includes(g)?'':'checked'}><span>${esc(g)}</span><small>${n.toLocaleString(I18N.loc)}</small></label>`).join('') : '';
+  if (!$('#myStat').textContent) $('#myStat').textContent = MY.items.length ? `${MY.items.length.toLocaleString(I18N.loc)} Plätze gespeichert. In „Unterwegs finden“ unter „Meine Plätze“.` : '';
 }
 $('#myFile').addEventListener('change',e=>{ const fs=[...e.target.files]; e.target.value=''; if (fs.length) importFiles(fs); });
 $('#myGroups').addEventListener('change',e=>{ const c=e.target.closest('[data-g]'); if (!c) return; const g=c.dataset.g; let h=S.myHidden||[]; h=c.checked?h.filter(x=>x!==g):[...new Set([...h,g])]; S.myHidden=h; save(); });
@@ -6129,7 +6134,7 @@ function renderWxChip(){
 function hourIdx(times, ms){ let best=0, bd=1e15; times.forEach((t,i)=>{ const d=Math.abs(Date.parse(t+'Z')-ms); if (d<bd){ bd=d; best=i; } }); return best; }
 function renderWxPop(){
   const d=WX.data; if (!d) return; const c=d.current, h=d.hourly, i0=hourIdx(h.time, Date.now());
-  const hrs=[1,2,3,4,5,6].map(k=>i0+k).filter(i=>i<h.time.length).map(i=>`<div>${new Date(Date.parse(h.time[i]+'Z')).toLocaleTimeString('de-DE',{hour:'2-digit'})}<br>${wxIcon(h.weather_code[i],1)}${Math.round(h.temperature_2m[i])}°<br><span style="color:var(--accent)">${h.precipitation_probability[i]??0}%</span></div>`).join('');
+  const hrs=[1,2,3,4,5,6].map(k=>i0+k).filter(i=>i<h.time.length).map(i=>`<div>${new Date(Date.parse(h.time[i]+'Z')).toLocaleTimeString(I18N.loc,{hour:'2-digit'})}<br>${wxIcon(h.weather_code[i],1)}${Math.round(h.temperature_2m[i])}°<br><span style="color:var(--accent)">${h.precipitation_probability[i]??0}%</span></div>`).join('');
   const lv=windLvl(c.wind_gusts_10m);
   $('#wxPop').innerHTML=`<div class="wxnow">${wxIcon(c.weather_code,c.is_day)}<div><b>${Math.round(c.temperature_2m)}°</b> ${WXC(c.weather_code)[0]}<br><span style="color:var(--ink-soft)">Wind ${Math.round(c.wind_speed_10m)} km/h · Böen ${Math.round(c.wind_gusts_10m)} km/h${c.precipitation>0?' · '+c.precipitation+' mm':''}</span></div></div>`+
     (lv?`<div class="wxwarn">${lv===2?'Sturmböen':'Starke Böen'} – mit dem Wohnmobil langsamer fahren, Brücken und freie Strecken meiden.</div>`:'')+
@@ -6144,7 +6149,7 @@ async function wxForDest(){
   try{
     const d=await wxGet(dest.lat,dest.lon); if (route!==R) return;
     const h=d.hourly, ms=Date.now()+route.time*1000, i=hourIdx(h.time, ms), g=h.wind_gusts_10m[i], lv=windLvl(g);
-    box.innerHTML=`${wxIcon(h.weather_code[i],1)}<div>Am Ziel bei Ankunft (${new Date(ms).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}): <b>${Math.round(h.temperature_2m[i])}°</b> ${WXC(h.weather_code[i])[0]}, Regen ${h.precipitation_probability[i]??0} %, Böen ${Math.round(g)} km/h${lv?' – <b>Vorsicht Wind</b>':''}</div>`;
+    box.innerHTML=`${wxIcon(h.weather_code[i],1)}<div>Am Ziel bei Ankunft (${new Date(ms).toLocaleTimeString(I18N.loc,{hour:'2-digit',minute:'2-digit'})}): <b>${Math.round(h.temperature_2m[i])}°</b> ${WXC(h.weather_code[i])[0]}, Regen ${h.precipitation_probability[i]??0} %, Böen ${Math.round(g)} km/h${lv?' – <b>Vorsicht Wind</b>':''}</div>`;
     box.insertAdjacentHTML('beforeend','<span class="more">Tage ▾</span>');
     box.classList.toggle('warn',lv>0); box.hidden=false;
   }catch(e){}
@@ -6163,7 +6168,7 @@ function sunTimes(ms, lat, lng){
   const a=0.0009+(Math.acos(cosw)+lw)/(2*Math.PI)+n, Jset=J2000+a+0.0053*Math.sin(M)-0.0069*Math.sin(2*L), Jrise=Jnoon-(Jset-Jnoon);
   const fromJ=j=>(j+0.5-J1970)*dayMs; return {rise:fromJ(Jrise), set:fromJ(Jset)};
 }
-const hm=ms=>new Date(ms).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+const hm=ms=>new Date(ms).toLocaleTimeString(I18N.loc,{hour:'2-digit',minute:'2-digit'});
 // Ankunft vor Dunkelheit?
 function sunForRoute(route){
   const box=$('#sunRow'); box.hidden=true; if (!route || !dest) return;
@@ -6202,7 +6207,7 @@ async function elevForRoute(route){
     const W=600, H=84, sx=i=>i/(hh.length-1)*W, rng=Math.max(50,maxH-minH), sy=h=>H-4-(h-minH)/rng*(H-14);
     const line=hh.map((h,i)=>`${i?'L':'M'}${sx(i).toFixed(1)} ${sy(h).toFixed(1)}`).join(' ');
     box.innerHTML=`<div class="hd">Höhenprofil</div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="elg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".55"/><stop offset="1" stop-color="var(--accent)" stop-opacity=".08"/></linearGradient></defs><path d="${line} L${W} ${H} L0 ${H}Z" fill="url(#elg)"/><path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>`
-      +`<div class="st"><span>↑ <b>${Math.round(up).toLocaleString('de-DE')} m</b></span><span>↓ <b>${Math.round(down).toLocaleString('de-DE')} m</b></span><span>höchster Punkt <b>${Math.round(maxH).toLocaleString('de-DE')} m</b></span><span>${maxG<0?'stärkstes Gefälle':'stärkste Steigung'} <b>${Math.abs(Math.round(maxG))} %</b> bei km ${Math.round(maxGat/1000)}</span></div>`;
+      +`<div class="st"><span>↑ <b>${Math.round(up).toLocaleString(I18N.loc)} m</b></span><span>↓ <b>${Math.round(down).toLocaleString(I18N.loc)} m</b></span><span>höchster Punkt <b>${Math.round(maxH).toLocaleString(I18N.loc)} m</b></span><span>${maxG<0?'stärkstes Gefälle':'stärkste Steigung'} <b>${Math.abs(Math.round(maxG))} %</b> bei km ${Math.round(maxGat/1000)}</span></div>`;
     box.hidden=false;
   }catch(e){}
 }
@@ -6228,7 +6233,7 @@ async function costForRoute(route){
   const fuel=v.fuel||'diesel', fp=await fuelPriceHere(fuel); if (route!==R) return;
   const liters=route.total/1000*cons/100, eur=liters*fp.price;
   const fname={diesel:'Diesel',e5:'Super E5',e10:'Super E10'}[fuel]||fuel;
-  box.innerHTML=`<span class="ic">⛽</span><div><b>ca. ${eur.toLocaleString('de-DE',{maximumFractionDigits:0})} € ${fname}</b> · ${liters.toLocaleString('de-DE',{maximumFractionDigits:0})} l bei ${String(cons).replace('.',',')} l/100 km<br><span class="fine">${fp.price.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:3})} €/l (${fp.src})</span></div>`;
+  box.innerHTML=`<span class="ic">⛽</span><div><b>ca. ${eur.toLocaleString(I18N.loc,{maximumFractionDigits:0})} € ${fname}</b> · ${liters.toLocaleString(I18N.loc,{maximumFractionDigits:0})} l bei ${String(cons).replace('.',',')} l/100 km<br><span class="fine">${fp.price.toLocaleString(I18N.loc,{minimumFractionDigits:2,maximumFractionDigits:3})} €/l (${fp.src})</span></div>`;
   box.classList.remove('dark'); box.hidden=false;
 }
 
@@ -6361,7 +6366,7 @@ function vcMineDraw(){
     ...U.map((u,i)=>`<div class="e mine"><div>„${esc(u.p)}“</div><div class="a">→ ${esc(u.a==='@dest'?'Ziel: '+(u.name||''):vcActLabel(u.a).replace('…',u.v!=null?u.v:'…'))}</div><button class="del" data-du="${i}" aria-label="Löschen">✕</button></div>`),
     ...P.map((x,i)=>`<div class="e mine"><div>Ziel-Wort „${esc(x.n)}“</div><div class="a">→ ${esc(x.name)} · sag „nach ${esc(x.n)}“</div><button class="del" data-dp="${i}" aria-label="Löschen">✕</button></div>`),
     ...(S.myCats||[]).map((c,i)=>`<div class="e mine"><div>Kategorie „${esc(c.label)}“</div><div class="a">${c.q?'Name/Marke: '+esc(c.q):esc((XCAT[c.x]||[''])[0])} · sag „${esc((c.words||[])[0]||'')}“</div><button class="del" data-dc="${i}" aria-label="Löschen">✕</button></div>`),
-    ...(S.myBlocks||[]).map((k,i)=>`<div class="e mine"><div>Sperrstelle: ${esc(k.why)}</div><div class="a">${new Date(k.t).toLocaleDateString('de-DE')} · ${k.ll[1].toFixed(4)}, ${k.ll[0].toFixed(4)} · wird umfahren</div><button class="del" data-db="${i}" aria-label="Löschen">✕</button></div>`)].join('')
+    ...(S.myBlocks||[]).map((k,i)=>`<div class="e mine"><div>Sperrstelle: ${esc(k.why)}</div><div class="a">${new Date(k.t).toLocaleDateString(I18N.loc)} · ${k.ll[1].toFixed(4)}, ${k.ll[0].toFixed(4)} · wird umfahren</div><button class="del" data-db="${i}" aria-label="Löschen">✕</button></div>`)].join('')
     : '<div class="a">Noch keine. Tippe bei einem Eintrag unten auf „Zuordnen“ oder lege oben einen an.</div>';
 }
 let VM={mode:'cmd', hit:null};
@@ -6655,7 +6660,7 @@ $('#wxDest').addEventListener('click',async()=>{
     const u=`https://api.open-meteo.com/v1/forecast?latitude=${dest.lat.toFixed(3)}&longitude=${dest.lon.toFixed(3)}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max&forecast_days=6&timezone=auto&wind_speed_unit=kmh`;
     const d=(await (await fetch(u)).json()).daily;
     box.innerHTML=d.time.map((t,i)=>{ const dt=new Date(t+'T12:00'); const g=Math.round(d.wind_gusts_10m_max[i]);
-      return `<div><b>${i===0?'Heute':dt.toLocaleDateString('de-DE',{weekday:'short'})}</b>${wxIcon(d.weather_code[i],1)}${Math.round(d.temperature_2m_max[i])}° / ${Math.round(d.temperature_2m_min[i])}°<br><span class="r">${d.precipitation_probability_max[i]??0} %</span>${g>=60?`<br><span class="g">Böen ${g}</span>`:''}</div>`; }).join('');
+      return `<div><b>${i===0?'Heute':dt.toLocaleDateString(I18N.loc,{weekday:'short'})}</b>${wxIcon(d.weather_code[i],1)}${Math.round(d.temperature_2m_max[i])}° / ${Math.round(d.temperature_2m_min[i])}°<br><span class="r">${d.precipitation_probability_max[i]??0} %</span>${g>=60?`<br><span class="g">Böen ${g}</span>`:''}</div>`; }).join('');
   }catch(e){ box.innerHTML='<div style="grid-column:1/-1">Vorhersage gerade nicht erreichbar</div>'; }
 });
 
@@ -6681,12 +6686,12 @@ async function wxForRoute(route){
       const h=d[k].hourly, i=hourIdx(h.time,p.ms), t=Math.round(h.temperature_2m[i]), pr=h.precipitation[i]||0, sn=h.snowfall[i]||0, g=Math.round(h.wind_gusts_10m[i]||0), pp=h.precipitation_probability[i]??0;
       const why = sn>0 ? 'Schnee' : (t<=1 && pr>0) ? 'Glätte' : g>=60 ? 'Böen '+g : pr>=1 ? 'Regen' : '';
       if (why && !firstBad) firstBad={why, p};
-      const tm=new Date(p.ms).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}), km=Math.round(p.a/1000);
+      const tm=new Date(p.ms).toLocaleTimeString(I18N.loc,{hour:'2-digit',minute:'2-digit'}), km=Math.round(p.a/1000);
       const el=document.createElement('div'); el.className='wxmk'+(why?' bad':''); el.innerHTML=wxIcon(h.weather_code[i],1)+t+'°';
       WXR.mk.push(new maplibregl.Marker({element:el, anchor:'bottom', offset:[0,-6]}).setLngLat(p.ll).addTo(map));
       return `<div class="wxcell${why?' bad':''}">km ${km}<br>${tm}${wxIcon(h.weather_code[i],1)}<b>${t}°</b><br>${why||(pp?pp+' % Regen':'trocken')}</div>`;
     });
-    const hd = firstBad ? `Wetter unterwegs: <span>${firstBad.why} ab km ${Math.round(firstBad.p.a/1000)} (ca. ${new Date(firstBad.p.ms).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})})</span>` : 'Wetter unterwegs: <span>keine Besonderheiten</span>';
+    const hd = firstBad ? `Wetter unterwegs: <span>${firstBad.why} ab km ${Math.round(firstBad.p.a/1000)} (ca. ${new Date(firstBad.p.ms).toLocaleTimeString(I18N.loc,{hour:'2-digit',minute:'2-digit'})})</span>` : 'Wetter unterwegs: <span>keine Besonderheiten</span>';
     box.innerHTML=`<div class="hd">${hd}</div><div class="row2">${cells.join('')}</div><div class="fine">Open-Meteo · Zeiten geschätzt nach Fahrzeit</div>`; box.hidden=false;
     WXR.route=route; WXR.t=Date.now();
   }catch(e){}
@@ -6717,7 +6722,7 @@ async function wxAlertsForRoute(route){
   }
   WXA.list=[...seen.values()];
   if (!WXA.list.length) return;
-  const f=t=>t?new Date(t).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'}):'';
+  const f=t=>t?new Date(t).toLocaleString(I18N.loc,{weekday:'short',hour:'2-digit',minute:'2-digit'}):'';
   box.innerHTML=WXA.list.map(({a,where})=>`<div class="wxalert${/severe|extreme/.test(a.severity)?' sev':''}"><b>⚠ ${esc(a.event_de||'Unwetterwarnung')}</b> · ${esc(where)}<br><span>${f(a.onset||a.effective)} – ${f(a.expires)}</span><div class="d">${esc(a.description_de||a.headline_de||'')}${a.instruction_de?'<br>'+esc(a.instruction_de):''}<br><span class="fine">Deutscher Wetterdienst über Bright Sky</span></div></div>`).join('');
   box.hidden=false;
   if (nav.on) wxAlertsSpeak();
@@ -6757,7 +6762,7 @@ async function radarApply(){
   }
   clearInterval(RADAR.timer);
   const show=i=>{ RADAR.frames.forEach((f,k)=>{ try{ map.setPaintProperty('radar'+k,'raster-opacity',k===i?.62:0); }catch(_){} });
-    const f=RADAR.frames[i], last=i===RADAR.frames.length-1; const tm=new Date(f.time*1000).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+    const f=RADAR.frames[i], last=i===RADAR.frames.length-1; const tm=new Date(f.time*1000).toLocaleTimeString(I18N.loc,{hour:'2-digit',minute:'2-digit'});
     const ri=$('#radarInfo'); ri.textContent=`Regenradar ${tm}${last?' (aktuell)':''} · RainViewer · blau = Regen`; ri.hidden=false; };
   let hold=0; RADAR.i=RADAR.frames.length-1; show(RADAR.i);
   RADAR.timer=setInterval(()=>{ if (RADAR.i===RADAR.frames.length-1 && hold++<4) return; hold=0; RADAR.i=(RADAR.i+1)%RADAR.frames.length; show(RADAR.i); },700);
@@ -6842,7 +6847,7 @@ function openAddrPanel(which){
   if ($('#planUI').hidden) openSearch();
   q.blur(); res.hidden=true; $('#addrPanel').hidden=false; $('#btnAddrPanel').setAttribute('aria-expanded','true');
   prepAddr(); renderMine();
-  $('#adMineN').textContent = MY.items.length ? '· '+MY.items.length.toLocaleString('de-DE') : '';
+  $('#adMineN').textContent = MY.items.length ? '· '+MY.items.length.toLocaleString(I18N.loc) : '';
   if (which==='mine') $('#adMine').open=true; else if (which==='addr') $('#adAddr').open=true;
   if (which!=='mine') setTimeout(()=>$('#aCity').focus({preventScroll:true}),50);
 }
@@ -7040,6 +7045,10 @@ if (EDITION==='freunde' && !S.vehSetDone) setTimeout(()=>{ $('#vehFirst').hidden
   };
   new MutationObserver(() => { attrPos(); setTimeout(attrPos, 350); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   addEventListener('resize', attrPos); }
+// Sprache der App (i18n.js): Anzeige und Wechsel in den Einstellungen
+(() => { const n = $('#langName'), b = $('#btnLang'); if (!n || !b || !window.I18N) return;
+  n.textContent = I18N.code === 'de' ? 'Deutsch · Sprache / Language' : I18N.name + ' · Sprache / Language';
+  b.addEventListener('click', e => { e.preventDefault(); I18N.pick(); }); })();
 })();
 </script>
 </body>

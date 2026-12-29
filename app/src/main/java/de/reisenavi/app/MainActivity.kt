@@ -57,6 +57,8 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var lastBack = 0L
     @Volatile private var pendingTarget: String? = null
+    /** Sprache der App (aus i18n.js über setLang), z. B. "en-GB" – für Vorlesen und eigene Meldungen */
+    @Volatile private var appLang = "de-DE"
     private var recog: SpeechRecognizer? = null
     private val micLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         if (ok) startListening() else jsVoice(null, "Mikrofon nicht erlaubt")
@@ -138,7 +140,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     if (params.mode == FileChooserParams.MODE_OPEN_MULTIPLE) putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
                 }
                 return try {
-                    fileLauncher.launch(Intent.createChooser(i, "Datei wählen"))
+                    fileLauncher.launch(Intent.createChooser(i, tx("Datei wählen")))
                     true
                 } catch (e: Exception) {
                     fileCallback = null
@@ -196,6 +198,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private fun jsVoiceState(st: String): Unit = runOnUiThread { web.evaluateJavascript("window.naviVoiceState && window.naviVoiceState('$st')", null) }
     private fun recIntent(): Intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
         putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+        // Sprachbefehle gibt es bisher nur auf Deutsch – deshalb hört die Spracherkennung immer Deutsch
         putExtra(RecognizerIntent.EXTRA_LANGUAGE, "de-DE")
         putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "de-DE")
         putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
@@ -273,9 +276,27 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         web.postDelayed({ try { r.startListening(recIntent()) } catch (e: Exception) { recErr.add("$label: Startfehler"); tryNextRecognizer() } }, 120)
     }
 
+    /** Stimme für eine Sprache wählen ("de", "en", "fr-FR" …; leer = Sprache der App); fehlt sie, Englisch, dann Deutsch */
+    private fun setTtsLang(lang: String?): Boolean {
+        val t = tts ?: return false
+        val tag = if (lang.isNullOrBlank()) appLang else lang
+        val loc = when {
+            tag.startsWith("de") && tag.length <= 2 -> Locale.GERMANY
+            tag == "en" -> Locale.UK
+            tag == "nb" || tag == "no" -> Locale.forLanguageTag("nb-NO")
+            else -> Locale.forLanguageTag(tag)
+        }
+        val r = t.setLanguage(loc)
+        if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
+            if (t.setLanguage(Locale.UK) < 0) t.setLanguage(Locale.GERMANY)
+            return false
+        }
+        return true
+    }
+
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
-            tts?.setLanguage(Locale.GERMANY)
+            setTtsLang(null)
             tts?.setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
@@ -332,7 +353,31 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             java.io.ByteArrayInputStream(body))
     } catch (e: Exception) { null }
 
-    private fun toast(msg: String) = runOnUiThread { Toast.makeText(this, msg, Toast.LENGTH_SHORT).show() }
+    // Eigene Meldungen der App in der Sprache der App (die Weboberfläche übersetzt i18n.js)
+    private val txKeys = listOf("Ohne Standortfreigabe kann das Navi nicht führen", "Datei wählen", "Zum Beenden nochmal zurück drücken", "App lässt sich nicht öffnen", "Keine passende App gefunden", "Öffnen nicht möglich", "Route teilen", "Teilen nicht möglich", "Teilen", "Teilen ist nicht möglich")
+    private val txL = mapOf(
+        "en" to listOf("Without location permission the navigation cannot guide you", "Choose file", "Press back again to exit", "The app cannot be opened", "No suitable app found", "Opening is not possible", "Share route", "Sharing is not possible", "Share", "Sharing is not possible"),
+        "nl" to listOf("Zonder locatietoestemming kan de navigatie je niet leiden", "Bestand kiezen", "Druk nogmaals op terug om af te sluiten", "De app kan niet worden geopend", "Geen geschikte app gevonden", "Openen is niet mogelijk", "Route delen", "Delen is niet mogelijk", "Delen", "Delen is niet mogelijk"),
+        "fr" to listOf("Sans autorisation de localisation, la navigation ne peut pas vous guider", "Choisir un fichier", "Appuyez encore sur retour pour quitter", "Impossible d'ouvrir l'appli", "Aucune appli adaptée trouvée", "Ouverture impossible", "Partager l'itinéraire", "Partage impossible", "Partager", "Partage impossible"),
+        "da" to listOf("Uden placeringstilladelse kan navigationen ikke vise vej", "Vælg fil", "Tryk tilbage igen for at afslutte", "Appen kan ikke åbnes", "Ingen passende app fundet", "Åbning er ikke mulig", "Del rute", "Deling er ikke mulig", "Del", "Deling er ikke mulig"),
+        "it" to listOf("Senza autorizzazione alla posizione il navigatore non può guidarti", "Scegli file", "Premi di nuovo indietro per uscire", "Impossibile aprire l'app", "Nessuna app adatta trovata", "Apertura non possibile", "Condividi percorso", "Condivisione non possibile", "Condividi", "Condivisione non possibile"),
+        "sv" to listOf("Utan platsbehörighet kan navigeringen inte visa vägen", "Välj fil", "Tryck tillbaka igen för att avsluta", "Appen kan inte öppnas", "Ingen lämplig app hittades", "Det går inte att öppna", "Dela rutt", "Det går inte att dela", "Dela", "Det går inte att dela"),
+        "nb" to listOf("Uten posisjonstillatelse kan navigasjonen ikke vise vei", "Velg fil", "Trykk tilbake igjen for å avslutte", "Appen kan ikke åpnes", "Fant ingen passende app", "Åpning er ikke mulig", "Del rute", "Deling er ikke mulig", "Del", "Deling er ikke mulig"),
+        "es" to listOf("Sin permiso de ubicación la navegación no puede guiarte", "Elegir archivo", "Pulsa atrás otra vez para salir", "No se puede abrir la app", "No se encontró ninguna app adecuada", "No se puede abrir", "Compartir ruta", "No se puede compartir", "Compartir", "No se puede compartir"),
+        "pt" to listOf("Sem permissão de localização a navegação não te pode guiar", "Escolher ficheiro", "Prime voltar outra vez para sair", "Não é possível abrir a app", "Nenhuma app adequada encontrada", "Não é possível abrir", "Partilhar rota", "Não é possível partilhar", "Partilhar", "Não é possível partilhar"),
+        "fi" to listOf("Ilman sijaintilupaa navigointi ei voi opastaa sinua", "Valitse tiedosto", "Paina takaisin uudelleen poistuaksesi", "Sovellusta ei voi avata", "Sopivaa sovellusta ei löytynyt", "Avaaminen ei onnistu", "Jaa reitti", "Jakaminen ei onnistu", "Jaa", "Jakaminen ei onnistu"),
+        "hr" to listOf("Bez dopuštenja za lokaciju navigacija te ne može voditi", "Odaberi datoteku", "Pritisni natrag još jednom za izlaz", "Aplikacija se ne može otvoriti", "Nije pronađena odgovarajuća aplikacija", "Otvaranje nije moguće", "Podijeli rutu", "Dijeljenje nije moguće", "Podijeli", "Dijeljenje nije moguće"),
+        "pl" to listOf("Bez zgody na lokalizację nawigacja nie może cię prowadzić", "Wybierz plik", "Naciśnij wstecz jeszcze raz, aby wyjść", "Nie można otworzyć aplikacji", "Nie znaleziono odpowiedniej aplikacji", "Otwarcie nie jest możliwe", "Udostępnij trasę", "Udostępnianie nie jest możliwe", "Udostępnij", "Udostępnianie nie jest możliwe"),
+        "cs" to listOf("Bez povolení polohy tě navigace nemůže vést", "Vybrat soubor", "Pro ukončení stiskni znovu zpět", "Aplikaci nelze otevřít", "Nebyla nalezena vhodná aplikace", "Otevření není možné", "Sdílet trasu", "Sdílení není možné", "Sdílet", "Sdílení není možné"),
+        "ru" to listOf("Без доступа к геолокации навигация не сможет вас вести", "Выбрать файл", "Нажмите «Назад» ещё раз, чтобы выйти", "Не удаётся открыть приложение", "Подходящее приложение не найдено", "Не удаётся открыть", "Поделиться маршрутом", "Невозможно поделиться", "Поделиться", "Невозможно поделиться"))
+    private fun tx(s: String): String {
+        if (appLang.startsWith("de")) return s
+        val l = txL[appLang.take(2)] ?: txL.getValue("en")
+        val i = txKeys.indexOf(s)
+        return if (i >= 0) l[i] else s
+    }
+
+    private fun toast(msg: String) = runOnUiThread { Toast.makeText(this, tx(msg), Toast.LENGTH_SHORT).show() }
 
     fun openExternal(url: String) = runOnUiThread {
         var intent: Intent? = null
@@ -360,11 +405,15 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     /** Wird aus der Web-App als window.AndroidBridge aufgerufen */
     inner class NaviBridge {
 
+        /** Sprache der App melden (i18n.js), z. B. "en-GB" */
+        @JavascriptInterface
+        fun setLang(tag: String?) { if (!tag.isNullOrBlank()) { appLang = tag; if (ttsReady) runOnUiThread { setTtsLang(null) } } }
+
         @JavascriptInterface
         fun speak(text: String?, lang: String?, rate: Float): Boolean {
             val t = tts ?: return false
             if (!ttsReady || text == null) return false
-            t.setLanguage(if (lang != null && lang.startsWith("en")) Locale.UK else Locale.GERMANY)
+            setTtsLang(lang)
             t.setSpeechRate(if (rate > 0f) rate else 1.0f)
             t.speak(text, TextToSpeech.QUEUE_FLUSH, null, "navi")
             return true
@@ -375,7 +424,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         fun speakV(text: String?, lang: String?, rate: Float, vol: Float): Boolean {
             val t = tts ?: return false
             if (!ttsReady || text == null) return false
-            t.setLanguage(if (lang != null && lang.startsWith("en")) Locale.UK else Locale.GERMANY)
+            setTtsLang(lang)
             t.setSpeechRate(if (rate > 0f) rate else 1.0f)
             val p = Bundle()
             p.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, vol.coerceIn(0.05f, 1.0f))
@@ -496,7 +545,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     putExtra(Intent.EXTRA_STREAM, uri)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
-                val chooser = Intent.createChooser(send, "Route teilen").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                val chooser = Intent.createChooser(send, tx("Route teilen")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 runOnUiThread { startActivity(chooser) }
             } catch (e: Exception) {
                 toast("Teilen nicht möglich")
@@ -509,7 +558,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             runOnUiThread {
                 try {
                     val i = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, text) }
-                    startActivity(Intent.createChooser(i, title ?: "Teilen").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    startActivity(Intent.createChooser(i, title ?: tx("Teilen")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 } catch (e: Exception) { toast("Teilen ist nicht möglich") }
             }
         }
