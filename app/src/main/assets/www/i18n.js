@@ -197,6 +197,11 @@ function hooks() {
       if (typeof input === 'string' && url) {
         if (/photon\.komoot\.io|\/photon\b/.test(url) && /[?&]lang=de\b/.test(url)) url = L[5] ? url.replace(/([?&])lang=de\b/, '$1lang=' + L[5]) : url.replace(/([?&])lang=de\b&?/, '$1').replace(/[?&]$/, '');
         if (/nominatim/.test(url)) url = url.replace(/accept-language=de\b/, 'accept-language=' + code);
+        // Valhalla per GET (/route?json=…): Sprache steckt verschlüsselt in der Adresse
+        if (url.indexOf('%22language%22%3A%22de-DE%22') >= 0) url = url.split('%22language%22%3A%22de-DE%22').join('%22language%22%3A%22' + encodeURIComponent(L[3]) + '%22');
+        if (url.indexOf('"language":"de-DE"') >= 0) url = url.split('"language":"de-DE"').join('"language":"' + L[3] + '"');
+        // TomTom-Verkehrsmeldungen
+        if (/api\.tomtom\.com/.test(url)) url = url.replace(/([?&])language=de-DE\b/, '$1language=' + ({ nb: 'no-NO', hr: 'en-GB' }[code] || L[2]));
         input = url;
       }
       if (init && typeof init.body === 'string' && init.body.indexOf('"language":"de-DE"') >= 0) init = Object.assign({}, init, { body: init.body.split('"language":"de-DE"').join('"language":"' + L[3] + '"') });
