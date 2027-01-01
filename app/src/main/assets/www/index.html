@@ -1221,7 +1221,10 @@ body.rbar #signCol{bottom:calc(var(--sab,env(safe-area-inset-bottom,0px)) + 138p
     </div>
     <div id="mv-reach" class="mview" hidden><div class="mlbl">Fahrzeit ab hier</div><div class="vmRow" style="display:flex;gap:8px"><button class="btn2" data-rh="1">1 Std.</button><button class="btn2" data-rh="2">2 Std.</button><button class="btn2" data-rh="3">3 Std.</button><button class="btn2" data-rh="0">Löschen</button></div><div id="reachRes" class="mlist"></div></div>
     <div id="mv-fav" class="mview" hidden><div class="mlbl">Favoriten</div><button id="btnFavHere" class="btn2">Aktuellen Standort als Favorit speichern</button><div id="favList" class="mlist"></div>
-      <div class="mlbl">Verlauf</div><div id="histList" class="mlist"></div><button id="btnHistClear" class="btn2">Ganzen Verlauf löschen</button></div>
+      <div class="mlbl">Verlauf</div><div id="histList" class="mlist"></div><button id="btnHistClear" class="btn2">Ganzen Verlauf löschen</button>
+      <div class="mlbl">Kontakte</div><p class="fine" id="ctInfo"></p>
+      <label class="btn2" style="display:flex;align-items:center;justify-content:center;cursor:pointer">Kontakte laden (vCard, .vcf)<input id="ctFile" type="file" accept=".vcf,text/vcard,text/x-vcard,text/directory" hidden></label>
+      <button id="btnCtClear" class="btn2" hidden>Kontakte löschen</button></div>
     <div id="mv-zuhause" class="mview" hidden>
       <div id="homeInfo" class="coordbox"></div>
       <div class="acts2"><button id="btnHomeGo" class="btn-go">Nach Hause fahren</button><button id="btnHomeHere" class="btn2">Aktueller Standort ist Zuhause</button><button id="btnHomeMap" class="btn2">Kartenmitte ist Zuhause</button><button id="btnHomeDel" class="btn2">Zuhause löschen</button></div>
@@ -1288,6 +1291,7 @@ body.rbar #signCol{bottom:calc(var(--sab,env(safe-area-inset-bottom,0px)) + 138p
     <label class="toggle"><span>Ansagen lauter bei hohem Tempo<small>in der Stadt leiser, auf der Autobahn mit voller Lautstärke</small></span><select id="setSpdVol" style="height:40px;border-radius:10px;border:1px solid var(--rim);padding:0 8px;background:transparent;color:inherit"><option value="0">aus</option><option value="0.15">leicht</option><option value="0.3">mittel</option><option value="0.45">stark</option></select></label>
     <label class="toggle"><span>Frühere Ansagen<small>Wohnmobil/LKW: auf schnellen Straßen schon bei ca. 2 km, 1 km und 400 m</small></span><input id="setEarlyAnn" type="checkbox"></label>
     <label class="toggle"><span>Tempolimit nach Gewicht<small>über 3,5 t: gesetzliche Grenzen des Landes (z. B. DE Landstraße 80, Autobahn 100)</small></span><input id="setHeavyLim" type="checkbox"></label>
+    <label class="toggle"><span>Mautbox im Fahrzeug<small>zeigt bei jeder Route je Land, ob die Box die Maut zahlt und wo es sonst die Maut gibt</small></span><select id="setTollBox" style="height:40px;border-radius:10px;border:1px solid var(--rim);padding:0 8px;background:transparent;color:inherit"><option value="">keine</option><option value="adacCamper">ADAC Camper-Mautbox</option></select></label>
     <h3>Hinweise unterwegs</h3>
     <label class="toggle"><span>Scharfe Kurven<small>Warnung mit empfohlenem Tempo</small></span><input id="setH_curves" type="checkbox"></label>
     <label class="toggle"><span>Enge Kehren<small>Serpentinen und Haarnadelkurven</small></span><input id="setH_kehren" type="checkbox"></label>
@@ -1870,7 +1874,7 @@ function showRecent(){
   if (favs.length) html+='<li class="lbl">Favoriten</li>'+favs.map((h,i)=>`<li data-i="${i}"><span class="r1">★ ${esc(h.name)}</span><span class="r2">${esc(h.sub)}</span></li>`).join('');
   const rec5=rec.slice(0,5); hits=[...favs, ...rec5];
   if (rec5.length) html+='<li class="lbl">Zuletzt</li>'+rec5.map((h,i)=>`<li data-i="${favs.length+i}"><span class="r1">${esc(h.name)}</span><span class="r2">${esc(h.sub)}</span></li>`).join('')+(rec.length>5?'<li class="lbl" data-openhist style="cursor:pointer;color:var(--accent)">Ganzer Verlauf ›</li>':'');
-  res.innerHTML=html; res.hidden=false;
+  res.innerHTML=html; res.hidden=false; decorateHits();
 }
 const sameSpot=(a,b)=>a&&b&&Math.abs(a.lat-b.lat)<2e-5&&Math.abs(a.lon-b.lon)<2e-5;
 function isFav(h){ return LS.get('navFavs',[]).some(f=>sameSpot(f,h)); }
@@ -1898,9 +1902,13 @@ async function geoFind(text, c, limit, signal){
   throw new Error(geoLastErr||'Ortssuche nicht erreichbar');
 }
 async function search(){
-  const text=q.value.trim();
+  let text=q.value.trim();
+  { const lk=mapLink(text);
+    if (lk && lk.lat!=null){ hits=[{name:lk.name||'Ort aus dem Kartenlink', sub:fmtLL(lk.lat,lk.lon), lat:lk.lat, lon:lk.lon}];
+      res.innerHTML=`<li class="lbl">Kartenlink erkannt</li><li data-i="0"><span class="r1">${esc(hits[0].name)}</span><span class="r2">${esc(hits[0].sub)} · als Ziel übernehmen</span></li>`; res.hidden=false; decorateHits(); return; }
+    if (lk){ if (lk.text && lk.text.length>=3){ text=lk.text; q.value=text; } else { toast('Kurzlink ohne Ortsangabe – in der Karten-App „Teilen“ mit Adresse wählen oder die Koordinaten kopieren',6000); return; } } }
   const cc=parseCoords(text);
-  if (cc){ hits=[{name:'Koordinate', sub:fmtLL(cc.lat,cc.lon), lat:cc.lat, lon:cc.lon}]; res.innerHTML=`<li class="lbl">Koordinate erkannt</li><li data-i="0"><span class="r1">${esc(fmtLL(cc.lat,cc.lon))}</span><span class="r2">${esc(fmtDM(cc.lat,cc.lon))} · als Ziel übernehmen</span></li>`; res.hidden=false; return; } if (qCtrl) qCtrl.abort(); qCtrl=new AbortController();
+  if (cc){ hits=[{name:'Koordinate', sub:fmtLL(cc.lat,cc.lon), lat:cc.lat, lon:cc.lon}]; res.innerHTML=`<li class="lbl">Koordinate erkannt</li><li data-i="0"><span class="r1">${esc(fmtLL(cc.lat,cc.lon))}</span><span class="r2">${esc(fmtDM(cc.lat,cc.lon))} · als Ziel übernehmen</span></li>`; res.hidden=false; decorateHits(); return; } if (qCtrl) qCtrl.abort(); qCtrl=new AbortController();
   const c = pos ? [pos.lat,pos.lon] : [map.getCenter().lat,map.getCenter().lng];
   try{
     const feats=await geoFind(text, c, 7, qCtrl.signal);
@@ -1908,23 +1916,155 @@ async function search(){
       const name=p.name || [p.street,p.housenumber].filter(Boolean).join(' ') || p.city || 'Ort';
       const sub=[p.name&&p.street?[p.street,p.housenumber].filter(Boolean).join(' '):'', [p.postcode,p.city||p.county].filter(Boolean).join(' '), p.country].filter(Boolean).join(', ');
       return {name, sub, lon:f.geometry.coordinates[0], lat:f.geometry.coordinates[1]}; });
+    hits=[...ctFind(text), ...hits];
     const cats=matchCats(text);
     res.innerHTML = catLi(cats) + (hits.length ? hits.map((h,i)=>`<li data-i="${i}"><span class="r1">${esc(h.name)}</span><span class="r2">${esc(h.sub)}</span></li>`).join('') : (cats.length?'':'<li class="lbl">Nichts gefunden</li>'));
-    res.hidden=false;
-  }catch(e){ if (e.name!=='AbortError') toast(navigator.onLine?'Suche nicht erreichbar.':'Offline – Suche braucht Netz.'); }
+    res.hidden=false; decorateHits();
+  }catch(e){ if (e.name!=='AbortError'){ const cm=ctFind(text);
+    if (cm.length){ hits=cm; res.innerHTML=cm.map((h,i)=>`<li data-i="${i}"><span class="r1">${esc(h.name)}</span><span class="r2">${esc(h.sub)}</span></li>`).join(''); res.hidden=false; decorateHits(); }
+    toast(navigator.onLine?'Suche nicht erreichbar.':'Offline – Suche braucht Netz.'); } }
 }
 res.addEventListener('click',e=>{ if (e.target.closest('[data-openhist]')){ closeSearch(); q.blur(); openMenu('hist'); return; } const cb=e.target.closest('[data-cat]'); if (!cb && e.target.closest('[data-toggle]')){ catsOpen=!catsOpen; showRecent(); return; } if (cb){ closeSearch(); q.blur(); poiCat=cb.dataset.cat; openPoi(); return; } const li=e.target.closest('li[data-i]'); if (li) pick(hits[+li.dataset.i]); });
 function pick(h){
+  if (h && h.ct && h.lat==null){ ctResolve(h, pick); return; }
   res.hidden=true; q.blur(); closeSearch(); q.value=h.name; $('#qClear').hidden=false;
   const rec=LS.get('navRecent',[]).filter(r=>!(Math.abs(r.lat-h.lat)<1e-5&&Math.abs(r.lon-h.lon)<1e-5));
   vias=[]; setDest(h);
 }
 
+// ---------- Suche: Zwischenstopp, Kontakte (vCard) und Kartenlinks ----------
+// Mit fertiger Route bekommt jeder Treffer einen Knopf „+ Stopp“ (fügt ihn als Zwischenstopp ein, statt das Ziel zu ersetzen).
+document.head.insertAdjacentHTML('beforeend','<style>#results li.withvia{position:relative;padding-right:92px}#results .sbvia{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;border-radius:12px;padding:8px 10px;font:inherit;font-size:13px;font-weight:700;background:var(--rim);color:inherit;cursor:pointer}#results .ctico{display:inline-block;vertical-align:-2px;margin-right:5px;opacity:.7}</style>');
+const viaOk=()=>!!(R && dest && !GPX);
+const CT_ICO='<svg class="ctico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="7.5" r="3.8"/><path d="M4.5 20.5c1.2-3.8 4-5.6 7.5-5.6s6.3 1.8 7.5 5.6"/></svg>';
+function decorateHits(){
+  res.querySelectorAll('li[data-i]').forEach(li=>{
+    const h=hits[+li.dataset.i]; if (!h) return;
+    if (h.ct && !li.querySelector('.ctico')){ const r1=li.querySelector('.r1'); if (r1) r1.insertAdjacentHTML('afterbegin', CT_ICO); }
+    if (viaOk() && !li.querySelector('.sbvia')){ li.classList.add('withvia'); li.insertAdjacentHTML('beforeend', `<button class="sbvia" data-sv="${li.dataset.i}">+ Stopp</button>`); }
+  });
+}
+res.addEventListener('click',e=>{
+  const b=e.target.closest('[data-sv]'); if (!b) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  const h=hits[+b.dataset.sv]; if (!h || !viaOk()) return;
+  const go=x=>{ res.hidden=true; q.blur(); closeSearch(); q.value=dest.name||''; $('#qClear').hidden=!q.value; addVia(x); if (!nav.on) $('#sheet').hidden=false; };
+  if (h.ct && h.lat==null) ctResolve(h, go); else go(h);
+}, true);
+// Lange drücken: ohne Route neues Ziel, mit Route die Nadel zum Wählen (Als Ziel oder Als Zwischenstopp)
+function pressAt(ll){ if (viaOk()){ if (navigator.vibrate) navigator.vibrate(30); startPick([ll.lng,ll.lat]); } else pointDest(ll); }
+
+// Kartenlinks (Google Maps, Apple Karten, OpenStreetMap, geo:) in der Suche: Ort direkt übernehmen
+function mapLink(text){
+  const t=String(text||''); if (!/https?:\/\/|geo:/i.test(t)) return null;
+  let s=t; try{ s=decodeURIComponent(t.replace(/\+/g,' ')); }catch(_){}
+  const ok=(a,b,name)=>{ a=+a; b=+b; return isFinite(a)&&isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180&&(a||b) ? {lat:a, lon:b, name} : null; };
+  const pl=(s.match(/\/maps\/place\/([^/@?]+)/)||[])[1], name=pl ? pl.replace(/\+/g,' ').trim() : '';
+  let m;
+  if ((m=s.match(/geo:(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/i))) return ok(m[1],m[2],name);
+  if (/google\.|goo\.gl|maps\.apple|apple\.com|openstreetmap\.org|osm\.org/i.test(s)){
+    if ((m=s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/))) return ok(m[1],m[2],name);                    // genauer Ort
+    if ((m=s.match(/[?&](?:q|query|destination|daddr|ll|sll|center|coordinate)=(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/i))) return ok(m[1],m[2],name);
+    if ((m=s.match(/[?&]mlat=(-?\d+\.\d+)&mlon=(-?\d+\.\d+)/i))) return ok(m[1],m[2],name);          // OpenStreetMap
+    if ((m=s.match(/#map=\d+\/(-?\d+\.\d+)\/(-?\d+\.\d+)/))) return ok(m[1],m[2],name);
+    if ((m=s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/))) return ok(m[1],m[2],name);                        // Kartenmitte
+    // Kurzlink ohne Koordinaten: den mitgeteilten Text (Name, Adresse) suchen
+    const rest=t.replace(/(https?:\/\/|geo:)\S+/gi,' ').replace(/\s+/g,' ').trim();
+    if (name) return {text:name};
+    return {text:rest};
+  }
+  return null;
+}
+
+// Kontakte aus einer vCard-Datei (.vcf): Name und Adressen; bleiben nur auf diesem Gerät
+function qpDecode(v, cs){
+  const by=[]; for (let i=0;i<v.length;i++){ const h=v.substr(i+1,2);
+    if (v[i]==='=' && /^[0-9A-F]{2}$/i.test(h)){ by.push(parseInt(h,16)); i+=2; } else by.push(v.charCodeAt(i)&255); }
+  try{ return new TextDecoder(/8859|latin|1252/i.test(cs||'') ? 'windows-1252' : 'utf-8').decode(new Uint8Array(by)); }catch(e){ return v; }
+}
+const vcUnesc=v=>v.replace(/\\n/gi,' ').replace(/\\([,;:\\])/g,'$1').replace(/\s+/g,' ').trim();
+function vcfRead(text){
+  const raw=String(text).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').split('\n'), lines=[];
+  for (const ln of raw){
+    const last=lines.length-1;
+    if (last>=0 && /^[ \t]/.test(ln)){ lines[last]+=ln.slice(1); continue; }                                   // gefaltete Zeile
+    if (last>=0 && /=$/.test(lines[last]) && /QUOTED-PRINTABLE/i.test(lines[last].split(':')[0])){ lines[last]=lines[last].slice(0,-1)+ln; continue; }
+    lines.push(ln);
+  }
+  const out=[]; let cur=null, cards=0;
+  const TYPE_DE={HOME:'Privat', WORK:'Arbeit', OTHER:'Andere'};
+  for (const ln of lines){
+    if (/^BEGIN:VCARD/i.test(ln)){ cur={fn:'', n:'', org:'', adr:[], geo:null, lab:{}}; continue; }
+    if (/^END:VCARD/i.test(ln)){
+      if (cur){ cards++;
+        const nm=cur.fn||cur.n||cur.org;
+        if (nm) cur.adr.forEach(a=>{ let k=cur.lab[a.g]||a.k||''; k=TYPE_DE[k.toUpperCase()]||k;
+          out.push({n:nm, k:cur.adr.length>1?k:'', a:a.s, ll:cur.adr.length===1&&cur.geo?cur.geo:undefined}); });
+      }
+      cur=null; continue; }
+    if (!cur) continue;
+    const c=ln.indexOf(':'); if (c<1) continue;
+    const head=ln.slice(0,c), parts=head.split(';'), p0=parts[0], g=p0.includes('.')?p0.split('.')[0]:'', prop=p0.split('.').pop().toUpperCase();
+    const prm=parts.slice(1).join(';');
+    let val=ln.slice(c+1);
+    if (/QUOTED-PRINTABLE/i.test(prm)) val=qpDecode(val, (prm.match(/CHARSET=([\w-]+)/i)||[])[1]);
+    if (prop==='FN') cur.fn=vcUnesc(val);
+    else if (prop==='N'){ const f=val.split(/(?<!\\);/).map(vcUnesc); cur.n=[f[3],f[1],f[2],f[0],f[4]].filter(Boolean).join(' '); }
+    else if (prop==='ORG') cur.org=vcUnesc(val.split(/(?<!\\);/)[0]);
+    else if (prop==='X-ABLABEL') cur.lab[g]=vcUnesc(val).replace(/^_\$!<(.*)>!\$_$/,'$1');
+    else if (prop==='GEO'){ const m=val.match(/(-?\d+(?:\.\d+)?)\s*[;,]\s*(-?\d+(?:\.\d+)?)/); if (m) cur.geo=[+m[1],+m[2]]; }
+    else if (prop==='ADR'){
+      const f=val.split(/(?<!\\);/).map(vcUnesc);   // Postfach; Zusatz; Straße; Ort; Region; PLZ; Land
+      const s=[[f[2],f[1]].filter(Boolean).join(' '), [f[5],f[3]].filter(Boolean).join(' '), f[6]].filter(Boolean).join(', ');
+      const ty=(prm.match(/TYPE=([^;:]+)/ig)||[]).map(x=>x.slice(5)).join(',').toUpperCase();
+      if (s) cur.adr.push({s, g, k:/WORK/.test(ty)?'WORK':/HOME/.test(ty)?'HOME':''});
+    }
+  }
+  out.cards=cards; return out;
+}
+const ctAll=()=>LS.get('navContacts',[])||[];
+const ctKey=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
+function ctFind(text){
+  const w=ctKey(text).split(/[\s,]+/).filter(Boolean); if (!w.length || w.join('').length<2) return [];
+  return ctAll().filter(c=>{ const parts=ctKey(c.n).split(/[\s\-.]+/); return w.every(x=>parts.some(p=>p.startsWith(x))); }).slice(0,6)
+    .map(c=>({ct:1, n:c.n, a:c.a, name:c.n+(c.k?' · '+c.k:''), sub:c.a, lat:c.ll?c.ll[0]:null, lon:c.ll?c.ll[1]:null}));
+}
+async function ctResolve(h, then){
+  toast(`Suche die Adresse von ${h.n} …`,2000);
+  const c = pos ? [pos.lat,pos.lon] : [map.getCenter().lat,map.getCenter().lng];
+  try{
+    let f=(await geoFind(h.a, c, 1))[0];
+    if (!f){ const city=h.a.split(',').slice(1).join(',').trim(); if (city) f=(await geoFind(city, c, 1))[0]; }   // ohne Straße: nur der Ort
+    if (!f){ toast('Adresse nicht gefunden: '+h.a,4000); return; }
+    const lon=f.geometry.coordinates[0], lat=f.geometry.coordinates[1];
+    const all=ctAll(), m=all.find(x=>x.n===h.n && x.a===h.a); if (m){ m.ll=[lat,lon]; LS.set('navContacts',all); }
+    then({name:h.n, sub:h.a, lat, lon});
+  }catch(e){ toast('Ortssuche nicht erreichbar – Netz?',3000); }
+}
+function ctShowInfo(){
+  const l=ctAll(), n=new Set(l.map(c=>c.n)).size, d=LS.get('navContactsAt',0);
+  $('#ctInfo').textContent = l.length
+    ? `${n} Kontakte mit ${l.length} Adressen geladen${d?' ('+new Date(d).toLocaleDateString(I18N.loc)+')':''}. Den Namen einfach in die Suche tippen.`
+    : 'Kontakte als vCard-Datei (.vcf) laden. Android: in der Kontakte-App „Exportieren“ wählen. iPhone: Kontakte-App → Listen → „Alle Kontakte“ lange drücken → Exportieren. Die Kontakte bleiben nur auf diesem Gerät.';
+  $('#btnCtClear').hidden=!l.length;
+}
+$('#ctFile').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0]; e.target.value=''; if (!f) return;
+  try{ const l=vcfRead(await f.text());
+    if (!l.length){ toast(l.cards ? `${l.cards} Kontakte gelesen, aber keiner hat eine Adresse` : 'In der Datei wurden keine Kontakte erkannt', 5000); return; }
+    const old=ctAll(); l.forEach(c=>{ if (!c.ll){ const o=old.find(x=>x.n===c.n && x.a===c.a && x.ll); if (o) c.ll=o.ll; } });
+    LS.set('navContacts',[...l]); LS.set('navContactsAt',Date.now()); ctShowInfo();
+    toast(`${new Set(l.map(c=>c.n)).size} Kontakte mit Adresse übernommen`,3000);
+  }catch(err){ toast('Datei konnte nicht gelesen werden',3000); }
+});
+$('#btnCtClear').addEventListener('click',()=>{ LS.set('navContacts',[]); LS.set('navContactsAt',0); ctShowInfo(); toast('Kontakte gelöscht'); });
+ctShowInfo();
+
 // Lange drücken = Ziel setzen
 let lpTimer=null;
-map.on('touchstart',e=>{ if (nav.on || picking || (e.originalEvent.touches&&e.originalEvent.touches.length>1)) return; clearTimeout(lpTimer); lpTimer=setTimeout(()=>pointDest(e.lngLat),650); });
+map.on('touchstart',e=>{ if (nav.on || picking || (e.originalEvent.touches&&e.originalEvent.touches.length>1)) return; clearTimeout(lpTimer); lpTimer=setTimeout(()=>pressAt(e.lngLat),650); });
 ['touchend','touchmove','touchcancel','movestart'].forEach(ev=>map.on(ev,()=>clearTimeout(lpTimer)));
-map.on('contextmenu',e=>{ if (!nav.on && !picking) pointDest(e.lngLat); });
+map.on('contextmenu',e=>{ if (!nav.on && !picking) pressAt(e.lngLat); });
 async function pointDest(ll){
   if (navigator.vibrate) navigator.vibrate(30);
   const h={name:'Markierter Punkt', sub:`${ll.lat.toFixed(5)}, ${ll.lng.toFixed(5)}`, lat:ll.lat, lon:ll.lng};
@@ -2101,6 +2241,90 @@ async function gpxPlan(isReroute){
   }
   return {trip:{legs, summary:{time, length:len}}, idx, joinLen};
 }
+// ---------- Routenanfrage: lange Strecken in Teilen, unerreichbare Ziele an die nächste befahrbare Straße ----------
+const RT_NOPATH=/No path|No suitable edges|Unable to find a path/i;
+async function routeGet(b){
+  const r=await withLimit(vFetch('/route?json='+encodeURIComponent(JSON.stringify(b))),45000);
+  let j={}; try{ j=await r.json(); }catch(_){ j={}; }
+  if (!j.trip && !j.error) j.error='Fehler '+r.status;
+  return j;
+}
+async function routeOnce(b, isReroute){
+  const j=await routeGet(b);
+  // Der Routenserver rechnet je Anfrage nur bis etwa 1500 km – längere Strecken in Teilen rechnen
+  if (!j.trip && (j.error_code===154 || /distance limit|max(imum)? distance/i.test(j.error||''))){
+    try{ return {trip:await routeInParts(b, isReroute)}; }catch(e){ return {error:e.message}; }
+  }
+  return j;
+}
+async function routeAsk(body, isReroute){
+  const j=await routeOnce(body, isReroute);
+  if (j.trip || !RT_NOPATH.test(j.error||'')) return j;
+  // Ziel oder Zwischenstopp liegt an einem Weg, den das Fahrzeug nicht befahren darf (Fußgängerzone, Privatweg, Zufahrt):
+  // noch einmal, diesmal an der nächsten richtigen Straße andocken
+  if (!isReroute) $('#routeMeta').textContent='Ziel wird an die nächste befahrbare Straße gelegt …';
+  const b2=Object.assign({}, body, {locations:body.locations.map((l,k)=>k===0 ? l : Object.assign({}, l, {search_filter:{min_road_class:'residential'}}))});
+  const j2=await routeOnce(b2, isReroute);
+  if (!j2.trip) return j;
+  j2.trip.docked=true; return j2;
+}
+// Hilfspunkte auf der Luftlinie alle höchstens 900 km; jeder Abschnitt ist eine eigene Anfrage.
+// Passt ein Hilfspunkt nicht (Meer, Gebirge, keine Verbindung), wird er ein Stück verschoben.
+const PART_M=900000, PART_SHIFT=[0, 0.06, -0.06, 0.12, -0.12];
+async function routeInParts(body, isReroute){
+  const L=body.locations, pts=[];
+  L.forEach((l,i)=>{
+    if (i){ const a=L[i-1], n=Math.ceil(hav([a.lon,a.lat],[l.lon,l.lat])/PART_M);
+      for (let k=1;k<n;k++) pts.push({aux:true, a, b:l, f:k/n, w:1/n, t:0}); }
+    pts.push({loc:l});
+  });
+  const locOf=p=>{
+    if (!p.aux) return Object.assign({}, p.loc);
+    const f=Math.min(0.98, Math.max(0.02, p.f+PART_SHIFT[p.t]*p.w));
+    return {lat:+(p.a.lat+(p.b.lat-p.a.lat)*f).toFixed(6), lon:+(p.a.lon+(p.b.lon-p.a.lon)*f).toFixed(6), type:'break',
+      search_cutoff:90000, search_filter:{min_road_class:p.t>2?'secondary':'primary', exclude_ramp:true}};
+  };
+  const parts=[], n=pts.length-1; let i=0, guard=0;
+  while (i<n){
+    if (++guard>40) throw new Error('No path found (long route)');
+    if (!isReroute && !$('#sheet').hidden) $('#routeMeta').textContent=`Lange Strecke: Teil ${i+1} von ${n} wird berechnet …`;
+    const A=pts[i], B=pts[i+1], la=locOf(A), lb=locOf(B);
+    if (i>0){ delete la.heading; delete la.heading_tolerance;
+      const c=parts[i-1] && decode6(parts[i-1].shape); if (c && c.length>1){ la.heading=Math.round(bearing(c[c.length-2],c[c.length-1])); la.heading_tolerance=60; } }
+    const b=Object.assign({}, body, {locations:[la, lb]}); delete b.alternates;
+    const j=await routeGet(b);
+    if (j.trip && j.trip.legs && j.trip.legs[0]){ parts[i]=j.trip.legs[0]; i++; continue; }
+    const err=j.error||'Fehler';
+    if (!RT_NOPATH.test(err)) throw new Error(err);
+    if (B.aux && B.t<PART_SHIFT.length-1){ B.t++; continue; }
+    if (A.aux && A.t<PART_SHIFT.length-1){ A.t++; i--; continue; }
+    throw new Error(err+` (Teil ${i+1} von ${n})`);
+  }
+  // an den Hilfspunkten zu einer Etappe verbinden; an echten Zwischenstopps bleiben die Etappen getrennt
+  const legs=[]; let time=0, len=0;
+  parts.forEach((leg,k)=>{ const s=leg.summary||{}; time+=s.time||0; len+=s.length||0;
+    if (k>0 && pts[k].aux) legs[legs.length-1]=joinLegs(legs[legs.length-1], leg); else legs.push(leg); });
+  return {legs, summary:{time, length:len}, units:'kilometers', parts:n};
+}
+function joinLegs(a, b){
+  const ca=decode6(a.shape), cb=decode6(b.shape), off=ca.length-1;
+  const ma=a.maneuvers.slice(), mb=b.maneuvers.slice();
+  if (ma.length>1 && ma[ma.length-1].type>=4 && ma[ma.length-1].type<=6) ma.pop();           // „Ziel erreicht“ am Hilfspunkt weg
+  let first=null; if (mb.length>1 && mb[0].type>=1 && mb[0].type<=3) first=mb.shift();        // „Losfahren“ am Hilfspunkt weg
+  const moved=mb.map(m=>Object.assign({}, m, {begin_shape_index:m.begin_shape_index+off}, m.end_shape_index!=null?{end_shape_index:m.end_shape_index+off}:{}));
+  if (ma.length && first){ const l=ma[ma.length-1];
+    ma[ma.length-1]=Object.assign({}, l, {end_shape_index:(first.end_shape_index||0)+off, length:(l.length||0)+(first.length||0), time:(l.time||0)+(first.time||0)}); }
+  const sa=a.summary||{}, sb=b.summary||{};
+  return Object.assign({}, a, {shape:encode6(ca.concat(cb.slice(1))), maneuvers:ma.concat(moved),
+    summary:Object.assign({}, sa, {time:(sa.time||0)+(sb.time||0), length:(sa.length||0)+(sb.length||0)})});
+}
+// Hinweis, wenn die Route nicht bis zum Ziel führt
+function dockNote(isReroute){
+  if (isReroute || !R || !R.trip.docked || !dest) return;
+  const d=hav(R.coords[R.coords.length-1],[dest.lon,dest.lat]); if (d<25) return;
+  const t=`Das Ziel liegt an einem Weg ohne Zufahrt für dieses Fahrzeug. Die Route endet an der nächsten befahrbaren Straße, ${fmtDist(d)} vom Ziel.`;
+  $('#routeMeta').textContent=t; toast(t,6000);
+}
 async function planRoute(isReroute){
   if (!dest) return;
   if (GPX) return planGpxRoute(isReroute);
@@ -2120,15 +2344,16 @@ async function planRoute(isReroute){
   const my=++routeReq;
   if (!isReroute){ $('#sheet').hidden=false; $('#poiPanel').hidden=true; $('#destName').textContent=dest.name; $('#routeMeta').textContent='Route wird berechnet …'; $('#btnStart').disabled=true; $('#warnBox').innerHTML=''; $('#altRow').hidden=true; }
   try{
-    let r=await vFetch('/route?json='+encodeURIComponent(JSON.stringify(body)));
-    let j=await r.json();
-    if ((!r.ok || j.error || !j.trip) && body.exclude_polygons){ // gesperrte Stellen machen das Ziel unerreichbar: ohne Sperre noch einmal
-      delete body.exclude_polygons; nav.excl=[]; r=await vFetch('/route?json='+encodeURIComponent(JSON.stringify(body))); j=await r.json(); }
+    let j=await routeAsk(body, isReroute);
+    if (!j.trip && body.exclude_polygons){ // gesperrte Stellen machen das Ziel unerreichbar: ohne Sperre noch einmal
+      delete body.exclude_polygons; nav.excl=[]; j=await routeAsk(body, isReroute); }
     if (my!==routeReq) return;
-    if (!r.ok || j.error || !j.trip){ throw new Error(j.error || ('Fehler '+r.status)); }
-    routes=[j.trip, ...((j.alternates||[]).map(a=>a.trip).filter(Boolean))].map(buildRoute);
+    if (!j.trip){ throw new Error(j.error || 'Fehler'); }
+    const alts=(j.alternates||[]).map(a=>a.trip).filter(Boolean); if (j.trip.docked) alts.forEach(t=>t.docked=true);
+    routes=[j.trip, ...alts].map(buildRoute);
     routes.sort((a,b)=>a.time-b.time);   // Standard: immer die schnellste Route
     selectRoute(0, isReroute);
+    dockNote(isReroute);
     if (!isReroute) fitRoute();
     if (isReroute) $('#navInfo').hidden=true;
     if (!isReroute) sceneWorks().catch(()=>{});
@@ -2327,16 +2552,16 @@ function fitRoute(){
 async function traceLeg(shape, mode){
   const {costing,opts}=costingFor();
   const body={encoded_polyline:shape, shape_match:mode, costing, costing_options:opts, units:'kilometers',
-    filters:{attributes:['edge.speed_limit','edge.road_class','edge.toll','node.admin_index','admin.country_code','edge.length','edge.names','edge.begin_shape_index','edge.end_shape_index','shape'],action:'include'}};
+    filters:{attributes:['edge.speed_limit','edge.road_class','edge.toll','node.admin_index','admin.country_code','edge.length','edge.names','edge.way_id','edge.begin_shape_index','edge.end_shape_index','shape'],action:'include'}};
   const r=await vFetch('/trace_attributes',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)});
   const j=await r.json();
   if (!r.ok || j.error || !j.edges) throw new Error(j.error||('Fehler '+r.status));
   return j;
 }
 async function fetchLimits(route){
-  route.limits=null;
-  if (S.profile==='bike' || S.profile==='foot') return;
-  const out=[], refs=[], tollKm={};
+  route.limits=null; route.wayIds=null; route.waysDone=false;
+  if (S.profile==='bike' || S.profile==='foot'){ route.waysDone=true; return; }
+  const out=[], refs=[], tollKm={}, ways=new Set();
   try{
     let base=0;
     for (let k=0;k<route.trip.legs.length;k++){
@@ -2344,7 +2569,7 @@ async function fetchLimits(route){
       let j; try{ j=await traceLeg(leg.shape,'edge_walk'); }catch(e){ j=await traceLeg(leg.shape,'map_snap'); }
       const sh=j.shape?decode6(j.shape):decode6(leg.shape);
       const cum=[0]; for(let i=1;i<sh.length;i++) cum.push(cum[i-1]+hav(sh[i-1],sh[i]));
-      j.edges.forEach(e=>{ try{ if (e.toll){ const ai=e.end_node&&e.end_node.admin_index, cc=(j.admins&&ai!=null&&j.admins[ai]&&j.admins[ai].country_code)||country||'DE'; tollKm[cc]=(tollKm[cc]||0)+(e.length||0)*1000; } }catch(_){}
+      j.edges.forEach(e=>{ if (e.way_id) ways.add(e.way_id); try{ if (e.toll){ const ai=e.end_node&&e.end_node.admin_index, cc=(j.admins&&ai!=null&&j.admins[ai]&&j.admins[ai].country_code)||country||'DE'; tollKm[cc]=(tollKm[cc]||0)+(e.length||0)*1000; } }catch(_){}
         const v=e.speed_limit; if ((v>0 || e.road_class==='motorway') && e.begin_shape_index!=null && cum[e.end_shape_index]!=null)
         out.push({a0:base+cum[e.begin_shape_index], a1:base+cum[e.end_shape_index], v0:v>0?v:0, rc:e.road_class||''});
         if (e.begin_shape_index!=null && cum[e.end_shape_index]!=null){
@@ -2352,7 +2577,8 @@ async function fetchLimits(route){
           refs.push({a0:base+cum[e.begin_shape_index], a1:base+cum[e.end_shape_index], ref: ref?ref.replace(/\s+/,' ').toUpperCase():null}); } });
       base = route.legEnd[k];
     }
-  }catch(e){ route.limits=[]; return; }
+  }catch(e){ route.limits=[]; route.waysDone=true; return; }
+  route.wayIds=ways.size?ways:null; route.waysDone=true;
   route.limRaw=out; applyHeavyLimits(route); route.tollKm=tollKm; try{ tollEstimate(route); curvesForRoute(route); }catch(_){}
   // genaue Abschnitte je Straßennummer (Wechsel genau dort, wo die Straße wechselt; Auf-/Abfahrten ohne Nummer = kein Schild)
   if (refs.length){ const m=[]; refs.forEach(r=>{ const l=m[m.length-1]; if (l && l.ref===r.ref && r.a0-l.a1<30) l.a1=r.a1; else m.push(Object.assign({},r)); });
@@ -3481,6 +3707,10 @@ async function checkRestrictions(){
     }
   }catch(e){ if (my===warnReq) renderWarnings('error', e.message); return; }
   if (my!==warnReq || route!==R) return;
+  // welche OSM-Wege die Route wirklich befährt, kommt mit den Tempolimits – kurz darauf warten
+  for (let k=0; k<80 && !route.waysDone; k++) await sleep(250);
+  if (my!==warnReq || route!==R) return;
+  const ways=route.wayIds;
   const vh=S.height+S.margin, out=[];
   for (const el of found.values()){
     const t=el.tags||{}; const ll= el.center ? [el.center.lon,el.center.lat] : [el.lon,el.lat]; if (ll[0]==null) continue;
@@ -3502,7 +3732,9 @@ async function checkRestrictions(){
     if (wt!=null && wt<effW()) checks.push({sev:'stop',kind:'Gewicht',val:wt,txt:`Gewicht max. ${nf1.format(wt)} t`});
     if (!checks.length) continue;
     const sn=snapTo(ll[1],ll[0],true);
-    checks.forEach(c=>{ if (c.kind==='Engstelle' && sn.d>12) return; out.push(Object.assign(c,{ll, along:sn.along, off:sn.d, name:t.name||t.ref||(t.bridge?'Brücke':'Straße')})); });
+    // nur Stellen auf der Route selbst: Wege, die sie befährt (OSM-Weg-ID), und Punkte direkt an der Strecke – keine Brücken darüber, Querstraßen oder Nachbarstraßen
+    if (ways && (el.type==='way' ? !ways.has(el.id) : sn.d>10)) continue;
+    checks.forEach(c=>{ if (c.kind==='Engstelle' && sn.d>12 && !ways) return; out.push(Object.assign(c,{ll, along:sn.along, off:ways?0:sn.d, name:t.name||t.ref||(t.bridge?'Brücke':'Straße')})); });
   }
   out.sort((a,b)=>a.along-b.along);
   warnings=out; drawWarnings(); renderWarnings(limited?'limited':null);
@@ -3518,7 +3750,7 @@ function renderWarnings(state, why){
   if (state==='pending'){ box.innerHTML='<div class="wsum">Prüfe Höhen-, Breiten- und Gewichtsgrenzen entlang der Route …</div>'; return; }
   if (state==='error'){ box.innerHTML=`<div class="wsum">Beschränkungen konnten nicht geprüft werden (${esc(why||'Overpass nicht erreichbar')}). <button class="btn2" id="btnRetryWarn" style="height:32px;padding:0 10px">Nochmal</button></div>`; $('#btnRetryWarn').onclick=()=>checkRestrictions().then(saveActive); return; }
   const n=warnings.length;
-  let html = n ? `<div class="wsum" style="color:var(--stop)">⚠ ${n} Beschränkung${n>1?'en':''} an oder neben der Route – bitte prüfen</div>`
+  let html = n ? `<div class="wsum" style="color:var(--stop)">⚠ ${n} Beschränkung${n>1?'en':''} ${R&&R.wayIds?'auf deiner Route':'an oder neben der Route'} – bitte prüfen</div>`
                : `<div class="wsum" style="color:var(--go)">✓ Keine eingetragenen Grenzen unter deinen Fahrzeugmaßen</div>`;
   if (state==='limited') html+='<div class="wsum">Geprüft wurden die ersten ca. 370 km.</div>';
   html += warnings.slice(0,30).map((w,i)=>`<div class="witem sev-${w.sev}" data-i="${i}"><div class="sign">${esc(signLabel(w))}</div><div class="wt"><b>${esc(w.txt)}</b>${esc(w.name)} · nach ${fmtDist(w.along)}${w.off>12?' · evtl. Nachbarstraße':''}</div></div>`).join('');
@@ -3844,7 +4076,7 @@ async function loadOverview(ctx, my){
     if (document.querySelector('#poiList .wdesc') && st.done<OV_PRIO.length){ const l=$('#ovStat'); if (l) l.textContent=ovStatus(st); return; }
     renderOverview(ov, ctx, st); };
   tkState.err=null;
-  if (S.tkKey && catOn('fuel')) tankerkoenig(ctx.onRoute, ctx.here, ctx.ahead).then(tk=>{ if (tk && tk.length){ tk.forEach(p=>p.cat='fuel'); ov.fuelTk=tk; render(); } }).catch(e=>{ tkState.err=e.message||'Fehler'; render(); });
+  if (fuelSrc() && catOn('fuel')) fuelPrices(ctx.onRoute, ctx.here, ctx.ahead).then(tk=>{ if (tk && tk.length){ tk.forEach(p=>p.cat='fuel'); ov.fuelTk=tk; render(); } }).catch(e=>{ tkState.err=e.message||'Fehler'; render(); });
   const queue=OV_PRIO.slice();
   ovBatchStart(ctx);   // Overpass gebündelt
   const worker=async()=>{ while(queue.length){ const k=queue.shift(); if (my!==poiReq) return;
@@ -3895,8 +4127,8 @@ async function loadPois(){
     }
     list.innerHTML='<div class="wsum">Suche …</div>';
     // Spritpreise (Deutschland) sind schneller als Overpass
-    if (poiCat==='fuel' && S.tkKey){
-      try{ const tk=await tankerkoenig(onRoute, ctx.here, ctx.ahead); if (my!==poiReq) return;
+    if (poiCat==='fuel' && fuelSrc()){
+      try{ const tk=await fuelPrices(onRoute, ctx.here, ctx.ahead); if (my!==poiReq) return;
         if (tk && tk.length){ tk.forEach(p=>p.cat='fuel'); pois=tk; drawPois(); renderPois(onRoute); fuelMeta(meta); return; } }
       catch(e){ if (my!==poiReq) return; tkState.err=e.message; toast('Spritpreise nicht abrufbar: '+e.message, 4500); }
     }
@@ -3908,7 +4140,7 @@ async function loadPois(){
 function fuelMeta(meta){
   const m=$('#poiMeta'); m.textContent=meta;
   if (poiCat!=='fuel') return;
-  if (pois[0] && pois[0].tk) m.textContent += ' · Preise: Tankerkönig (MTS-K), CC BY 4.0';
+  if (pois[0] && pois[0].tk) m.textContent += ' · '+FUEL_LBL[pois[0].src||'DE'];
 }
 let fitDone='';
 function fitPois(final){
@@ -3999,6 +4231,79 @@ function readAloud(text, lang){
   if (lang==='de'){ u.lang='de-DE'; if (deVoice) u.voice=deVoice; } else u.lang='en-GB';
   speechSynthesis.speak(u);
 }
+// ---------- Spritpreise im Ausland ohne Key: Frankreich (prix-carburants, Licence Ouverte 2.0) und Österreich (E-Control) ----------
+// höchstens eine Abfrage pro Minute je Gegend; Quelle und Stand stehen bei den Preisen
+const FUEL_LBL={DE:'Preise: Tankerkönig (MTS-K), CC BY 4.0', FR:'Preise: prix-carburants.gouv.fr (Ministère de l’Économie), Licence Ouverte 2.0', AT:'Preise: E-Control Spritpreisrechner'};
+const FUEL_ABOUT={
+  FR:'Preise in € pro Liter aus der staatlichen Preisdatenbank Frankreichs (prix-carburants.gouv.fr, Ministère de l’Économie, Licence Ouverte 2.0). Steht ein Datum dabei, ist der Preis älter als ein Tag; Preise älter als eine Woche werden nicht gezeigt.',
+  AT:'Preise in € pro Liter von der E-Control (Spritpreisrechner, spritpreisrechner.at). Österreich veröffentlicht Preise nur für die günstigeren Tankstellen einer Gegend; teurere fehlen in der Liste.'};
+const fuelSrc=()=> country==='FR' ? 'FR' : country==='AT' ? 'AT' : (S.tkKey ? 'DE' : null);
+function fuelPrices(onRoute, here, ahead){
+  const s=fuelSrc();
+  return s==='FR' ? fuelFrance(onRoute, here, ahead) : s==='AT' ? fuelAustria(onRoute, here, ahead) : tankerkoenig(onRoute, here, ahead);
+}
+function fuelSrcDetails(src, age){
+  return `<details class="fexp"><summary>Stand ${age<1?'gerade eben':'vor '+age+' min'} · Erklärung</summary><div class="fine">${esc(FUEL_ABOUT[src])}</div></details>`;
+}
+const fuelAbroadCache={};
+function fuelAt(onRoute, here, ahead){   // Suchmitte [lat, lon]: unterwegs ca. 12 km voraus
+  if (!onRoute) return [here[1],here[0]];
+  const target=Math.min(ahead+12000, R.total); let i=R.coords.length-1;
+  for (let k=0;k<R.coords.length;k++){ if (R.cum[k]>=target){ i=k; break; } }
+  return [R.coords[i][1],R.coords[i][0]];
+}
+async function fuelCache(key, c, load){
+  const x=fuelAbroadCache[key];
+  if (x && Date.now()-x.t<60000 && hav([x.c[1],x.c[0]],[c[1],c[0]])<8000) return x.list;
+  const list=await load(); fuelAbroadCache[key]={t:Date.now(), c, list}; return list;
+}
+function fuelDone(out, onRoute, ahead){
+  if (onRoute){ out.forEach(p=>{ const sn=snapTo(p.ll[1],p.ll[0],true); p.along=sn.along; p.off=sn.d; });
+    out=out.filter(p=>p.along>=ahead-200 && p.off<=2500).sort((a,b)=>a.along-b.along); }
+  else out.sort((a,b)=>a.dist-b.dist);
+  const f=myFuel();
+  if (f){ const ok=out.filter(p=>p.tk.open && p.tk[f]>0); if (ok.length){ const min=Math.min(...ok.map(p=>p.tk[f])); ok.forEach(p=>{ if (p.tk[f]===min) p.cheapest=true; }); } }
+  return out.length ? out : null;
+}
+async function fuelFrance(onRoute, here, ahead){
+  const c=fuelAt(onRoute, here, ahead);
+  const list=await fuelCache('FR', c, async()=>{
+    const w=`within_distance(geom, geom'POINT(${c[1].toFixed(5)} ${c[0].toFixed(5)})', ${onRoute?15:10}km)`;
+    const r=await withLimit(fetch('https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/prix-des-carburants-en-france-flux-instantane-v2/records?limit=100&where='+encodeURIComponent(w)),15000);
+    if (!r.ok) throw new Error('Frankreich: Preisdienst antwortet nicht ('+r.status+')');
+    return (await r.json()).results||[];
+  });
+  const now=Date.now(), week=7*864e5;
+  const val=(p,m)=>{ const v=+p, t=Date.parse(m||''); return v>0 && t && now-t<week ? v : 0; };
+  return fuelDone(list.map(s=>{
+    const g=s.geom||{}, lat=g.lat!=null?+g.lat:+s.latitude/1e5, lon=g.lon!=null?+g.lon:+s.longitude/1e5;
+    if (!isFinite(lat) || !isFinite(lon)) return null;
+    const tm=[s.gazole_maj,s.sp95_maj,s.e10_maj].map(x=>Date.parse(x||'')).filter(Boolean), last=tm.length?Math.max(...tm):now;
+    const t={amenity:'fuel'}; if (s.adresse) t['addr:street']=s.adresse; if (s.cp) t['addr:postcode']=String(s.cp); if (s.ville) t['addr:city']=s.ville;
+    const ll=[lon,lat];
+    return {id:'fr'+s.id, ll, t, src:'FR', dist:hav(here,ll), name:'Tankstelle', street:s.adresse||'',
+      tk:{diesel:val(s.gazole_prix,s.gazole_maj), e5:val(s.sp95_prix,s.sp95_maj), e10:val(s.e10_prix,s.e10_maj), open:true, brand:'',
+          label:now-last>864e5 ? 'Preis vom '+new Date(last).toLocaleDateString(I18N.loc,{day:'2-digit',month:'2-digit'}) : '', at:now}};
+  }).filter(Boolean), onRoute, ahead);
+}
+async function fuelAustria(onRoute, here, ahead){
+  const c=fuelAt(onRoute, here, ahead), f=myFuel()||'diesel', ft=f==='diesel'?'DIE':'SUP';
+  const list=await fuelCache('AT'+ft, c, async()=>{
+    const r=await withLimit(fetch(`https://api.e-control.at/sprit/1.0/search/gas-stations/by-address?latitude=${c[0].toFixed(5)}&longitude=${c[1].toFixed(5)}&fuelType=${ft}&includeClosed=true`),15000);
+    if (!r.ok) throw new Error('Österreich: Preisdienst antwortet nicht ('+r.status+')');
+    const j=await r.json(); return Array.isArray(j)?j:[];
+  });
+  const now=Date.now();
+  return fuelDone(list.map(s=>{
+    const lo=s.location||{}, ll=[+lo.longitude,+lo.latitude]; if (!isFinite(ll[0]) || !isFinite(ll[1])) return null;
+    const pr=(s.prices||[]).find(x=>x.fuelType===ft), t={amenity:'fuel'};
+    if (lo.address) t['addr:street']=lo.address; if (lo.postalCode) t['addr:postcode']=String(lo.postalCode); if (lo.city) t['addr:city']=lo.city;
+    const tk={diesel:0, e5:0, e10:0, open:s.open!==false, brand:s.name||'', label:'', at:now};
+    if (pr && pr.amount>0){ if (ft==='DIE') tk.diesel=+pr.amount; else { tk.e5=+pr.amount; tk.e10=+pr.amount; } }
+    return {id:'at'+s.id, ll, t, src:'AT', dist:hav(here,ll), name:s.name||'Tankstelle', street:lo.address||'', tk};
+  }).filter(Boolean), onRoute, ahead);
+}
+
 // ---------- Spritpreise Deutschland (Tankerkönig / MTS-K) ----------
 const FUELN={diesel:'Diesel',e5:'E5',e10:'E10'};
 const myFuel = () => S.profile==='car' ? S.carFuel : S.profile==='truck' ? (S.fuel||'diesel') : null;
@@ -4155,6 +4460,7 @@ function renderPois(onRoute, partial){
     head=`<div class="fhead"><div class="ovsw"><button data-fs="price" aria-pressed="${fs==='price'}">Günstigste zuerst</button><button data-fs="dist" aria-pressed="${fs==='dist'}">${onRoute?'Nach Strecke':'Nach Entfernung'}</button></div>`+
       (best?`<div class="fsum"><b>${FUELN[f]} ab ${fmtPrice(min)} €</b> bei ${esc(best.tk.brand||best.name)}${best.t['addr:city']?' '+esc(best.t['addr:city']):''} · Schnitt ${fmtPrice(avg)} € · ${open.length} von ${pois.length} geöffnet</div>`:'')+
       `<details class="fexp"><summary>Stand ${age<1?'gerade eben':'vor '+age+' min'} · Erklärung</summary><div class="fine">Preise in € pro Liter, von den Tankstellen an die Markttransparenzstelle für Kraftstoffe (MTS-K) gemeldet und über Tankerkönig abgerufen; seitdem kann sich der Preis geändert haben. Groß steht dein Kraftstoff (${FUELN[f]}, einstellbar beim Fahrzeug), klein die anderen Sorten. „+3,0 ct“ heißt: so viel teurer pro Liter als die günstigste geöffnete Tankstelle in der Liste – bei 80 Litern also 2,40 €. Website, Öffnungszeiten und Ausstattung (LPG, AdBlue, Shop, WC) kommen aus OpenStreetMap.</div></details></div>`;
+    if (FUEL_ABOUT[pois[0].src]) head=head.replace(/<details class="fexp">[\s\S]*?<\/details>/, fuelSrcDetails(pois[0].src, age));
     enrichFuel(onRoute);
   }
   if (poiCat==='fuel' && !(pois[0] && pois[0].tk)) head=fuelNote();
@@ -5623,7 +5929,7 @@ async function openSettings(){
   vehToForm(); $('#setMargin').value=S.margin; $('#setCarFuel').value=S.carFuel; keysUnlocked=false; keyDel={}; renderKeys();
   for (const id in T) $('#'+id).checked=S[T[id]];
   $('#setCarCons').value=S.carCons||''; $('#setFuelPrice').value=S.fuelPrice||'';
-  $('#setSpdVol').value=String(S.spdVol==null?0.3:S.spdVol); $('#setMapText').value=String(S.mapText||1); $('#setBikeLen').value=String(S.bikeLen||0.8); $('#setTrailerLen').value=String(S.trailerLen||4.5);
+  $('#setSpdVol').value=String(S.spdVol==null?0.3:S.spdVol); $('#setMapText').value=String(S.mapText||1); $('#setTollBox').value=S.tollBox||''; $('#setBikeLen').value=String(S.bikeLen||0.8); $('#setTrailerLen').value=String(S.trailerLen||4.5);
   $('#setBreak').value=String(S.breakMin==null?120:S.breakMin); $('#setStories').value=String(S.storyMin||0); $('#setNetRec').checked=S.netRec!==false; $('#setNetMap').checked=!!S.netMap; netSetUi(); $('#setEve').value=String(S.eveH==null?17:S.eveH);
   renderToneRows();
   renderLookOpts(); $('#setSfsPkg').value=S.sfsPkg||''; $('#settings').hidden=false;
@@ -5656,7 +5962,7 @@ $('#btnSettingsDone').addEventListener('click',()=>{
   for (const id in T) S[T[id]]=$('#'+id).checked;
   if (S.deNames!==deOld) curStyle='';   // Beschriftung geändert: Kartenstil neu laden
   { const x=parseFloat(String($('#setCarCons').value).replace(',','.')); S.carCons = x>0?x:0; const y=parseFloat(String($('#setFuelPrice').value).replace(',','.')); S.fuelPrice = y>0?y:0; fuelPriceCache=null; }
-  S.breakMin=+$('#setBreak').value; S.storyMin=+$('#setStories').value; S.netRec=$('#setNetRec').checked; S.netMap=$('#setNetMap').checked; netDraw(true); S.eveH=+$('#setEve').value; S.spdVol=+$('#setSpdVol').value; S.mapText=+$('#setMapText').value; S.bikeLen=+$('#setBikeLen').value||0.8; S.trailerLen=+$('#setTrailerLen').value||4.5; try{ applyMapText(); }catch(_){} try{ if (R){ renderExtra(R); renderIce(R); restBarUpdate(); } }catch(_){}
+  S.breakMin=+$('#setBreak').value; S.storyMin=+$('#setStories').value; S.netRec=$('#setNetRec').checked; S.netMap=$('#setNetMap').checked; netDraw(true); S.eveH=+$('#setEve').value; S.spdVol=+$('#setSpdVol').value; S.mapText=+$('#setMapText').value; S.tollBox=$('#setTollBox').value; S.bikeLen=+$('#setBikeLen').value||0.8; S.trailerLen=+$('#setTrailerLen').value||4.5; try{ applyMapText(); }catch(_){} try{ if (R){ renderExtra(R); renderIce(R); restBarUpdate(); } }catch(_){}
   save(); setMuteIcon(); updTruckLabel(); drawCams(); applyMapMode(); updCompass(); refreshWeather(true); radioLayout(); $('#settings').hidden=true;
   if (dest && !nav.on) planRoute(); toast('Gespeichert');
 });
@@ -6575,9 +6881,67 @@ function borderInfo(cc){
   const nm=CNAME[cc]||cc, heavy=heavyOn(), lim=HEAVY_LIM[cc];
   const parts=['Willkommen in '+nm+'.'];
   if (heavy && lim) parts.push(`Für dein Wohnmobil über 3,5 Tonnen: außerorts ${lim.rural}, Autobahn ${lim.mw}.`);
-  const tl=(heavy?BORDER_TOLL_HEAVY:BORDER_TOLL_LIGHT)[cc]; if (tl) parts.push(tl);
-  const txt=parts.join(' '); say(txt,'info'); toast(txt,10000);
+  const bx=tollBox(), bxOn=bx && tollHeavy();
+  if (bxOn && bx.full.includes(cc)) parts.push('Die Maut zahlt hier deine Mautbox.');
+  else { if (bxOn && bx.cc[cc]==null && tollFor(cc,true)) parts.push('Deine Mautbox gilt hier nicht.');
+    const tl=(heavy?BORDER_TOLL_HEAVY:BORDER_TOLL_LIGHT)[cc]; if (tl) parts.push(tl); }
+  const txt=parts.map(x=>window.I18N?I18N.t(x):x).join(' '); say(txt,'info'); toast(txt,10000);   // jeden Satz einzeln übersetzen
 }
+// ---------- Maut je Land für das eigene Fahrzeug: was gilt, wo man es bekommt, zahlt die Mautbox? ----------
+// Eigene Zusammenstellung nach den Seiten der Mautbetreiber und des ADAC, Stand Dezember 2026 – ohne Gewähr.
+const TOLL_KIND={B:'Streckenmaut mit Bordgerät ({0})', R:'Streckenmaut, vorher online registrieren ({0})', S:'Maut an den Mautstellen',
+  V:'Vignette vorher online kaufen ({0})', P:'Pauschale Schwerverkehrsabgabe statt Vignette, vor der Einreise lösen ({0})',
+  K:'Maut per Kamera, vorher ein Konto anlegen ({0})', N:'Maut nur für {0}', Z:'Kennzeichen vorher registrieren ({0})'};
+const HR_NEW=()=>Date.now()>=Date.parse('2027-03-01T00:00:00+01:00');   // Kroatien ohne Mautstellen (Crolibertas)
+function tollFor(cc, heavy){
+  const T={   // [Art, System, Link-Text, Adresse] – h: über 3,5 t, l: bis 3,5 t
+    AT:{h:['B','GO-Box','ASFINAG GO-Box','https://www.go-maut.at'], l:['V','digitale Vignette','ASFINAG Vignette','https://shop.asfinag.at']},
+    CH:{h:['P','PSVA','Via (BAZG)','https://via.admin.ch'], l:['V','E-Vignette','Via (BAZG)','https://via.admin.ch']},
+    SI:{h:['B','DarsGo','DarsGo','https://www.darsgo.si'], l:['V','E-Vignette','DARS E-Vignette','https://evinjeta.dars.si']},
+    CZ:{h:['B','Mýto CZ','Mýto CZ','https://www.mytocz.eu'], l:['V','eDálnice','eDálnice','https://edalnice.cz']},
+    SK:{h:['B','eMýto','eMýto','https://www.emyto.sk'], l:['V','eZnámka','eZnámka','https://eznamka.sk']},
+    HU:{h:['R','HU-GO','HU-GO','https://www.hu-go.hu'], l:['V','e-matrica','e-matrica (Nemzeti Útdíj)','https://ematrica.nemzetiutdij.hu']},
+    PL:{h:['R','e-TOLL','e-TOLL','https://etoll.gov.pl'], l:['R','e-TOLL','e-TOLL','https://etoll.gov.pl']},
+    HR:HR_NEW() ? {h:['B','ENC','HAC (ENC)','https://www.hac.hr'], l:['Z','Crolibertas','HAC','https://www.hac.hr']}
+                : {h:['S','','HAC','https://www.hac.hr'], l:['S','','HAC','https://www.hac.hr']},
+    BG:{h:['R','BG TOLL','BG TOLL','https://www.bgtoll.bg'], l:['V','E-Vignette','BG TOLL','https://www.bgtoll.bg']},
+    RO:{h:['V','Rovinieta','CNAIR Rovinieta','https://www.roviniete.ro'], l:['V','Rovinieta','CNAIR Rovinieta','https://www.roviniete.ro']},
+    FR:{h:['S','','Autoroutes.fr','https://www.autoroutes.fr'], l:['S','','Autoroutes.fr','https://www.autoroutes.fr']},
+    IT:{h:['S','','Autostrade per l’Italia','https://www.autostrade.it'], l:['S','','Autostrade per l’Italia','https://www.autostrade.it']},
+    ES:{h:['S','','',''], l:['S','','','']}, GR:{h:['S','','',''], l:['S','','','']},
+    PT:{h:['K','Portugal Tolls','Portugal Tolls','https://www.portugaltolls.com'], l:['K','Portugal Tolls','Portugal Tolls','https://www.portugaltolls.com']},
+    DK:{h:['N','Storebælt- und Øresund-Brücke','Storebælt','https://www.storebaelt.dk'], l:['N','Storebælt- und Øresund-Brücke','Storebælt','https://www.storebaelt.dk']},
+    SE:{h:['K','Epass24','Epass24','https://www.epass24.com'], l:['K','Epass24','Epass24','https://www.epass24.com']},
+    NO:{h:['K','AutoPASS','AutoPASS','https://www.autopass.no'], l:['K','AutoPASS','AutoPASS','https://www.autopass.no']},
+    GB:{h:['K','Dart Charge','Dart Charge (GOV.UK)','https://www.gov.uk/pay-dartford-crossing-charge'], l:['K','Dart Charge','Dart Charge (GOV.UK)','https://www.gov.uk/pay-dartford-crossing-charge']},
+    BE:{h:['N','den Liefkenshoektunnel','',''], l:['N','den Liefkenshoektunnel','','']},
+    DE:{h:['N','Warnowtunnel und Herrentunnel','',''], l:['N','Warnowtunnel und Herrentunnel','','']}
+  }[cc];
+  if (!T) return null;
+  const x=heavy?T.h:T.l; return {kind:x[0], txt:TOLL_KIND[x[0]].replace('{0}', x[1]), lbl:x[2], url:x[3]};
+}
+// Mautboxen für Wohnmobile über 3,5 t: Länder, in denen die Box zahlt (leer = ganzes Land)
+const TOLL_BOXES={
+  adacCamper:{name:'ADAC Camper-Mautbox', asof:'12/2026', url:'https://www.adac.de/fahrzeugwelt/maut-vignette/mautbox/wohnmobil-ueber-3-5-t/',
+    cc:{AT:'', CZ:'', ES:'', FR:'', PT:'', SI:'mit Karawankentunnel', IT:'ohne Sizilien', BE:'nur Liefkenshoektunnel', DE:'nur Warnowtunnel und Herrentunnel', DK:'nur Storebælt-Brücke', SE:'nur Øresund-Brücke'},
+    full:['AT','CZ','ES','FR','PT','SI','IT']}};
+const tollBox=()=>S.profile==='truck' && TOLL_BOXES[S.tollBox] || null;
+const tollHeavy=()=>S.profile==='truck' && effW()>3.5;
+function tollLines(uniq){
+  const bx=tollBox(), heavy=tollHeavy();
+  const list=uniq.filter(c=>TOLL[c] || (bx && bx.cc[c]!=null));
+  let html=list.map(c=>{
+    const x=tollFor(c, heavy);
+    let s = !x || x.kind==='S' ? (TOLL[c] ? `💶 ${TOLL[c]}` : `💶 <b>${esc(CNAME[c]||c)}</b>`) : `💶 <b>${esc(CNAME[c]||c)}:</b> ${esc(x.txt)}`;
+    const inBox = bx && heavy && bx.cc[c]!=null;
+    if (inBox) s+=`<br>✅ ${esc(bx.name)} zahlt hier${bx.cc[c]?' ('+esc(bx.cc[c])+')':''}`;
+    else if (bx && heavy && x) s+=`<br>⚠️ ${esc(bx.name)} gilt hier nicht`;
+    if (x && x.url && !(inBox && bx.full.includes(c))) s+=`<br>🛒 <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.lbl)}</a>`;
+    return `<div class="it">${s}</div>`; }).join('');
+  if (bx && list.length) html+=`<div class="it">📦 <a href="${esc(bx.url)}" target="_blank" rel="noopener">${esc(bx.name)}</a> · Länderliste laut ADAC, Stand ${esc(bx.asof)}${heavy?'':' · gilt nur für Fahrzeuge über 3,5 t'}</div>`;
+  return html;
+}
+
 async function tripHintsForRoute(route){
   const box=$('#tripHints'); box.hidden=true; if (!route || S.profile==='foot' || S.profile==='bike') return;
   const hints=[];
@@ -6599,10 +6963,10 @@ async function tripHintsForRoute(route){
   }
   if (dest){ try{ const j=await (await fetch(`${SRV.photon}/reverse?lon=${dest.lon}&lat=${dest.lat}&limit=1`)).json(); const c=(j.features&&j.features[0]&&j.features[0].properties.countrycode||'').toUpperCase(); if (c && cc[cc.length-1]!==c) cc.push(c); }catch(e){} }
   if (route!==R) return;
-  const uniq=[...new Set(cc)], toll=uniq.filter(c=>TOLL[c]);
+  const uniq=[...new Set(cc)], toll=uniq.filter(c=>TOLL[c] || (tollBox() && tollHeavy() && TOLL_BOXES[S.tollBox].cc[c]!=null && c!=='DE'));
   if (uniq.length>1 || toll.length || hints.length){
     box.innerHTML=(uniq.length>1?`<div class="hd">Länder: ${uniq.map(c=>CNAME[c]||c).join(' → ')}</div>`:'<div class="hd">Hinweise zur Strecke</div>')
-      +toll.map(c=>`<div class="it">💶 ${TOLL[c]}</div>`).join('')+hints.map(h=>`<div class="it">${h}</div>`).join('')
+      +tollLines(uniq)+hints.map(h=>`<div class="it">${h}</div>`).join('')
       +(toll.length?'<div class="fine">Allgemeine Regeln (Stand 2026) – bitte vor der Reise prüfen.</div>':'');
     box.hidden=false;
   }
@@ -6985,6 +7349,8 @@ function renderLegal(){
    <li>Panne – Hilfe holen: nur wenn du die Seite öffnest, geht dein Standort an die OpenStreetMap-Abfragedienste (Overpass) und an Photon (Komoot), um Straße, Kilometer, Anschlussstellen, Abschleppdienste und Werkstätten zu finden. Kennzeichen und die anderen Angaben bleiben auf dem Handy, bis du den Pannen-Zettel selbst teilst</li>
    <li>Netz unterwegs messen (Android-App): Netzart und Empfang werden nur auf diesem Handy gespeichert und nirgendwohin gesendet; ausschalten und löschen in den Einstellungen</li>
    <li>Radio: Senderverzeichnis radio-browser.info, der Ton kommt direkt vom jeweiligen Sender</li>
+   <li>Spritpreise in Frankreich und Österreich (nur wenn du dort Tankstellen suchst): Preisdatenbank des französischen Wirtschaftsministeriums (data.economie.gouv.fr) und E-Control (Österreich); dabei geht der Suchort an diesen Dienst</li>
+   <li>Kontakte aus einer vCard-Datei bleiben nur auf diesem Gerät. Erst wenn du einen Kontakt als Ziel wählst, geht seine Adresse an die Ortssuche.</li>
    <li>Nur wenn du einen eigenen Key einträgst: Tankerkönig, MapTiler</li>
    <li>Nur wenn du es antippst: park4night, Search for Sites</li>
    ${srvConf?`<li>Aktuelle Serveradressen: eine kleine Datei aus dem ${APPNAME}-Projekt bei GitHub (GitHub Inc., USA), abgerufen höchstens alle 6 Stunden</li>`:''}
@@ -7015,6 +7381,8 @@ function renderLegal(){
    <li>Unwetterwarnungen: Deutscher Wetterdienst (${L('https://www.dwd.de/DE/service/rechtliche_hinweise/rechtliche_hinweise_node.html','Open Data')}), abgerufen über ${L('https://brightsky.dev','Bright Sky')}</li>
    ${RADAR_ON?`<li>Regenradar: ${L('https://www.rainviewer.com','Weather data by RainViewer')} (frei für private, nicht-kommerzielle Nutzung)</li>`:''}
    <li>Spritpreise (nur mit eigenem Key): Tankerkönig / MTS-K (CC BY 4.0)</li>
+   <li>Spritpreise Frankreich: ${L('https://www.prix-carburants.gouv.fr','prix-carburants.gouv.fr')} (Ministère de l’Économie, DGCCRF), ${L('https://www.etalab.gouv.fr/licence-ouverte-open-licence/','Licence Ouverte 2.0')} · Spritpreise Österreich: ${L('https://www.spritpreisrechner.at','E-Control Spritpreisrechner')}</li>
+   <li>Maut und Mautbox: eigene Zusammenstellung nach den Seiten der Mautbetreiber und des ADAC (Stand Dezember 2026), ohne Gewähr. ADAC und die genannten Mautsysteme gehören ihren Inhabern.</li>
    <li>Ortsbeschreibungen und Ortsgeschichten: ${L('https://de.wikipedia.org','Wikipedia')} und ${L('https://de.wikivoyage.org','Wikivoyage')} (${L('https://creativecommons.org/licenses/by-sa/4.0/deed.de','CC BY-SA 4.0')}, Texte gekürzt, Quelle und Link stehen jeweils dabei), Sagen aus ${L('https://de.wikisource.org','Wikisource')} (gemeinfreie oder frei lizenzierte Texte), Fakten aus ${L('https://www.wikidata.org','Wikidata')} (CC0)</li>
    <li>Pannendienst-Nummern: adac.de und ace.de (Stand Dezember 2026) · Abschleppdienste, Werkstätten, Kilometersteine: OpenStreetMap (ODbL) · Baustellen für den Panorama-Regler: Autobahn GmbH des Bundes</li>
    <li>Verkehrsmeldungen: Autobahn GmbH des Bundes</li>
