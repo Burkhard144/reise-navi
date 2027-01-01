@@ -4,10 +4,11 @@ window.NAVI_KEYS = {};
 window.NAVI_EDITION = 'freunde';
 window.NAVI_APPNAME = 'Reise Navi';
 // Herausgeber und Kontakt für „Datenschutz & Rechtliches“ (Art. 13 DSGVO, § 18 MStV).
-// Wer das Projekt kopiert (Fork), trägt hier seine eigenen Angaben ein.
-window.NAVI_OWNER = 'Burkhard Krämer, Am Bahnhof 7, 57392 Schmallenberg';
-window.NAVI_CONTACT = 'reise-navi@mail.de';
-window.NAVI_AUTHORITY = 'Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen (LDI NRW)';
+// Hier absichtlich leer: Die offizielle App bekommt die Angaben erst beim Bauen (tools/herausgeber.mjs, Secret NAVI_HERAUSGEBER).
+// Wer das Projekt kopiert (Fork), trägt hier seine eigenen Angaben ein – Name mit Anschrift, E-Mail, Aufsichtsbehörde.
+window.NAVI_OWNER = '';
+window.NAVI_CONTACT = '';
+window.NAVI_AUTHORITY = '';
 window.NAVI_HOSTING = 'GitHub Pages der GitHub Inc., USA';
 // Zentrale Datei mit den Serveradressen (Routing, Suche, Overpass). Änderungen dort übernehmen alle Apps ohne Update.
 window.NAVI_SERVERCONF = 'https://raw.githubusercontent.com/Burkhard144/reise-navi/main/server.json';

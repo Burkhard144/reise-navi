@@ -27,6 +27,15 @@ Welche Dienste welche Anfragen bekommen, steht in der App unter Einstellungen �
   Wer das Projekt kopiert (Fork), braucht einen eigenen Schlüssel und sollte eine eigene App-Kennung (`applicationId`) verwenden.
 - **Web-Version:** `npm install` und dann `node tools/build-web.mjs` → Ordner `web-dist` (bei GitHub veröffentlicht das der Ablauf „Web-Version veröffentlichen“ automatisch auf GitHub Pages).
 
+## Veränderte Versionen (Forks)
+Offiziell sind nur die [Releases](https://github.com/Burkhard144/reise-navi/releases) in diesem Repository und die Web-Version unter
+[burkhard144.github.io/reise-navi](https://burkhard144.github.io/reise-navi/). Veränderte Versionen anderer stammen **nicht** vom Herausgeber von Reise Navi;
+für deren Inhalt ist verantwortlich, wer sie verbreitet. Wer eine eigene Version weitergibt:
+- kennzeichnet sie als verändert (GPL-3.0, Abschnitt 5) und gibt ihr bitte einen eigenen Namen (`NAVI_APPNAME`) und eine eigene App-Kennung,
+- trägt in `config.js` die **eigenen** Herausgeberangaben ein (`NAVI_OWNER`, `NAVI_CONTACT`, `NAVI_AUTHORITY`, `NAVI_HOSTING`) oder legt sie als
+  GitHub-Secret `NAVI_HERAUSGEBER` an (`Name, Anschrift | E-Mail | Aufsichtsbehörde`, siehe `tools/herausgeber.mjs`),
+- nutzt für `NAVI_SERVERCONF` eine eigene Datei und ersetzt die Kontaktadresse in der Kennung (User-Agent in `MainActivity.kt`).
+
 ## Hinweis für Forks: Dienste Dritter
 Die App nutzt freie Dienste, die jeweils eigene Bedingungen haben – wer eine eigene Version verbreitet, muss diese selbst einhalten, u. a.:
 [FOSSGIS-Server](https://fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen) (Routing, Overpass; max. 1 Anfrage/s),
@@ -47,4 +56,4 @@ Den vollständigen Lizenztext enthält die Datei [LICENSE](LICENSE). Die Softwar
 Enthaltene Bibliotheken behalten ihre eigenen Lizenzen: MapLibre GL JS (BSD-3-Clause), Schrift Overpass (SIL Open Font License 1.1).
 Kartendaten © OpenStreetMap-Mitwirkende (ODbL).
 
-Herausgeber: Burkhard Krämer, Am Bahnhof 7, 57392 Schmallenberg · Kontakt: reise-navi@mail.de
+Herausgeber der offiziellen App: siehe in der App unter Einstellungen → „Datenschutz & Rechtliches“.

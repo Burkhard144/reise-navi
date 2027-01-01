@@ -28,6 +28,11 @@ jobs:
         with:
           node-version: "20"
 
+      - name: Herausgeberangaben einsetzen (stehen nicht im Repository)
+        env:
+          NAVI_HERAUSGEBER: ${{ secrets.NAVI_HERAUSGEBER }}
+        run: node tools/herausgeber.mjs app/src/main/assets/www/config.js
+
       - name: Bibliotheken holen (Kartenprogramm und Schrift)
         run: npm install --no-audit --no-fund
 

@@ -29,6 +29,11 @@ jobs:
         with:
           gradle-version: "8.9"
 
+      - name: Herausgeberangaben einsetzen (stehen nicht im Repository)
+        env:
+          NAVI_HERAUSGEBER: ${{ secrets.NAVI_HERAUSGEBER }}
+        run: node tools/herausgeber.mjs app/src/main/assets/www/config.js
+
       - name: Bibliotheken holen (Kartenprogramm und Schrift)
         run: npm install --no-audit --no-fund
 
